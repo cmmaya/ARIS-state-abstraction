@@ -18,6 +18,7 @@ Source = session (S#), log date, /idea-discovery report, paper:<slug>, advisor. 
 | D-009 | 2026-11-06 | Fig. 1 chair semantics = simpn as implemented: chairs pooled, released at infusion end, Observation takes any idle chair | evaluation runs in simpn (D-007); under pooling R2's idle-chair count is exact; FIFO trace shows no waits, so in practice it behaves like hold (0/2,095 waits) | S3 (user; experiments/results/c15_chair_trace_fig1.json) |
 | D-010 | 2026-11-06 | C-01 is stated on the unbounded-queue Fig. 2 model (as in simpn); the 324-state count is a corollary for the model truncated at K = 5 per queue | simpn has no queue cap; truncation changes the dynamics (blocked arrivals), which is R7's job, not Level 1's | S3 (user) |
 | D-011 | 2026-11-06 | Level 1 proofs use generic exponential rates (λ, p, μ(o, type) > 0); the numeric instance for experiments keeps the uniform means (φ₁: 3, 4; φ₂: 5, 6; arrivals mean 10; p = 0.5) | exactness and the 324 count don't depend on the values; the means keep the exponential model comparable to the uniform one | S3 (user) |
+| D-012 | 2026-11-06 | Codex reviewer budget: gpt-6-astra at xhigh (no ultra), Codex sub-agents off, read-only with content inline; /proof-checker = 2 focused calls in round 1, 1 call in round 2, more only with the user's OK | one ultra review of C-01 used ~5.4M tokens across 7 Codex agents and the Plus 5-hour limit (33% → 97% in ~15 min) | S3 (user; ~/.codex/sessions/2026/11/06 rollouts) |
 
 ## Discarded
 | ID | Date | What | Why | Source |

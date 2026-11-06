@@ -107,3 +107,20 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   - The theorem claims exactness, not minimality. For degenerate rates, e.g. μ(φ₁, ·) = μ(φ₂, ·), the oncologists become exchangeable and could be merged further; the proof names this case.
   - Experiments (H-001, C-20, C-22) use the numeric instance.
 - Links: C-01, D-003, D-004, H-001; research/abstraction_rules.md "Model parameters"
+
+### D-012 · Codex reviewer budget for the Plus plan
+- Date: 2026-11-06
+- Context: the first /proof-checker run on C-01 used `gpt-6-astra` at `ultra` effort. At `ultra`, Codex delegates on its own: the main reviewer spawned 3 sub-agents per round (stochastic, lumpability, rules/counts). The 7 Codex sessions used ~5.4M input tokens (~5.1M cached) and ~49k output, of which ~27k was reasoning. The Plus 5-hour window went from 33% to 97% in ~15 minutes and round 2 failed on the usage limit. Most of the cost came from each agent re-reading the 46 KB proof and linked files on every call.
+- Decision (user, 2026-11-06):
+  - Codex reviewer = `gpt-6-astra` at `xhigh`; `ultra`/`max` are not used.
+  - Codex's own sub-agents are off. The "sub-agents" are separate fresh calls that Claude makes, so their number is fixed.
+  - Read-only: sandbox `read-only`, shell tool off, all material pasted into the prompt.
+  - /proof-checker round 1 = 2 focused calls (taxonomy Groups A+B; Groups C+D). Round 2 = 1 call covering the fix re-review and the check of FATAL/CRITICAL fixes.
+  - Any further call (round 3, separate blind review, HTML render gate) needs the user's OK.
+- Enforcement: `mcp-servers/codex-exec/server.py` in the ARIS repo lowers any effort above `CODEX_EXEC_MAX_EFFORT` (default `xhigh`) and forces `features.multi_agent=false` unless `CODEX_EXEC_MULTI_AGENT=on`. Each result reports `appliedCaps`. This is a local change to the ARIS clone: an ARIS update can overwrite it. The procedure is in CLAUDE.md (Rules).
+- Alternatives: keep `ultra` (exceeds the Plus budget); `high` (cheaper, but below ARIS's `xhigh` floor for a review that gives a verdict); prompt-only "don't spawn" (can't be enforced).
+- Consequences:
+  - Review breadth comes from the 2 focused passes instead of 3 parallel `ultra` specialists. Single-pass `xhigh` may miss subtle gaps that `ultra` would catch; not measured.
+  - Round 2's check of CRITICAL fixes is not blind; PROOF_AUDIT.md says so.
+  - Other ARIS deep-audit skills (research-review, kill-argument, experiment-audit, paper-claim-audit, result-to-claim) also run at `xhigh` through the bridge cap.
+- Links: C-01; research/proofs/C-01_level1_exactness/PROOF_CHECK_STATE.json
