@@ -1,0 +1,32 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "WARN",
+  "reason_code": "same_family_review_only",
+  "summary": "Round 1 (Codex) FAIL: 1 CRITICAL, 2 MAJOR, 5 MINOR, all fixed. Round 2 Codex re-review unavailable (usage limit). Executor self-review (same family, not cross-model): all 8 closed, 5 new issues (1 MAJOR, 4 MINOR) found and fixed; no open FATAL/CRITICAL/MAJOR. Cross-model gate not met.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:871b5be7d3d99749688c3b39d8ed2a40c8372d6e7450f26d9a7ad1e4ea228559"
+  },
+  "trace_path": "research/proofs/C-01_level1_exactness/PROOF_AUDIT.md",
+  "thread_id": "01a1b272-a8ee-7562-8a3c-e2b284dc7901",
+  "reviewer_model": "round 1: unknown (requested gpt-6-astra via Codex MCP); round 2b: claude-opus-5-5 (executor self-review)",
+  "reviewer_reasoning": "round 1: ultra (requested); round 2b: n/a",
+  "generated_at": "2026-11-06T20:45:00Z",
+  "details": {
+    "theorems_audited": 5,
+    "issues": [
+      {"id": "R1-1", "severity": "CRITICAL", "category": "scope_overclaim", "location": "main.tex prop:ground", "note": "fixed; closure checked by self-review only"},
+      {"id": "R1-3", "severity": "MAJOR", "category": "logical_gap", "location": "main.tex prop:ground proof", "note": "fixed; closure checked by self-review only"},
+      {"id": "R1-4", "severity": "MAJOR", "category": "regularity_gap", "location": "main.tex lem:lump", "note": "fixed; closure checked by self-review only"},
+      {"id": "S1", "severity": "MAJOR", "category": "logical_gap", "location": "main.tex prop:ground", "note": "controlled-system non-explosion now derived after Case 2; fixed"},
+      {"id": "R1-2", "severity": "MINOR", "category": "hidden_assumption", "location": "main.tex A2", "note": "fixed"},
+      {"id": "R1-5", "severity": "MINOR", "category": "quantifier", "location": "main.tex rem:lump", "note": "fixed"},
+      {"id": "R1-6", "severity": "MINOR", "category": "quantifier", "location": "main.tex thm:main j=2", "note": "fixed"},
+      {"id": "R1-7", "severity": "MINOR", "category": "unjustified_assertion", "location": "main.tex thm:main j=2", "note": "fixed"},
+      {"id": "R1-8", "severity": "MINOR", "category": "hidden_assumption", "location": "main.tex cor:count", "note": "fixed"},
+      {"id": "S2", "severity": "MINOR", "category": "overstated", "location": "main.tex prop:ground", "note": "at most two decisions between events; fixed"},
+      {"id": "S3", "severity": "MINOR", "category": "unclear", "location": "main.tex (I_l)", "note": "unused-innovation tails stated on index events; fixed"},
+      {"id": "S4", "severity": "MINOR", "category": "regularity_gap", "location": "main.tex prop:ground", "note": "measurability of P_G in (x,a); fixed"},
+      {"id": "S5", "severity": "MINOR", "category": "unclear", "location": "main.tex cor:count", "note": "invariance wording; fixed"}
+    ]
+  }
+}

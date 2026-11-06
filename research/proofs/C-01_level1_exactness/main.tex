@@ -1,0 +1,387 @@
+% C-id: C-01   Status: draft
+% Links: D-003, D-010, D-011, claim:level1_horizon_independent, rules R1-R4
+% Assumptions: exponential durations (generic rates), Fig. 2 with unbounded queues, elapsed-time state (no residuals)
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{A\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rp}{\mathbb{R}_{\ge 0}}
+\newcommand{\idle}{\mathsf{idle}}
+\newcommand{\Mom}{\mathrm{Mom}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\dead}{\dagger}
+\newcommand{\noop}{\bot}
+\newcommand{\Jk}{J}
+
+\title{C-01: Level 1 rules R1--R4 are exact (model-irrelevance) abstractions\\ of the exponential Fig.~2 SMDP}
+\author{ARIS project, research/proofs/C-01\_level1\_exactness}
+\date{2026-11-06}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+Definitions and assumptions are taken from: research/checklist.md (C-01);
+research/decisions.md D-003 (rules act on elapsed, observable time; residual event times are latent),
+D-010 (unbounded queues; the 324-state count is a corollary at $K=5$),
+D-011 (generic exponential rates; exactness, not minimality);
+research/abstraction_rules.md (R1--R4 and the Fig.~2 model parameters taken from simpn \texttt{fig2\_problem.json});
+research-wiki claim \texttt{level1\_horizon\_independent}.
+External results are used by name only (Tonelli, the $\pi$--$\lambda$ theorem, the Ionescu--Tulcea theorem, the strong law of large numbers); theorem numbers are deliberately not cited. The facts on exponential variables are proved in Lemma~\ref{lem:race}.
+
+Conventions: $\N=\{0,1,2,\dots\}$. Conditional-law identities hold almost surely.
+
+%====================================================================
+\section{Claim}
+
+\noindent\textbf{Informal claim (C-01).} In the Fig.~2 SMDP with exponential durations, each of the rules R1 (relevance slicing), R2 (exchangeability), R3 (memoryless durations, on elapsed time) and R4 (reward as a rate) preserves, for every action, the joint law of (next abstract state, holding time $\tau$, reward). Hence the resulting abstraction $\varphi$ is a model-irrelevance abstraction of the SMDP, and not only of its embedded jump MDP.
+
+The precise statement is Theorem~\ref{thm:main} in Section~\ref{sec:proof}. It uses the ground model of Section~\ref{sec:model}, the abstractions $\psi_1,\dots,\psi_4$ of Definition~\ref{def:abstractions} (cumulative application of R1, R2, R3, R4 in this order, with $\varphi=\psi_4$), and the action maps $g^{(j)}_x$ of Definition~\ref{def:actions}.
+
+\section{Status}
+\textbf{PROVABLE AS STATED}, with two scope conditions made explicit (they were implicit in the rule catalog):
+\begin{enumerate}[label=(\roman*)]
+\item R4 is exact for the \emph{accrual} form of the flow-time objective (each case accrues its time in system inside each epoch; this is what simpn pays, $n_{\text{in system}}\times dt$). It is \emph{not} exact, at the level of per-epoch rewards, for the \emph{lump-sum} form that books a case's whole cycle time at its completion (Remark~\ref{rem:lump}).
+\item ``Each rule'' is proved for the cumulative chain R1 $\to$ R2 $\to$ R3 $\to$ R4 (each prefix is exact). Other orders are not claimed.
+\end{enumerate}
+
+%====================================================================
+\section{Assumptions}\label{sec:assumptions}
+
+\begin{assumption}[Fig.~2 structure; abstraction\_rules.md, D-010]\label{as:structure}
+One activity (Examination). Two oncologists $o\in O=\{o_1,o_2\}$ (called $\varphi_1,\varphi_2$ in the paper; renamed to avoid a clash with the abstraction $\varphi$). Patients have a type $k\in\{1,2\}$ (P1, P2). A patient waits until assigned to an idle oncologist, is then served, and leaves at service completion; the oncologist becomes idle. Queues are unbounded.
+\end{assumption}
+
+\begin{assumption}[Exponential durations, generic rates; D-011]\label{as:exp}
+Fix $\lambda>0$, $p\in(0,1)$ ($p_1=p$, $p_2=1-p$), rates $\mu(o,k)>0$, a standard Borel attribute space $\Xi$ (a singleton if patients carry no further attribute) and probability measures $\nu_k$ on $\Xi$. The model is driven by the following \emph{primitive innovations}, all mutually independent:
+\begin{itemize}
+\item $(\epsilon_i)_{i\ge1}$ i.i.d.\ $\Exp(1)$: the $i$-th interarrival time is $\epsilon_i/\lambda$;
+\item $(k_i,\xi_i)_{i\ge1}$ i.i.d.\ with law $p_k\,\nu_k(d\xi)$: type and attribute of the $i$-th arrival;
+\item $(\eta_s)_{s\ge1}$ i.i.d.\ $\Exp(1)$: if the $s$-th service start assigns a type-$k$ patient to $o$, its duration is $\eta_s/\mu(o,k)$;
+\item $(U_n)_{n\ge1}$ i.i.d.\ uniform on $[0,1]$: randomization of the policy at the $n$-th decision.
+\end{itemize}
+Consequently a service duration is $\Exp(\mu(o,k))$ conditionally on its (type, oncologist), and an attribute is $\nu_k$-distributed conditionally on its type. ``Independence'' always refers to the innovations.
+\end{assumption}
+
+\begin{assumption}[R1 precondition on Fig.~2]\label{as:r1}
+The attribute $\xi$ is read by no condition, ptime, Con, Mom or Obj: none of the rates, the jump law (except for carrying $\xi$ along), the decision moment, the feasible-action set or the reward defined below depends on $\xi$.
+\end{assumption}
+
+\begin{assumption}[Observability and admissible policies; D-003, BPMN+OPT Def.~2]\label{as:obs}
+The decision maker observes the history of events (times, identities, types, attributes) and of its own actions, and nothing else; in particular sampled but unrevealed (residual) event times are not observed. An admissible policy chooses the $n$-th action as $a_n=\pi_n(\mathcal G^{-}_n,U_n)$, a measurable function of the observed history $\mathcal G^{-}_n$ just before that decision and of $U_n$. (Whether Def.~2 says exactly this is checked in C-03; here it is an assumption.)
+\end{assumption}
+
+\begin{assumption}[Decisions; abstraction\_rules.md, Fig.~2 parameters]\label{as:dec}
+Decisions are sequential: one (patient, oncologist) pair per epoch. A decision epoch occurs whenever an unassigned waiting patient and an idle oncologist both exist ($\Mom$). If after an assignment $\Mom$ still holds, the next epoch is immediate ($\tau=0$, reward $0$). Optionally, the action set may contain a postpone action $\noop$ that changes nothing and waits for the next event; every result below holds with or without $\noop$.
+\end{assumption}
+
+\begin{assumption}[Objective, accrual form; abstraction\_rules.md, D-007]\label{as:obj}
+The objective is cumulative flow time with discount rate $\beta\ge 0$ ($\beta=0$: undiscounted). Over a decision epoch starting at absolute time $t$ with holding time $\tau$, each case $c$ present in the system accrues its time in system inside $[t,t+\tau)$, discounted from $t$:
+\[
+R^{\mathrm{case}} \;=\; -\sum_{c}\int_{t}^{t+\tau} e^{-\beta(u-t)}\,\mathbf 1\{s_c\le u< f_c\}\,du ,
+\]
+where $s_c$ is the arrival time (\texttt{c.start}) and $f_c\in(s_c,\infty]$ the departure time of $c$.
+\end{assumption}
+
+\begin{assumption}[Initial condition]\label{as:init}
+The initial configuration has finitely many patients. At time $0$ every running duration (interarrival clock, services in progress) has a residual that is $\Exp(\text{its rate})$, the residuals being independent of each other, of the information observed at time $0$, and of all later innovations. This holds, for example, when the system starts empty and the first interarrival time is drawn at time $0$, as in simpn.
+\end{assumption}
+
+%====================================================================
+\section{Notation and the ground model}\label{sec:model}
+
+\begin{definition}[Ground configurations]\label{def:config}
+A ground configuration is $y=(W,B,e,m)$ with
+\begin{itemize}
+\item $W=\big((c_1,k_1,\xi_1,\alpha_1),\dots,(c_L,k_L,\xi_L,\alpha_L)\big)$, $L\in\N$, the waiting patients in arrival order: label $c_i\in\N$, type $k_i$, attribute $\xi_i$, age $\alpha_i\ge 0$ (time since arrival);
+\item $B=(B_{o})_{o\in O}$ with $B_o=\idle$ or $B_o=(c,k,\xi,\alpha,\sigma)$: oncologist $o$ serves patient $c$ of type $k$, attribute $\xi$, age $\alpha$, with elapsed service time $\sigma\ge 0$;
+\item $e\ge 0$, the elapsed time since the last arrival (or since time $0$);
+\item $m\in\N$, the number of arrivals so far (the next label is $m+1$).
+\end{itemize}
+$\mathcal Y$ denotes the set of configurations, a countable disjoint union of products of countable sets, copies of $\Xi$ and Euclidean orthants; it is standard Borel. Write $W_k(y)$ for the number of waiting type-$k$ patients, $\mathrm{busy}(y)=\{o:B_o\neq\idle\}$, $k_o(y)$ for the type served by $o\in\mathrm{busy}(y)$, and
+\[
+n(y)=L+|\mathrm{busy}(y)|,\qquad \Mom(y)\iff \big(L\ge 1 \text{ and } \exists o:\ B_o=\idle\big).
+\]
+\end{definition}
+
+The configuration contains only observable quantities: ages and elapsed times are differences of observed event times (Assumption~\ref{as:obs}). Residual times are not part of $y$.
+
+\begin{definition}[Flow, events, actions]\label{def:dyn}
+\begin{itemize}
+\item \emph{Flow.} $\theta_u y$ ($u\ge 0$) adds $u$ to every age $\alpha$, every elapsed service time $\sigma$ and to $e$, and changes nothing else.
+\item \emph{Running clocks and rates.} The running clocks in $y$ are the arrival clock $\mathsf A$ with rate $r_{\mathsf A}=\lambda$ and one service clock per $o\in\mathrm{busy}(y)$ with rate $r_o(y)=\mu(o,k_o(y))$. Total rate $q(y)=\lambda+\sum_{o\in \mathrm{busy}(y)}\mu(o,k_o(y))$.
+\item \emph{Event maps.} $\mathrm{arr}(y,k,\xi)$ appends $(m+1,k,\xi,0)$ to $W$, sets $m\leftarrow m+1$, $e\leftarrow 0$. $\mathrm{dep}(y,o)$, for $o\in\mathrm{busy}(y)$, sets $B_o\leftarrow\idle$ (the patient leaves).
+\item \emph{Jump kernel.}
+\[
+\Jk(y,\cdot)=\frac{\lambda}{q(y)}\sum_{k}p_k\int_\Xi \nu_k(d\xi)\,\delta_{\mathrm{arr}(y,k,\xi)}
++\sum_{o\in\mathrm{busy}(y)}\frac{\mu(o,k_o(y))}{q(y)}\,\delta_{\mathrm{dep}(y,o)} .
+\]
+\item \emph{Actions.} At a configuration $x$ with $\Mom(x)$, $A(x)=\{(c,o): c \text{ waiting in } x,\ B_o=\idle\}$, plus $\noop$ if allowed. The effect $\Delta(x,(c,o))$ removes $c$ from $W$ and sets $B_o\leftarrow(c,k_c,\xi_c,\alpha_c,0)$; $\Delta(x,\noop)=x$. (Con, ``at most one per patient and per oncologist'', is built into $A$.)
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Jump--hold evolution from $y$]\label{def:jh}
+Given $y\in\mathcal Y$, let $Y_0=y$, $S_0=0$ and, recursively for $i\ge 1$, conditionally on $(Y_0,E_1,\dots,E_{i-1},Y_{i-1})$: $E_i\sim\Exp(q(Y_{i-1}))$ and, conditionally also on $E_i$, $Y_i\sim \Jk(\theta_{E_i}Y_{i-1},\cdot)$; $S_i=S_{i-1}+E_i$. The path is $Y(u)=\theta_{u-S_i}Y_i$ for $u\in[S_i,S_{i+1})$. Equivalently, the pair sequence is a Markov chain with transition kernel
+\[
+\kappa_G(y,ds\,dy')=q(y)e^{-q(y)s}\,ds\;\Jk(\theta_s y,dy').
+\]
+\end{definition}
+
+\emph{Non-explosion.} Since $\lambda\le q(y)\le q_{\max}:=\lambda+2\max_{o,k}\mu(o,k)<\infty$, we can realize $E_i=\eta'_i/q(Y_{i-1})$ with $\eta'_i$ i.i.d.\ $\Exp(1)$, so $S_i\ge q_{\max}^{-1}\sum_{l\le i}\eta'_l\to\infty$ almost surely by the strong law of large numbers. The evolution does not explode, although queues are unbounded. Non-explosion of the \emph{controlled} system (with decisions between events) is proved separately, inside the proof of Proposition~\ref{prop:ground}, from the same bound.
+
+\begin{definition}[One SMDP step; the controlled kernel]\label{def:step}
+Let $x$ satisfy $\Mom(x)$, $a\in A(x)$, and $y=\Delta(x,a)$.
+\begin{itemize}
+\item \emph{Immediate case}: $a\neq\noop$ and $\Mom(y)$. Then $X'=y$, $\tau=0$, $R=0$.
+\item \emph{Otherwise}: run Definition~\ref{def:jh} from $y$; let $N=\inf\{i\ge1:\Mom(Y_i)\}$ ($\inf\emptyset=\infty$), $\tau=S_N$ ($=\infty$ if $N=\infty$), $X'=Y_N$ ($=\dead$ if $N=\infty$), and
+\[
+R=-\int_0^{\tau}e^{-\beta u}\,n(Y(u))\,du\ \in[-\infty,0].
+\]
+\end{itemize}
+$P_G(\cdot\mid x,a)$ denotes the law of the \emph{stopped sequence} $\Sigma=(Y_0,E_1,Y_1,\dots,E_N,Y_N)$ (the empty continuation in the immediate case), a measurable object from which the path on $[0,\tau)$, $X'$, $\tau$ and $R$ are measurable functions. $P^{\mathrm{tri}}_G(\cdot\mid x,a)$ denotes the image law of $(X',\tau,R)$. Both are defined for \emph{every} feasible pair $(x,a)$ by this construction, whether or not a given policy chooses $a$ with positive probability.
+\end{definition}
+
+$\Mom$ is checked only at jump times because $\Mom$ and $n$ do not change along the flow ($\Mom(\theta_u y)=\Mom(y)$, $n(\theta_u y)=n(y)$). The possibility $N=\infty$ is kept for generality; finiteness of $\tau$ is not needed.
+
+\begin{definition}[Cumulative abstractions]\label{def:abstractions}
+\begin{itemize}
+\item $\psi_1$ (R1): delete the attribute $\xi$ from every patient (waiting or in service).
+\item $\psi_2$ (R1, then R2 on patients): additionally delete labels $c$ and the counter $m$, and replace the sequence $W$ by the finite counting measure $\omega=\sum_{i\le L}\delta_{(k_i,\alpha_i)}$ on $\{1,2\}\times\Rp$; $B_o$ becomes $\idle$ or $(k,\alpha,\sigma)$. Oncologists are \emph{not} merged: R2's precondition (identical cond and ptime) fails for resources when $\mu(o_1,\cdot)\neq\mu(o_2,\cdot)$, the generic case of D-011.
+\item $\psi_3$ (R1, R2, then R3): additionally delete every elapsed time: $\sigma$ in each $B_o$ and $e$. State $(\omega,(B_o)_o)$ with $B_o\in\{\idle\}\cup(\{1,2\}\times\Rp)$.
+\item $\psi_4=\varphi$ (R1--R3, then R4): additionally delete every age. State
+\[
+\varphi(y)=(n_1,n_2,b_{o_1},b_{o_2}),\quad n_k=W_k(y)\in\N,\quad b_o=\idle \text{ or } b_o=k_o(y)\in\{1,2\}.
+\]
+\end{itemize}
+$\mathcal Z_j=\psi_j(\mathcal Y)$, and $\psi_{j}=h_j\circ\psi_{j-1}$ for a deletion map $h_j$. Set $\psi_j(\dead)=\dead$.
+
+\emph{Measurable structure.} $\mathcal Z_1$ is $\mathcal Y$ without the $\Xi$ coordinates, again a countable union of products of countable sets and orthants. In $\mathcal Z_2,\mathcal Z_3$ a finite counting measure $\omega$ on $\{1,2\}\times\Rp$ is represented by its list of atoms with multiplicity, sorted lexicographically in $(k,\alpha)$. This is a Borel subset of $\bigsqcup_{L\in\N}(\{1,2\}\times\Rp)^L$, and the induced $\sigma$-algebra coincides with the evaluation $\sigma$-algebra $\sigma(\omega\mapsto\omega(C))$. Sorting a finite list is a Borel map: on each of finitely many Borel cells determined by pairwise comparisons it is a fixed coordinate permutation. So $\psi_2,\psi_3$ are measurable and $\mathcal Z_2,\mathcal Z_3$ are standard Borel. $\mathcal Z_4=\N^2\times\{\idle,1,2\}^2$ is countable. Each $h_j$ is a coordinate deletion, hence measurable.
+\end{definition}
+
+\begin{definition}[Abstract actions]\label{def:actions}
+Ambient abstract action spaces: $\mathcal A_1=(\N\times O)\cup\{\noop\}$; $\mathcal A_2=\mathcal A_3=((\{1,2\}\times\Rp)\times O)\cup\{\noop\}$; $\mathcal A_4=(\{1,2\}\times O)\cup\{\noop\}$. For $x$ with $\Mom(x)$ and $(c,o)\in A(x)$ with $c$ of type $k_c$, age $\alpha_c$:
+$g^{(1)}_x(c,o)=(c,o)$; $g^{(2)}_x(c,o)=g^{(3)}_x(c,o)=((k_c,\alpha_c),o)$ (an atom of $\omega$ and an idle oncologist); $g^{(4)}_x(c,o)=(k_c,o)$; and $g^{(j)}_x(\noop)=\noop$. The abstract feasible sets are: $\bar A_1(z)$ = pairs (label of a waiting patient, idle $o$); $\bar A_2(z)=\bar A_3(z)$ = pairs (atom in the support of $\omega$, idle $o$); $\bar A_4(z)=\{(k,o): n_k\ge1,\ b_o=\idle\}$; each plus $\noop$ if allowed. Each $\bar A_j(z)$ depends only on $z$, and $g^{(j)}_x$ maps $A(x)$ onto $\bar A_j(\psi_j(x))$. The feasible graph $\Gamma_j=\{(z,\bar a):\Mom\text{ holds in }z,\ \bar a\in\bar A_j(z)\}$ is Borel in $\mathcal Z_j\times\mathcal A_j$: ``$(k,\alpha)$ is an atom of $z$'' is a finite union over list positions of closed coordinate conditions, and ``$o$ idle'' is a coordinate condition.
+\end{definition}
+
+%====================================================================
+\section{Proof strategy and dependency map}
+
+\textbf{Strategy.} (a) Show that, under Assumptions~\ref{as:exp}, \ref{as:obs}, \ref{as:init}, the conditional law of the future given the observed history at a decision epoch is the controlled kernel $P_G(\cdot\mid x,a)$ of Definition~\ref{def:step} (Proposition~\ref{prop:ground}). This is where memorylessness and the elapsed-time (not residual) state enter, i.e.\ R3. (b) Rewrite the per-case reward as a rate (Lemma~\ref{lem:r4}; R4). (c) Prove a lumpability lemma for jump--hold SMDPs (Lemma~\ref{lem:lump}). (d) Check its hypotheses for $\psi_1,\dots,\psi_4$ (Theorem~\ref{thm:main}). (e) Count states on the $K$-truncated model (Corollary~\ref{cor:count}).
+
+\textbf{Dependency map.}
+\begin{enumerate}
+\item Lemma~\ref{lem:race} (race of exponentials): elementary integral; uses only independence and exponentiality.
+\item Proposition~\ref{prop:ground} (ground controlled kernel) depends on Lemma~\ref{lem:race}, Assumptions~\ref{as:exp}, \ref{as:obs}, \ref{as:dec}, \ref{as:init}, the strong law and Ionescu--Tulcea; it proves non-explosion of the controlled system itself (after Case 2).
+\item Lemma~\ref{lem:r4} (R4 identity) depends on Tonelli's theorem, non-explosion and Assumption~\ref{as:init} (finite initial population).
+\item Lemma~\ref{lem:lump} (lumpability) depends on Definition~\ref{def:jh}, its hypotheses (L0)--(L5), the $\pi$--$\lambda$ and Ionescu--Tulcea theorems.
+\item Theorem~\ref{thm:main} depends on Proposition~\ref{prop:ground}, Lemma~\ref{lem:r4}, Lemma~\ref{lem:lump}, Assumption~\ref{as:r1}.
+\item Corollary~\ref{cor:count} depends on the proof of Theorem~\ref{thm:main} with the truncated jump kernel.
+\end{enumerate}
+
+%====================================================================
+\section{Proof}\label{sec:proof}
+
+\begin{lemma}[Race of independent exponentials]\label{lem:race}
+Let $D_1,\dots,D_r$ be independent, $D_i\sim\Exp(\rho_i)$ with $\rho_i>0$, $\rho=\sum_i\rho_i$, $M=\min_i D_i$ and $I=\arg\min_i D_i$ (a.s.\ unique). Then for all $t\ge 0$, $i$ and $s_j\ge 0$ ($j\neq i$),
+\[
+\Pr\big(M>t,\ I=i,\ D_j-M>s_j\ \forall j\neq i\big)=e^{-\rho t}\cdot\frac{\rho_i}{\rho}\cdot\prod_{j\neq i}e^{-\rho_j s_j}.
+\]
+Hence $M\sim\Exp(\rho)$, $\Pr(I=i)=\rho_i/\rho$, and conditionally on $(M,I=i)$ the residuals $(D_j-M)_{j\neq i}$ are independent, $D_j-M\sim\Exp(\rho_j)$. (For $r=1$ the product is empty.)
+\end{lemma}
+\begin{proof}
+On $\{I=i\}$ we have $M=D_i$. Conditioning on $D_i=v$ and using independence,
+\[
+\Pr(D_i>t,\ D_j>D_i+s_j\ \forall j\neq i)=\int_t^\infty \rho_i e^{-\rho_i v}\prod_{j\neq i}e^{-\rho_j(v+s_j)}\,dv
+=\prod_{j\neq i}e^{-\rho_j s_j}\;\rho_i\int_t^\infty e^{-\rho v}dv ,
+\]
+and $\rho_i\int_t^\infty e^{-\rho v}dv=(\rho_i/\rho)e^{-\rho t}$. Ties have probability $0$ because the joint law is absolutely continuous. The displayed joint survival function factorizes into a function of $t$, a function of $i$ and a product over $j$; this gives the three marginal statements and the conditional independence.
+\end{proof}
+
+\begin{proposition}[Ground controlled kernel; R3's content]\label{prop:ground}
+Assume \ref{as:structure}, \ref{as:exp}, \ref{as:obs}, \ref{as:dec}, \ref{as:init}, and fix an admissible policy. For $n\ge1$, on the event that an $n$-th decision is taken, let $x$ be the configuration and $a$ the action at that decision, and $\mathcal G_n$ the observed history up to and including $a$. Then, almost surely on that event,
+\[
+\Law\big(\text{evolution up to the next decision epoch}\mid\mathcal G_n\big)=P_G(\cdot\mid x,a),
+\]
+the controlled kernel of Definition~\ref{def:step}. The conditional law therefore depends on the history only through $(x,a)$. Moreover, the holding-time rates $q$ and the event weights in $\Jk$ do not depend on the elapsed times $\sigma,e$ (or ages). $\Jk$ does carry these coordinates forward, so the ground kernel itself is not invariant under changing them; their removal is the $j=3$ step of Theorem~\ref{thm:main}.
+\end{proposition}
+\begin{proof}
+\emph{Transition points.} Index by $\ell=0,1,2,\dots$ the successive transition points: time $0$, every event (arrival or service completion) and every decision, in order. Between two consecutive events (and before the first one) there are at most two decisions. Decisions at the same time continue only while $\Mom$ holds and the last action was an assignment. Each assignment makes one of the two oncologists busy, so after two assignments $\Mom$ fails, and after $\noop$ the system waits for an event. So the transition points form a sequence in which at most two decisions separate consecutive events. The induction below runs over this sequence. That it reaches every finite time (non-explosion of the controlled system) is shown after Case 2.
+
+\emph{Enlarged filtration.} Let $\mathcal G_\ell$ be the observed history up to and including transition $\ell$, $d(\ell)$ the number of decisions among transitions $1,\dots,\ell$, and $\mathcal H_\ell=\mathcal G_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$. Let $Y^\ast_\ell$ be the configuration right after transition $\ell$. It is $\mathcal G_\ell$-measurable, because ages and elapsed times are differences of observed event times. Every $\mathcal H_\ell$-measurable quantity is a function of $U_1,\dots,U_{d(\ell)}$, of the initial data, and of the innovations already \emph{revealed} (interarrival and service innovations whose clocks have fired, marks of arrived patients). Innovations not yet started do not influence $\mathcal H_\ell$. Started but unfired clocks influence $\mathcal H_\ell$ only through the indicator that they have not yet fired.
+
+\emph{Invariant $(I_\ell)$.} Let $a(\ell)$, $b(\ell)$, $s(\ell)$ be the numbers of interarrival innovations, marks and service innovations consumed (started) up to transition $\ell$; they are $\mathcal H_\ell$-measurable. Conditionally on $\mathcal H_\ell$:
+(i) the residual times of the clocks running in $Y^\ast_\ell$ are independent, the residual of clock $i$ being $\Exp(r_i(Y^\ast_\ell))$;
+(ii) on each event $\{a(\ell)=a_0,\ b(\ell)=b_0,\ s(\ell)=s_0,\ d(\ell)=d_0\}$, the unused tails $(\epsilon_i)_{i>a_0}$, $(k_i,\xi_i)_{i>b_0}$, $(\eta_s)_{s>s_0}$, $(U_n)_{n>d_0}$ have their original i.i.d.\ laws and are independent of each other and of the residuals in (i).
+Part (ii) holds because, on that event, the history up to transition $\ell$ is a measurable function of the initial data, of the consumed innovations (indices $\le a_0,b_0,s_0,d_0$), and of the indicators that running clocks have not fired. The unused tails are independent of all of these.
+
+$(I_0)$ is Assumption~\ref{as:init} together with the independence of the innovations (Assumption~\ref{as:exp}). Assume $(I_\ell)$.
+
+\emph{Case 1: transition $\ell+1$ is a decision.} This is decided by $\mathcal H_\ell$: it happens iff $\Mom(Y^\ast_\ell)$ holds and transition $\ell$ was not a $\noop$ decision. With $n=d(\ell)+1$, the action is $a=\pi_n(\mathcal G_\ell,U_n)$, and $U_n$ is not yet used, so by $(I_\ell)$ it is independent of $\mathcal H_\ell$ and of the residuals. Hence conditioning additionally on $U_n$ leaves the conditional law of the residuals unchanged. If $a=(c,o)$, the new service clock has duration $\eta_{s+1}/\mu(o,k_c)$, where $s$, the number of services started so far, is $\mathcal H_\ell$-measurable. On each event $\{s=j\}\in\mathcal H_\ell$, $\eta_{j+1}$ is a not-yet-used innovation, so by $(I_\ell)$ it is $\Exp(1)$ and independent of $\mathcal H_\ell\vee\sigma(U_n)$ and of the other residuals. Summing over $j$ gives the same conclusion for $\eta_{s+1}$. The other residuals are unaffected. $\mathcal H_{\ell+1}=\mathcal H_\ell\vee\sigma(U_n)$, which contains $\sigma(a)$. So $(I_{\ell+1})$ holds. If $a=\noop$ nothing changes besides revealing $U_n$.
+
+\emph{Case 2: transition $\ell+1$ is an event.} Conditionally on $\mathcal H_\ell$ the residual vector has the product exponential law of $(I_\ell)$, so Lemma~\ref{lem:race} applies conditionally. The time $E$ to the event is $\Exp(q(Y^\ast_\ell))$. The identity of the firing clock is $i$ with probability $r_i/q$, independently of $E$. The other residuals, reduced by $E$, are again independent with the same rates, independently of $(E,i)$. If the event is an arrival, the next unused mark $(k,\xi)$ is revealed and the next unused interarrival innovation starts a new arrival clock. By the same partition argument as in Case 1, the mark has law $p_k\nu_k(d\xi)$ and is independent of everything else, and the new clock's residual is $\Exp(\lambda)$. The new information is $(E,i)$ and the mark, so $\mathcal H_{\ell+1}=\mathcal H_\ell\vee\sigma(E,i,\text{mark})$. Hence $(I_{\ell+1})$ holds. The conditional law of $(E,Y^\ast_{\ell+1})$ given $\mathcal H_\ell$ is $\kappa_G(Y^\ast_\ell,\cdot)$ of Definition~\ref{def:jh}. Here we used that the configuration just before the jump is $\theta_E Y^\ast_\ell$, and that $q$ and the rates $r_i$ read only busy status and served types, so $q(\theta_u y)=q(y)$.
+
+\emph{Non-explosion of the controlled system.} Let $T_1<T_2<\dots$ be the event times and $Y^{\mathrm{ev}}_{j-1}$ the configuration just before the decisions that follow event $j-1$ have ended, i.e.\ right before the clocks run towards event $j$. By Case 2, conditionally on the $\mathcal H$ at that transition, $\zeta_j:=q(Y^{\mathrm{ev}}_{j-1})(T_j-T_{j-1})\sim\Exp(1)$ (with $T_0=0$). Since this conditional law does not depend on the conditioning, the $\zeta_j$ are i.i.d.\ $\Exp(1)$. Because $q\le q_{\max}$, $T_j\ge q_{\max}^{-1}\sum_{l\le j}\zeta_l\to\infty$ a.s.\ by the strong law of large numbers. With at most two decisions between events, every bounded interval contains finitely many transition points a.s. So the transition sequence reaches every finite time, and every decision has a finite index.
+
+\emph{Measurability of the controlled kernel.} By the Ionescu--Tulcea theorem applied to $\kappa_G$, $y\mapsto$ (law of the jump--hold chain from $y$) is a kernel. The ground feasible graph $\{(x,a):\Mom(x),\ a\in A(x)\}$ is Borel ($a$ ranges over the countable set $(\N\times O)\cup\{\noop\}$, and ``$c$ waiting'', ``$o$ idle'' are coordinate conditions), and $\Delta$ is Borel on it. The immediate-case indicator is Borel. Hence $(x,a)\mapsto P_G(C\mid x,a)$ is measurable for every measurable $C$, and $P_G(\cdot\mid x,a)$ evaluated at the random pair $(x,a)$ is a random probability measure.
+
+\emph{Conclusion at a decision.} Let $L_n$ be the transition index of the $n$-th decision. By Case 1, $\{L_n=\ell+1\}\in\mathcal H_\ell$. On this event $x=Y^\ast_\ell$, $a$ is the $n$-th action and $Y^\ast_{\ell+1}=\Delta(x,a)$. In the immediate case the next decision is transition $\ell+2$, with $\tau=0$ and, by Assumption~\ref{as:dec}, $R=0$; this agrees with $P_G$. Otherwise the transitions $\ell+2,\ell+3,\dots$ are events until the first one after which $\Mom$ holds. By Case 2, for every $i\ge0$, the conditional law given $\mathcal H_{\ell+1+i}$ of the next (holding time, configuration) pair is $\kappa_G(Y^\ast_{\ell+1+i},\cdot)$, on the event that no decision has intervened. By the tower property and induction on $r$, the conditional law given $\mathcal H_{\ell+1}$ of the first $r$ pairs, stopped at the first index where $\Mom$ holds, is that of the jump--hold chain from $\Delta(x,a)$ stopped at $N$. The finite-dimensional laws determine the law of the stopped sequence (by the $\pi$--$\lambda$ theorem on cylinder sets), so the conditional law given $\mathcal H_{\ell+1}$ is $P_G(\cdot\mid x,a)$. This is a measurable function of $(x,a)$, which is $\mathcal G_{\ell+1}$-measurable, and $\mathcal G_{\ell+1}\subseteq\mathcal H_{\ell+1}$. So the tower property gives the same conditional law given $\mathcal G_{\ell+1}=\mathcal G_n$. Taking the union over $\ell$ of the events $\{L_n=\ell+1\}$ gives the claim a.s.\ on $\{L_n<\infty\}$. The last statement holds because $q$ and the weights of $\Jk$ read only busy status, served types and (through $\nu_k$) types, never $\sigma$, $e$ or ages.
+\end{proof}
+
+\begin{remark}[Why elapsed, not residual time; X-008]
+The proof uses that residual times are \emph{not} in the conditioning information. If the state contained the residuals, the holding time would be a deterministic function of them, and two states with the same $\psi_3$-image but different residuals would have different laws of $\tau$; deleting residuals would not be exact. C-03 checks that BPMN+OPT Def.~2 indeed makes residuals latent.
+\end{remark}
+
+\begin{lemma}[R4: flow time as a rate]\label{lem:r4}
+For every epoch start $t$ and holding time $\tau\in[0,\infty]$, pathwise on the non-explosion event,
+\[
+\sum_c\int_t^{t+\tau}e^{-\beta(u-t)}\mathbf 1\{s_c\le u<f_c\}\,du=\int_t^{t+\tau}e^{-\beta(u-t)}\,n(u)\,du ,\qquad n(u)=\#\{c: s_c\le u<f_c\},
+\]
+with values in $[0,\infty]$. In particular $R^{\mathrm{case}}=-\int_0^\tau e^{-\beta u}n(Y(u))\,du=R$, a functional of $u\mapsto n(Y(u))$ that does not read \texttt{c.start}.
+\end{lemma}
+\begin{proof}
+The sum is over the countably many cases (the finitely many initial ones, Assumption~\ref{as:init}, and the arrivals). All terms are non-negative and jointly measurable in $(c,u)$. Counting measure on cases and Lebesgue measure are $\sigma$-finite, so Tonelli's theorem exchanges sum and integral: $\sum_c\int(\cdot)\mathbf 1\{s_c\le u<f_c\}du=\int(\cdot)\sum_c\mathbf 1\{s_c\le u<f_c\}du$, and $\sum_c\mathbf 1\{s_c\le u<f_c\}=n(u)$. The value $n(u)$ is finite for every $u$ because, by non-explosion, finitely many arrivals occur in $[0,u]$. The number of patients in the system at time $t+u$ is $L+|\mathrm{busy}|$ of the current configuration, i.e.\ $n(Y(u))$ with time shifted to the epoch start.
+\end{proof}
+
+\begin{remark}[Lump-sum objective: R4 is not exact per epoch]\label{rem:lump}
+If instead the objective booked each case's full cycle time $f_c-s_c$ at its completion, the reward of an epoch in which $o$ completes service would contain $-\alpha_c$, the age of the departing case. Two configurations with equal $\psi_4$-image but different ages then give different reward laws, so deleting ages is not exact for that reward. Without discounting, the two forms differ by boundary terms. With $\Phi(y)=\sum_{c\ \text{in system}}\alpha_c$, on any finite window $[t_0,t_1]$,
+\[
+\sum_{c \text{ leaving in } (t_0,t_1]}(f_c-s_c)=\int_{t_0}^{t_1} n\,du-\big(\Phi(t_1)-\Phi(t_0)\big),
+\]
+because $\Phi$ grows at rate $n$ between events (finitely many on a compact window), is unchanged by arrivals, and drops by $\alpha_c=f_c-s_c$ when $c$ leaves. Over $[0,H]$ the totals therefore differ by the ages present at $H$ \emph{minus} the ages present at $0$. The latter vanish when the system starts empty. The theorem below is stated for the accrual form (Assumption~\ref{as:obj}), which is what simpn pays.
+\end{remark}
+
+\begin{lemma}[Lumpability of a jump--hold SMDP]\label{lem:lump}
+Let $\psi:\mathcal Y\to\mathcal Z$ be a measurable map onto a space $\mathcal Z$, extended by $\psi(\dead)=\dead$. Assume:
+\begin{enumerate}[label=(L\arabic*),start=0]
+\item $\mathcal Z$ is standard Borel; there is a measurable ambient action space $\mathcal A\ni\noop$ and a Borel feasible graph $\Gamma\subseteq\mathcal Z\times\mathcal A$, with sections $\bar A(z)=\{\bar a:(z,\bar a)\in\Gamma\}$;
+\item $q=\bar q\circ\psi$ for a measurable $\bar q:\mathcal Z\to(0,\infty)$, and $q\circ\theta_u=q$ for all $u\ge0$;
+\item there is a jointly measurable semiflow $(u,z)\mapsto\bar\theta_u z$ on $\mathcal Z$ with $\psi\circ\theta_u=\bar\theta_u\circ\psi$;
+\item there is a probability kernel $\bar \Jk$ on $\mathcal Z$ with $\Jk(y,\psi^{-1}(B))=\bar \Jk(\psi(y),B)$ for all $y\in\mathcal Y$ and measurable $B\subseteq\mathcal Z$;
+\item $\Mom=\bar M\circ\psi$ and $n=\bar n\circ\psi$ for measurable $\bar M,\bar n$, and both are $\theta$-invariant;
+\item for every $x$ with $\Mom(x)$ there is a map $g_x$ from $A(x)$ onto $\bar A(\psi(x))$, with $g_x(\noop)=\noop$ and $g_x(a)\neq\noop$ for $a\ne\noop$, and a measurable map $\bar\Delta:\Gamma\to\mathcal Z$ with $\psi(\Delta(x,a))=\bar\Delta(\psi(x),g_x(a))$.
+\end{enumerate}
+Fix $\beta\ge0$. Then there is a probability kernel $Q_\beta$ from $\Gamma$ to $(\mathcal Z\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ such that, for every $x$ with $\Mom(x)$ and every $a\in A(x)$,
+\[
+P^{\mathrm{tri}}_G\big((\psi(X'),\tau,R)\in\cdot\mid x,a\big)=Q_\beta\big(\cdot\mid\psi(x),g_x(a)\big).
+\]
+Moreover the law of the stopped abstract sequence $\bar\Sigma=(\psi(Y_0),E_1,\psi(Y_1),\dots,E_N,\psi(Y_N))$, from which the abstract path $(\psi(Y(u)))_{u<\tau}$ is a measurable function, is a function of $(\psi(x),g_x(a))$ as well.
+\end{lemma}
+\begin{proof}
+\emph{Construction of $Q_\beta$.} Let $\kappa(z,ds\,dz')=\bar q(z)e^{-\bar q(z)s}ds\,\bar \Jk(\bar\theta_s z,dz')$. It is a probability kernel from $\mathcal Z$ to $\Rp\times\mathcal Z$, by measurability of $\bar q$, of $(s,z)\mapsto\bar\theta_s z$ and of $\bar \Jk$. By the Ionescu--Tulcea theorem there is, for each $z$, a unique law $\mathbb H_z$ of a sequence $(Z_0,E_1,Z_1,\dots)$ with $Z_0=z$ and transitions $\kappa$, and $z\mapsto\mathbb H_z(C)$ is measurable for every measurable $C$. Let $F$ map a sequence to $(Z_N\text{ or }\dead,\ \sum_{i\le N}E_i,\ -\sum_{i<N}\bar n(Z_i)\int_{S_i}^{S_{i+1}}e^{-\beta u}du)$ with $N=\inf\{i\ge1:\bar M(Z_i)\}$ and $S_i=\sum_{l\le i}E_l$. $F$ is measurable: $N$ is a measurable index, and the reward is a series of non-positive measurable terms. Define on $\Gamma$
+\[
+Q_\beta(\cdot\mid z,\bar a)=
+\begin{cases}
+\delta_{(\bar\Delta(z,\bar a),0,0)}, & \bar a\neq\noop\ \text{and}\ \bar M(\bar\Delta(z,\bar a)),\\[2pt]
+\mathbb H_{\bar\Delta(z,\bar a)}\circ F^{-1}, & \text{otherwise.}
+\end{cases}
+\]
+The branch set is measurable and both branches are measurable in $(z,\bar a)$, so $Q_\beta$ is a probability kernel.
+
+\emph{Identification.} Fix $x,a$, let $y=\Delta(x,a)$ and $\bar y=\psi(y)=\bar\Delta(\psi(x),g_x(a))$ by (L5). The ground step is immediate iff $a\neq\noop$ and $\Mom(y)$, i.e.\ iff $g_x(a)\neq\noop$ and $\bar M(\bar y)$, by (L4)--(L5). In that case $(\psi(X'),\tau,R)=(\bar y,0,0)$, matching the first branch. Otherwise run Definition~\ref{def:jh} from $y$. We show by induction on $r$ that $V_r=(\psi(Y_0),E_1,\psi(Y_1),\dots,E_r,\psi(Y_r))$ has the law of the first $r$ steps under $\mathbb H_{\bar y}$. For $r=0$, $V_0=\bar y$. Let $\mathcal F_r=\sigma(Y_0,E_1,\dots,E_r,Y_r)$. Conditionally on $\mathcal F_r$, $E_{r+1}\sim\Exp(q(Y_r))=\Exp(\bar q(\psi(Y_r)))$ by (L1). Conditionally on $\mathcal F_r$ and $E_{r+1}=s$, $\psi(Y_{r+1})$ has law $\Jk(\theta_sY_r,\psi^{-1}(\cdot))=\bar \Jk(\psi(\theta_sY_r),\cdot)=\bar \Jk(\bar\theta_s\psi(Y_r),\cdot)$ by (L3) and (L2). So the conditional law of $(E_{r+1},\psi(Y_{r+1}))$ given $\mathcal F_r$ is $\kappa(\psi(Y_r),\cdot)$. Since $V_r$ is $\mathcal F_r$-measurable, the tower property (with bounded test functions) gives $\Law(V_{r+1})=\Law(V_r)\otimes\kappa$, which completes the induction. Cylinder sets generate the product $\sigma$-algebra and form a $\pi$-system, so by the $\pi$--$\lambda$ theorem the law of $V_\infty$ is $\mathbb H_{\bar y}$.
+
+By (L4), $N=\inf\{i\ge1:\bar M(\psi(Y_i))\}$, $\psi(X')=\psi(Y_N)$ (or $\dead$) and $\tau=S_N$. Since $n$ is constant along the flow and equals $\bar n\circ\psi$,
+\[
+R=-\int_0^\tau e^{-\beta u}n(Y(u))\,du=-\sum_{i=0}^{N-1}\bar n(\psi(Y_i))\int_{S_i}^{S_{i+1}}e^{-\beta u}du .
+\]
+Here the integral over $[0,\tau)$ is split over the holding intervals by countable additivity (monotone convergence, applied to the non-negative cost before the sign change). When $N=\infty$, non-explosion ensures that the intervals cover $[0,\infty)$. Hence $(\psi(X'),\tau,R)=F(V_\infty)$ and its law is $\mathbb H_{\bar y}\circ F^{-1}=Q_\beta(\cdot\mid\psi(x),g_x(a))$. The stopped abstract sequence $\bar\Sigma$ is a measurable function of $V_\infty$, so its law is also determined by $\bar y$. By (L2), $\psi(Y(u))=\bar\theta_{u-S_i}\psi(Y_i)$ on $[S_i,S_{i+1})$, so the abstract path is a measurable function of $\bar\Sigma$.
+\end{proof}
+
+\begin{theorem}[C-01: exactness of R1--R4 on the Fig.~2 SMDP]\label{thm:main}
+Assume \ref{as:structure}--\ref{as:init} and fix $\beta\ge0$. For each $j\in\{1,2,3,4\}$ there is a probability kernel $Q_{j,\beta}$ on the feasible graph $\Gamma_j$ of Definition~\ref{def:actions} with the following property. For every feasible ground pair $(x,a)$,
+\[
+P^{\mathrm{tri}}_G\big((\psi_j(X'),\tau,R)\in\cdot\mid x,a\big)=Q_{j,\beta}\big(\cdot\mid \psi_j(x),g^{(j)}_x(a)\big),
+\]
+where $R$ is the flow-time reward of Assumption~\ref{as:obj}. Consequently, under every admissible policy, almost surely at every decision epoch with configuration $x$, action $a$ and observed history $\mathcal G_n$,
+\[
+\Law\big(\psi_j(X'),\tau,R\ \big|\ \mathcal G_n\big)=Q_{j,\beta}\big(\cdot\mid \psi_j(x),g^{(j)}_x(a)\big).
+\]
+That is, after R1, after R1--R2, after R1--R3 and after R1--R4 the abstraction is a model-irrelevance abstraction of the SMDP (next abstract state, holding time and reward jointly), with the state-dependent action map $g^{(j)}_x$. In particular this holds for $\varphi=\psi_4$, $\varphi(y)=(n_1,n_2,b_{o_1},b_{o_2})$, with abstract actions $(k,o)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:r4}, the reward of Assumption~\ref{as:obj} equals the rate-form $R$ of Definition~\ref{def:step} pathwise. The second display follows from the first and Proposition~\ref{prop:ground}, since $(\psi_j(X'),\tau,R)$ is a measurable function of the stopped sequence. It remains to check (L0)--(L5) of Lemma~\ref{lem:lump} for each $\psi_j$. (L0) is the measurable structure of Definitions~\ref{def:abstractions} and~\ref{def:actions}. Two facts reduce (L3) to commutation of the event maps:
+
+\emph{(F1)} $q(y)$, the arrival weight $\lambda/q(y)$ and the departure weights $\mu(o,k_o(y))/q(y)$ depend on $y$ only through $\mathrm{busy}(y)$ and $(k_o(y))_o$, which every $\psi_j$ retains.
+
+\emph{(F2)} For each $j$ there are measurable maps $\mathrm{arr}_j,\mathrm{dep}_j$ on $\mathcal Z_j$ with $\psi_j(\mathrm{arr}(y,k,\xi))=\mathrm{arr}_j(\psi_j(y),k)$ for all $\xi$, and $\psi_j(\mathrm{dep}(y,o))=\mathrm{dep}_j(\psi_j(y),o)$.
+
+Given (F1)--(F2), for measurable $B\subseteq\mathcal Z_j$,
+\[
+\Jk(y,\psi_j^{-1}B)=\frac{\lambda}{q}\sum_kp_k\int_\Xi\nu_k(d\xi)\,\mathbf 1_B(\mathrm{arr}_j(\psi_jy,k))+\sum_{o\in\mathrm{busy}}\frac{\mu(o,k_o)}{q}\mathbf 1_B(\mathrm{dep}_j(\psi_jy,o)),
+\]
+and $\int\nu_k(d\xi)=1$ removes $\xi$, so the right side is a kernel $\bar \Jk_j(\psi_j y,B)$: (L3) holds. The integral over $\xi$ is the only place where Assumption~\ref{as:r1} enters. It is needed because no rate, $\Mom$, action set or reward reads $\xi$, so $\xi$ appears nowhere else.
+
+\emph{(L1)} holds for all $j$ by (F1); $q$ is $\theta$-invariant since it reads no age or elapsed time. \emph{(L4)}: $n=L+|\mathrm{busy}|$ and $\Mom$ read only $L=W_1+W_2$ and busy status. Every $\psi_j$ retains these ($W_k=\omega(\{k\}\times\Rp)$ for $j\in\{2,3\}$, $=n_k$ for $j=4$), and they are $\theta$-invariant.
+
+\emph{$j=1$ (R1).} $\bar\theta$ adds $u$ to all ages, elapsed service times and $e$. $\mathrm{arr}_1$ appends $(m+1,k,0)$, increments $m$, resets $e$; $\mathrm{dep}_1$ sets $B_o=\idle$. Neither reads $\xi$, giving (L2), (F2). (L5): $\bar\Delta_1$ removes label $c$ from the queue and sets $B_o=(c,k_c,\alpha_c,0)$, which reads only the $\psi_1$-image; $g^{(1)}_x$ is onto $\bar A_1$ (Definition~\ref{def:actions}).
+
+\emph{$j=2$ (R2 on patients).} $\bar\theta_u$ pushes $\omega$ forward under $(k,\alpha)\mapsto(k,\alpha+u)$ and adds $u$ to $\alpha,\sigma$ in each $B_o$ and to $e$. This commutes with $\psi_2$ because forming the counting measure commutes with shifting every age by $u$. On sorted atom lists it adds $u$ to every age coordinate, which preserves the order. $\mathrm{arr}_2$: $\omega\leftarrow\omega+\delta_{(k,0)}$, $e\leftarrow0$; $\mathrm{dep}_2$: $B_o\leftarrow\idle$. The ground arrival map reads $m$ to create the label $m+1$, but its $\psi_2$-image does not depend on $m$ or on any label; this is (F2) for $j=2$. (L5): for $(c,o)$, $\psi_2(\Delta(x,(c,o)))$ is obtained from $\psi_2(x)$ by $\omega\leftarrow\omega-\delta_{(k_c,\alpha_c)}$, $B_o\leftarrow(k_c,\alpha_c,0)$, a measurable function of $(\psi_2(x),((k_c,\alpha_c),o))$. Several waiting patients can share $(k_c,\alpha_c)$ if the initial population contains ties, and such ties persist while those patients wait; patients arriving after time $0$ have a.s.\ distinct arrival times. In every case choosing any of the tied patients gives the same image, and the multiplicity of the atom is $\ge1$, so the subtraction is well defined. $g^{(2)}_x$ is onto $\bar A_2$.
+
+\emph{$j=3$ (R3).} Delete $\sigma$ and $e$. $\bar\theta_u$ shifts ages in $\omega$ and in each $B_o$. $\mathrm{arr}_3$: $\omega\leftarrow\omega+\delta_{(k,0)}$ (the reset of $e$ disappears); $\mathrm{dep}_3$: $B_o\leftarrow\idle$. (L5): $B_o\leftarrow(k_c,\alpha_c)$. The new elapsed service time $0$ is deleted, so no information that the rates need is lost. The substance of R3 is that no rate or event weight depends on $\sigma$ or $e$, which Proposition~\ref{prop:ground} established from memorylessness and Assumption~\ref{as:obs}.
+
+\emph{$j=4$ (R4).} Delete ages. $\bar\theta$ is the identity on $\mathcal Z_4$, and $\psi_4\circ\theta_u=\psi_4$ because the flow changes only ages and elapsed times. $\mathrm{arr}_4$: $n_k\leftarrow n_k+1$; $\mathrm{dep}_4$: $b_o\leftarrow\idle$. (L5): $\bar\Delta_4((n,b),(k,o))$: $n_k\leftarrow n_k-1$, $b_o\leftarrow k$; $g^{(4)}_x$ is onto $\bar A_4$. Ages were needed only by the per-case reward, which Lemma~\ref{lem:r4} rewrote through $n=\bar n_4\circ\psi_4$ with $\bar n_4(n,b)=n_1+n_2+\#\{o:b_o\neq\idle\}$.
+
+All of (L0)--(L5) hold for each $j$. Lemma~\ref{lem:lump} gives the kernels $Q_{j,\beta}$.
+\end{proof}
+
+\begin{corollary}[324 states at $K=5$; D-010]\label{cor:count}
+Fix $K\in\N$. Let the $K$-truncated model be the Fig.~2 model whose initial configuration has $W_k\le K$ for both $k$, and in which an arrival of type $k$ that finds $W_k\ge K$ waiting is lost (the arrival clock still restarts). On that model the conclusion of Theorem~\ref{thm:main} holds for every $\psi_j$. The set $\{0,\dots,K\}^2\times\{\idle,1,2\}^2$ is invariant: it contains $\varphi$ of the configuration at every time. It has $(K+1)^2\cdot 9$ elements, i.e.\ $324$ at $K=5$. Of these, $((K+1)^2-1)\cdot 5$ satisfy $\Mom$, i.e.\ $175$ at $K=5$. These are Cartesian counts, not reachability counts.
+\end{corollary}
+\begin{proof}
+Only the arrival map changes: $\mathrm{arr}^K(y,k,\xi)$ appends the patient iff $W_k(y)<K$, and otherwise only resets $e$ and increments $m$. The condition $W_k(y)<K$ is a function of $\psi_j(y)$ for every $j$. So (F2) holds with $\mathrm{arr}^K_j(z,k)=\mathrm{arr}_j(z,k)$ if $W_k<K$. Otherwise $\mathrm{arr}^K_j(z,k)$ is the $\psi_j$-image of ``reset $e$, increment $m$'': for $j=1$, reset $e$ and increment $m$; for $j=2$, reset $e$; for $j\in\{3,4\}$, the identity, since $e$ and $m$ are deleted. Proposition~\ref{prop:ground} is unchanged, because the clocks and their rates are the same. Every other step of the proof of Theorem~\ref{thm:main} is unchanged. Arrivals keep $W_k\le K$ when it holds before, and assignments decrease $W_k$, so the bounded set is invariant from the initial condition on. Counting: $(K+1)^2$ queue vectors times $3^2$ oncologist statuses. $\Mom$ requires $(n_1,n_2)\neq(0,0)$, giving $(K+1)^2-1$ choices, and at least one idle oncologist, giving $9-2\cdot2=5$ status pairs.
+\end{proof}
+
+\begin{remark}[Reachable states at $K=5$]
+Starting from the empty system, positive-probability reachability under some admissible choice of actions (exhaustive search of the finite abstract graph) gives $324$ configurations and $175$ decision states when $\noop$ is allowed. Without $\noop$ it gives $291$ and $142$. The reason: without $\noop$ a decision state with both oncologists idle can only have one waiting patient, so the reachable decision count is $4((K+1)^2-1)+2=142$. The figure ``324'' in the notes is therefore the Cartesian count; it equals the reachable count only when postponing is allowed.
+\end{remark}
+
+Therefore the claim follows. \hfill$\blacksquare$
+
+%====================================================================
+\section{Remarks}
+
+\begin{remark}[Exactness, not minimality; D-011]
+The theorem asserts that $\varphi$ is exact for all admissible rates. It does not assert that $\varphi$ is the coarsest exact abstraction. For degenerate rates coarser abstractions may also be exact, for example: (a) $\mu(o_1,k)=\mu(o_2,k)$ for both $k$, where the oncologists are exchangeable and R2 would also count them; (b) $\mu(o,1)=\mu(o,2)$ for both $o$, where types no longer affect any rate. These cases are named, not proved.
+\end{remark}
+
+\begin{remark}[What the theorem gives to C-02]
+Lemma~\ref{lem:lump} gives equality of the laws of the whole stopped abstract sequence up to the next epoch, for each $\beta\ge0$, including $\beta=0$. The kernel $Q_{j,\beta}$ depends on $\beta$ only through the reward coordinate. Appending the absolute clock $t$ to both ground and abstract states preserves exactness because $t'=t+\tau$ and the law of $\tau$ is preserved jointly with the rest. This is the input to C-02 (finite $H$, $\gamma=1$); the policy-preservation argument itself is C-02's job and is not claimed here.
+\end{remark}
+
+\begin{remark}[Paper's abstraction]
+$(n_{P1},n_{P2},I)$ forgets which type each busy oncologist serves, which (L1) needs whenever $\mu(o,1)\neq\mu(o,2)$. The lemma's sufficient condition therefore fails for it. Failure of a sufficient condition is not a proof of non-exactness; that is claim \texttt{paper\_abstraction\_not\_exact} / H-001, outside C-01.
+\end{remark}
+
+%====================================================================
+\section{Corrections or missing assumptions}
+\begin{itemize}
+\item \textbf{R4 scope.} R4 is exact for the accrual form of flow time (Assumption~\ref{as:obj}; simpn's $n_{\text{in system}}\times dt$), not for a lump-sum-at-completion reward (Remark~\ref{rem:lump}). The rule catalog's precondition ``Obj is cumulative flow time'' should say ``accrued within each epoch''.
+\item \textbf{Order of rules.} Proved for the cumulative chain R1 $\to$ R2 $\to$ R3 $\to$ R4. R2 is applied as ``counting measure over the remaining attributes''. It becomes plain per-type counts only after R3 and R4 have removed elapsed times and ages.
+\item \textbf{Observability} (Assumption~\ref{as:obs}) is assumed, not derived from BPMN+OPT Def.~2; C-03 must confirm it.
+\item \textbf{Optional attribute} $\xi$: R1 is vacuous on Fig.~2 unless the patient carries an unread attribute; the proof covers any such attribute drawn at arrival from a type-dependent law.
+\item \textbf{State count.} 324 is the Cartesian count of the $K=5$ abstract space (and the reachable count with postponement); without postponement only 291 configurations / 142 decision states are reachable from empty.
+\end{itemize}
+
+\section{Open risks}
+\begin{itemize}
+\item The postpone action $\noop$ and the exact same-time semantics (reward $0$, immediate epoch) are taken from simpn's \texttt{smdp\_env}. If BPMN+OPT's formal semantics differ (e.g.\ batch decisions at one time), Definition~\ref{def:step} must be adapted; Lemma~\ref{lem:lump} still applies if the batch effect commutes with $\psi_j$.
+\item If behaviors rewrite $\xi$ at events using kernels that read other state, Assumption~\ref{as:exp}'s innovation structure does not cover it as written. The proof of (L3) would still go through, since nothing reads $\xi$, but that extension is not written here.
+\item The proof is for Fig.~2. Fig.~1 (several activities, chairs pooled per D-009, uncontrolled activities) needs its own check of (L0)--(L5), in particular for R1 on \texttt{complications}/\texttt{measurements}.
+\item Whether simpn's Fig.~2 environment offers a postpone action has not been checked; it decides whether 324 or 291 abstract configurations are reachable.
+\end{itemize}
+
+\end{document}

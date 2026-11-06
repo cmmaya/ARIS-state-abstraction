@@ -1,0 +1,25 @@
+{
+  "status": "self_reviewed_awaiting_cross_model",
+  "rounds": 2,
+  "threadId": "01a1b272-a8ee-7562-8a3c-e2b284dc7901",
+  "reviewer_route": {
+    "backend": "codex",
+    "model": "gpt-6-astra",
+    "effort": "xhigh",
+    "sandbox": "read-only",
+    "budget": "D-012",
+    "round1_route": "gpt-6-astra/ultra (pre-D-012)",
+    "cwd": "C:\\Users\\Camilo\\Documents\\Trabajo\\Master projects\\ARIS"
+  },
+  "round2_reviewer": "executor self-review (claude-opus-5-5), same family",
+  "fatal_fixed": 0,
+  "critical_fixed": 1,
+  "major_fixed": 3,
+  "minor_fixed": 9,
+  "fixes_reviewed": "self-review only",
+  "counterexamples_found": 3,
+  "counterexample_candidates": 0,
+  "acceptance_gate": "NOT_MET (cross-model re-review pending)",
+  "next": "Round 2 under D-012: exactly 1 fresh mcp__codex__codex call (gpt-6-astra, xhigh, read-only, shell off, main.tex inline) re-reviewing all 8 fixes incl. the prop:ground CRITICAL fix (non-blind, note in PROOF_AUDIT.md); then Phase 4 report and wiki claim update",
+  "timestamp": "2026-11-06T20:45:00Z"
+}
