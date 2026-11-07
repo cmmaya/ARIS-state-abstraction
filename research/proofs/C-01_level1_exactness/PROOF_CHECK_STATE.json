@@ -1,25 +1,59 @@
 {
-  "status": "self_reviewed_awaiting_cross_model",
-  "rounds": 2,
-  "threadId": "01a1b272-a8ee-7562-8a3c-e2b284dc7901",
+  "status": "completed",
+  "rounds": 3,
+  "threadId": "01a1b3e2-b237-7772-b62a-405e658f0f42",
+  "round1_threadId": "01a1b272-a8ee-7562-8a3c-e2b284dc7901",
   "reviewer_route": {
     "backend": "codex",
+    "tool": "mcp__codex__codex (1 fresh call)",
     "model": "gpt-6-astra",
     "effort": "xhigh",
     "sandbox": "read-only",
+    "shell_tool": false,
+    "material": "inline",
+    "appliedCaps": "features.multi_agent forced false",
+    "reviewer_model_reported": "unavailable (exact runtime ID not exposed)",
     "budget": "D-012",
     "round1_route": "gpt-6-astra/ultra (pre-D-012)",
-    "cwd": "C:\\Users\\Camilo\\Documents\\Trabajo\\Master projects\\ARIS"
+    "phase_3_5": "round 3 call, not blind (D-012)",
+    "round3_approval": "user, in chat, 2026-11-06"
   },
-  "round2_reviewer": "executor self-review (claude-opus-5-5), same family",
-  "fatal_fixed": 0,
-  "critical_fixed": 1,
-  "major_fixed": 3,
-  "minor_fixed": 9,
-  "fixes_reviewed": "self-review only",
-  "counterexamples_found": 3,
-  "counterexample_candidates": 0,
-  "acceptance_gate": "NOT_MET (cross-model re-review pending)",
-  "next": "Round 2 under D-012: exactly 1 fresh mcp__codex__codex call (gpt-6-astra, xhigh, read-only, shell off, main.tex inline) re-reviewing all 8 fixes incl. the prop:ground CRITICAL fix (non-blind, note in PROOF_AUDIT.md); then Phase 4 report and wiki claim update",
-  "timestamp": "2026-11-06T20:45:00Z"
+  "round2_counts": {
+    "fatal": 1,
+    "critical": 0,
+    "major": 0,
+    "minor": 1
+  },
+  "closed": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "N1"
+  ],
+  "open": [],
+  "fixed_this_round": [
+    "3 (A7 conditional product-law initialization, before the call)",
+    "R3-N2 (MINOR, after the call, reviewer wording)"
+  ],
+  "main_tex_sha256": "1a7df151f4cb26bc2355a9b40a305c6a303622ea459f64afe86511ecea51516e",
+  "acceptance_gate": "PASS (raw reviewer verdict WARN for one MINOR, fixed verbatim)",
+  "next": "none for C-01; R3-N2 fix unreviewed; main.tex and proof_audit_report.tex compile cleanly (pdflatex x2)",
+  "timestamp": "2026-11-07T02:30:00Z",
+  "round2_threadId": "01a1b389-1120-7283-9084-495ccd394562",
+  "round3_counts": {
+    "fatal": 0,
+    "critical": 0,
+    "major": 0,
+    "minor": 1
+  }
 }

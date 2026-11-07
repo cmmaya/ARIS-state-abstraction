@@ -1,0 +1,75 @@
+% Proof audit report for C-01 (proof-checker Phase 4).
+\documentclass[10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{before}{colback=red!5,colframe=red!60!black,title=BEFORE}
+\newtcolorbox{after}{colback=green!5,colframe=green!50!black,title=AFTER}
+\newtcolorbox{whywrong}{colback=orange!5,colframe=orange!80!black,title=WHY WRONG}
+\newtcolorbox{insight}{colback=blue!5,colframe=blue!60!black,title=KEY INSIGHT}
+\newtcolorbox{warnbox}{colback=yellow!8,colframe=yellow!60!black,title=WARNING}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\Law}{\mathcal L}
+
+\title{Proof audit report: C-01 (Level 1 exactness of R1--R4 on the Fig.~2 SMDP)}
+\author{proof-checker, research/proofs/C-01\_level1\_exactness}
+\date{2026-11-06}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+Final verdict: \textbf{PASS} (acceptance gate met). Three review rounds with Codex (\texttt{gpt-6-astra} by route; round 1 at \texttt{ultra} before D-012, rounds 2--3 at \texttt{xhigh}, read-only, all material inline; \texttt{appliedCaps}: \texttt{features.multi\_agent forced false}). The raw round-3 verdict was WARN for one MINOR documentation issue, fixed with the reviewer's own wording and not re-reviewed. Round 2b was a same-family self-review that did not count towards the gate. Audited main.tex: sha256 \texttt{d7e821da\dots076c08}; final main.tex: \texttt{1a7df151\dots51516e}.
+
+\section{Overview of issues}
+\begin{longtable}{@{}p{1.1cm}p{1.6cm}p{2.6cm}p{6.2cm}p{3.2cm}@{}}
+\toprule
+Id & Severity & Category & Statement & Fix / state\\\midrule
+1 & CRITICAL & scope overclaim & Ground kernel claimed independent of elapsed times; false, since the flow carries $\sigma+u$, $e+u$ & weakened to rates and weights; closed (R2)\\
+2 & MINOR & unclear & Innovation streams vs.\ conditionally distributed durations & primitive innovations; closed (R2)\\
+3 & MAJOR$\to$FATAL & insufficient assumption & Filtration/induction details (R1); then (R2) the old A7 did not make the initial information independent of future innovations; counterexample & A7 replaced by a conditional product-law initialization, $(I_0)$ derived; closed (R3)\\
+4 & MAJOR & measurability & Standard Borel structure, Borel feasible graphs, kernel $Q_\beta$ & added; closed (R2)\\
+5 & MINOR & scope & Lump-sum vs.\ accrual reward boundary terms & both terms; closed (R2)\\
+6 & MINOR & edge case & Initial age ties & persist while waiting; closed (R2)\\
+7 & MINOR & hidden dependence & Ground arrival map reads $m$ & image independent of $m$; closed (R2)\\
+8 & MINOR & scope & Truncation needs initial $W_k\le K$ & added; closed (R2)\\
+S1--S5 & 1 MAJOR, 4 MINOR & (self-review) & circularity, decision count, indexing, measurability, wording & fixed; closed (R2)\\
+N1 & MINOR & hidden assumption & Label uniqueness / freshness & stated in Def.\ config; closed (R3)\\
+R3-N2 & MINOR & scope overclaim & ``Deterministic initial data satisfy A7'' & reviewer's wording; fixed, not re-reviewed\\
+\bottomrule
+\end{longtable}
+
+\section{The decisive fix: initialization (issue 3)}
+\begin{before}
+A7: at time $0$ every running duration has an $\Exp$ residual, the residuals being independent of each other, of the information observed at time $0$, and of all later innovations. Base case: ``$(I_0)$ is A7 together with the independence of the innovations (A2).''
+\end{before}
+\begin{whywrong}
+Nothing makes the time-$0$ information independent of the \emph{future} innovations. Counterexample (round 2): one waiting type-1 patient, both oncologists idle, initial age $1$ if $k_1=1$ and $2$ if $k_1=2$. Assign the patient to $o_1$; the next decision is at the first arrival, so $\Pr(W_1(X')=1\mid\mathcal G_1)=\mathbf 1\{\text{age}=1\}\neq p=P_G(W_1(X')=1\mid x,a)$, while both ages have the same $\varphi$-image and abstract action. The second (conditional) display of the theorem fails.
+\end{whywrong}
+\begin{after}
+A7 (conditional product-law initialization): with initial information $\mathcal G_0\supseteq\sigma(Y_{\mathrm{init}})$, initial residuals $\rho^0$ separate from the innovation family $\mathcal I$ (which indexes only what starts after time $0$): (a) $\mathcal I\perp\mathcal G_0\vee\sigma(\rho^0)$; (b) given $\mathcal G_0$, the residuals are independent $\Exp(r_i(Y_{\mathrm{init}}))$. Then for bounded $f,g$, $\mathbb E[f(\rho^0)g(\mathcal I)\mid\mathcal G_0]=\mathbb E[f(\rho^0)\mid\mathcal G_0]\,\mathbb E[g(\mathcal I)]$ a.s., and by $\pi$--$\lambda$ on rectangles $\Law(\rho^0,\mathcal I\mid\mathcal G_0)=\Law(\rho^0\mid\mathcal G_0)\otimes\Law(\mathcal I)$: this is $(I_0)$(i)--(ii).
+\end{after}
+\begin{insight}
+Memorylessness handles the residuals, but freshness of the \emph{unused} innovations must also hold relative to the initial data. Assumption (a) is needed on the joint $\sigma$-field: the reviewer's XOR construction is pairwise independent of $\rho^0$ and of $k_1$ but jointly reveals $k_1$. The first display of the theorem (the kernel identity) and the lumpability lemma never depended on initialization.
+\end{insight}
+
+\section{Other fixes (round 1)}
+\textbf{Issue 1.} The ground kernel is not invariant under changing elapsed times, because $J$ carries $\sigma+u$, $e+u$ forward. Only the total rate $q$ and the event weights are elapsed-time free; deleting the elapsed coordinates is the $j=3$ step of the lumpability check.
+\textbf{Issue 5.} With $\Phi=\sum_{c}\alpha_c$, completions minus accrual equal $-(\Phi(t_1)-\Phi(t_0))$ on a finite window, so R4 is exact for the accrual reward only.
+\textbf{Issue 8.} The truncated model needs initial $W_k\le K$ for the set $\{0..K\}^2\times\{\mathsf{idle},1,2\}^2$ to be invariant.
+
+\section{Proof-obligation diff}
+Before: the base case of the ground-process induction was cited, not derived. The kernel identity was overstated (issue 1), measurability was implicit (issue 4), and label semantics were implicit (N1). After: every obligation in PROOF\_SKELETON.md is discharged, and A7 carries the base case explicitly. No O($\cdot$)/$\Theta(\cdot)$ statements. Counterexample passes ran in all three rounds; the only successful ones (issues 1, 5, 8 in round 1; issue 3 in round 2; R3-N2 against a sentence) are now excluded or fixed.
+
+\section{Now proven / still assumed / open}
+\begin{itemize}
+\item \textbf{Proven:} for $j=1..4$, a kernel $Q_{j,\beta}$ with $P_G((\psi_jX',\tau,R)\in\cdot\mid x,a)=Q_{j,\beta}(\cdot\mid\psi_jx,g^{(j)}_x a)$ for every feasible pair, and the same conditional law given the observed history under every admissible policy; 324 Cartesian states (175 decision states) at $K=5$.
+\item \textbf{Assumed:} A4 observability (to be confirmed against BPMN+OPT Def.~2 in C-03); exponential durations (D-011); accrual reward; rule order R1$\to$R4.
+\item \textbf{Open (outside C-01):} horizon/discount policy preservation (C-02); Fig.~1; whether simpn offers a postpone action (324 vs.\ 291 reachable).
+\end{itemize}
+\begin{warnbox}
+The R3-N2 wording fix was not re-reviewed (D-012 budget). Both this report and main.tex compile with pdflatex (two passes, no undefined references).
+\end{warnbox}
+
+\end{document}

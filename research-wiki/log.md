@@ -24,3 +24,4 @@ _Append-only timeline._
 - `2026-11-06T16:37:44Z` wiki-enrich: enriched paper:subramanian2022_approximate_information_state from alphaxiv-overview (filled 9/9 remaining sections)
 - `2026-11-06T16:37:45Z` wiki-enrich: enriched paper:ni2023_learning_good_state from alphaxiv-abs (filled 9/9 remaining sections)
 - `2026-11-06T16:37:45Z` wiki-enrich: partial (Claims + Relevance only, from project context) for li2006, abel2020, ravindran2003, bertsekas2012, puterman1994, schweitzer1971, buchholz2017 - no arXiv id, no local PDF; paper-content sections left TODO
+- `2026-11-07T02:50:33Z` add_claim: added claim:c01-level1-smdp-exactness [status=verified] prov=research/proofs/C-01_level1_exactness/PROOF_AUDIT.md

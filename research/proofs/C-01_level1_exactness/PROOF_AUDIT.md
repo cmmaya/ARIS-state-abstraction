@@ -75,5 +75,95 @@ LaTeX lint (no local compiler): braces balanced, environments matched, `$` parit
 
 **Self-review verdict:** no open FATAL, CRITICAL or MAJOR issues. The cross-model acceptance gate is still **not met**, because round 2 by an external reviewer has not run.
 
-### Resume
+### Resume (superseded by Round 2 below)
 Re-run `/proof-checker research/proofs/C-01_level1_exactness/main.tex` after the Codex quota resets, or pass `— reviewer: <other backend>`. A new top-level invocation starts a fresh thread (thread independence), so round 1's findings above serve as the issue list to check closure against.
+
+### Round 2 (Codex, D-012) · 2026-11-06 20:16 EST (scheduled task `c01-proof-round2`)
+- **Route:** one fresh `mcp__codex__codex` call; `model: gpt-6-astra`, `model_reasoning_effort: xhigh`, `sandbox: read-only`, `features.shell_tool: false`; all material pasted inline (full main.tex at sha256 `619037e9…55212f`, the C-01 checklist item, D-003/D-010/D-011, abstraction_rules.md Fig. 2 parameters + Level 1 header + R1–R4, the round-1 table 1–8 and the S1–S5 table). No retry, no second call.
+- **appliedCaps (as returned):** `features.multi_agent forced false` (effort not lowered: xhigh is at the cap).
+- **threadId:** `01a1b389-1120-7283-9084-495ccd394562`
+- **Reviewer-Model line:** `Reviewer-Model: unavailable (exact runtime ID not exposed)`. The reviewer withdrew an unverified self-identification. The model is `gpt-6-astra` by route only, not proven.
+- **Phase 3.5 check of the CRITICAL fix (issue 1) done in the same call, not blind (D-012).** Result: the elapsed-time fix itself is sound (q and J-weights are elapsed-time free; J carries σ+u, e+u forward). Transition points and measurability are correct; Cases 1–2, controlled non-explosion and the conclusion are correct *assuming the invariant*; the invariant's base case (I_0)(ii) is not implied by A2 + A7 (issue 3 below).
+
+**Verdict: FAIL — FATAL 1 · CRITICAL 0 · MAJOR 0 · MINOR 1**
+
+Closure of earlier issues:
+
+| # | Codex verdict | Reason |
+|---|---|---|
+| 1 | CLOSED | Claim limited to q and event weights; J carries elapsed coordinates; deletion is the j=3 step |
+| 2 | CLOSED | Primitive innovation streams vs conditionally distributed durations/attributes |
+| 3 | **PARTIALLY CLOSED → reclassified FATAL** | Filtration, index partitions, L_n, tower projection, a.s. and unchosen-action kernel are supplied; but (I_0)(ii) (freshness of unused innovations given the initial observation) does not follow from A2 + A7 |
+| 4 | CLOSED | Standard Borel representations, Borel Γ_j, Q_β via Ionescu–Tulcea + F (label convention: N1) |
+| 5 | CLOSED | Both boundary terms Φ(t_1), Φ(t_0) |
+| 6 | CLOSED | Initial ties persist while waiting |
+| 7 | CLOSED | Ground arr reads m, its ψ₂-image does not |
+| 8 | CLOSED | Initial W_k ≤ K, reject at W_k ≥ K |
+| S1 | CLOSED | Circularity removed; inherits only issue 3's base-case gap |
+| S2 | CLOSED | Two decisions between events |
+| S3 | CLOSED | Indexed-tail formulation; its initialization is issue 3 |
+| S4 | CLOSED | Measurability of (x,a) ↦ P_G(C\|x,a) |
+| S5 | CLOSED | "φ of the configuration at every time" |
+
+Open and new issues:
+
+| id | Severity | Status / impact | Category | Location | Statement | Counterexample | Minimal fix (reviewer) | State |
+|---|---|---|---|---|---|---|---|---|
+| 3 (retained) | **FATAL** | INVALID / GLOBAL | INSUFFICIENT_ASSUMPTION | A2, A7; prop:ground enlarged filtration, (I_0), Case 2; thm:main second display | A2 + A7 do not imply that unused innovations keep their laws conditionally on the initial observed history. A7 makes the initial residuals independent of the initial information and of later innovations, but does not make the initial information independent of later innovations. | **YES.** Ξ singleton. One waiting type-1 patient, both oncologists idle, initial age α₀ = 1 if k₁ = 1 and α₀ = 2 if k₁ = 2 (k₁ = type of the first future arrival). A2 and A7 hold. Assign the patient to o₁ at time 0; the next decision is at the first arrival, whose type is k₁. Then Pr(W₁(X') = 1 \| G₁) = 1{α₀ = 1}, but P_G(W₁(X') = 1 \| x,a) = p ∈ (0,1). Both ages give the same φ(x) and abstract action, so thm:main's conditional display fails for j = 4. | Replace A7 by a conditional product-law initialization: with I₀ the initially observed σ-algebra, conditionally on I₀ all unused innovation streams have their prescribed independent laws and are independent of the initial residuals, which are conditionally independent exponentials with rates fixed by the initial configuration; derive (I_0) from it. Or restrict to deterministic initial data. **Reviewer: short textual repair, but a substantive added hypothesis, not a mechanical edit.** | **OPEN, not fixed in this run** (changes an assumption; outside the scheduled task's fix scope) |
+| N1 | MINOR | UNCLEAR / LOCAL | HIDDEN_ASSUMPTION | def:config; def:dyn; "every feasible ground pair" | Label uniqueness and freshness of m+1 are not stated. | CANDIDATE: two waiting tuples with label 7, one per type; (7,o₁) is ambiguous. | Require labels of present patients distinct and ≤ m; Y = the corresponding Borel subset. Local mechanical clarification. | fixed (below) |
+
+Counterexample attempts reported by the reviewer: surviving elapsed-time difference (the old #1 counterexample; no longer contradicts the revised text); **initial age reveals the next arrival type (successful, issue 3)**; initial unread attribute reveals a future mark (same gap, set aside because of A3's wording); initial data reveal a future service innovation or policy seed (same premise, not counted again); duplicate labels / non-fresh next label (candidate, N1); equal service rates; only the arrival clock; initial type/age ties; K = 0; β = 0; N = ∞; ⊥ aliasing an assignment; repeated ⊥ same-time explosion; Mom at time 0; never-chosen feasible action; non-zero initial ages in the lump-sum identity; reachability counts without ⊥ (291/142 confirmed); random initial service types (folded into the issue-3 repair); uniform durations (out of scope, D-011); age/label-dependent policies such as FIFO. Only the issue-3 attempt succeeded.
+
+Checklist A–H (reviewer summary): **A** definitions coherent except N1. **B** race lemma, Tonelli, Ionescu–Tulcea (κ_G and κ), π–λ, SLLN and (L0)–(L5) for every ψ_j are discharged; the ground-process applications hold conditional on the invariant. **C** inequalities and counts (324, 175, 142, 291) correct. **D** interchanges justified (Tonelli, countable additivity/MCT, tower, π–λ); no domination needed. **E** modes correctly separated (everywhere for kernels, a.s. for conditional laws, pathwise for R4); the counterexample has positive probability, so it is not a version problem. **F** q_max uniform over states, actions, policies, K, β. **G** see the attempts above. **H** no circularity; the failure is at the base of the ground-process induction. Lemma lump and the *first* display of thm:main (the constructed kernel P_G) survive; the *second* display (actual-history conditional law) fails under A2 + A7 as written.
+
+### Phase 2 (round 2): fixes
+| Issue | Strategy | Before → after |
+|---|---|---|
+| N1 | STRENGTHEN_ASSUMPTION (model definition; no assumption A1–A7 or thm:main statement changes) | def:config: "Y denotes the set of configurations, a countable disjoint union …" → added "Labels are identities: the labels of all patients present (waiting or in service) are pairwise distinct and lie in {1,…,m} … so the label m+1 created by the next arrival is fresh, and an action (c,o) determines the patient c. These constraints are preserved by the flow, arrivals, departures and assignments." and "Y denotes the set of configurations satisfying them, a Borel subset of …" |
+| 3 | — | **not fixed**: the repair changes Assumption A7 (hence the hypotheses of thm:main); left for the user's decision, and it needs re-review |
+
+main.tex sha256 after the round-2 fix: `957f1abaaeaeaae5162fcf58d39f018f31af233f7b5977bd6363fa7bc1f59c93`. LaTeX lint (no local compiler): braces balanced, environments matched, `$` parity even, no undefined `\ref`. A pdflatex build has **not** been run.
+
+**Acceptance gate: NOT MET** (Codex: FAIL, 1 open FATAL). main.tex stays `Status: draft`; C-01 stays open; no proof_audit_report.tex and no verified wiki claim.
+
+### Resume (superseded by Round 3 below)
+Needs the user's decision: (1) adopt the conditional-initialization assumption (or deterministic initial data) in A7, list it under "Corrections or missing assumptions" in main.tex, and re-derive (I_0); (2) a round-3 Codex call to re-review that fix, which under D-012 needs the user's OK.
+
+### Round 3 (Codex, D-012) · 2026-11-06 (user-approved single call)
+- **Approval:** the user approved this call in chat on 2026-11-06 ("make the fix and call 1 codex agent for review"; then "for round 3 use a single agent to review").
+- **Route:** one fresh `mcp__codex__codex` call; `model: gpt-6-astra`, `model_reasoning_effort: xhigh`, `sandbox: read-only`, `features.shell_tool: false`. Everything was pasted inline: the full main.tex at sha256 `d7e821da…076c08`, the C-01 checklist item, D-003/D-010/D-011, the abstraction_rules.md Fig. 2 parameters, the Level 1 header and R1–R4, and the round-2 records for issue 3 and N1. The preamble and the list environments were condensed to plain text; the math is verbatim. No retry.
+- **appliedCaps (as returned):** `features.multi_agent forced false` (effort was not lowered).
+- **threadId:** `01a1b3e2-b237-7772-b62a-405e658f0f42`
+- **Reviewer-Model line:** `Reviewer-Model: unavailable (exact runtime ID not exposed)`. The model is `gpt-6-astra` by route only.
+- **Not blind (D-012).** The reviewer was told what changed. This call is the Phase 3.5 re-check of the FATAL fix.
+
+**Round-3 fixes reviewed (made before the call):**
+| Issue | Strategy | Before → after |
+|---|---|---|
+| 3 (FATAL) | STRENGTHEN_ASSUMPTION | A7 "residuals independent of each other, of the information observed at time 0, and of all later innovations" → **conditional product-law initialization**: initial configuration $Y_{\mathrm{init}}$, initial information $\mathcal G_0\supseteq\sigma(Y_{\mathrm{init}})$ contained in every later observed history, and initial residuals $\rho^0$ separate from the streams (the streams index only what starts after time 0). (a) $\mathcal I\perp\mathcal G_0\vee\sigma(\rho^0)$. (b) Given $\mathcal G_0$, the residuals are independent $\Exp(r_i(Y_{\mathrm{init}}))$. Base case (I_0): the one-line citation is replaced by a derivation (tower property, then π–λ on rectangles, with regular conditional laws on standard Borel spaces). The "Part (ii) holds because" sentence now names $\mathcal G_0,\rho^0$ and cites A2 and A7(a). Also added: an Initialization item in Corrections, and a mention in the Status paragraph and the header. The initial configuration is renamed $Y_{\mathrm{init}}$ to avoid a clash with $Y_0=y$ in Def. jh. |
+
+**Verdict (raw reviewer output): WARN. FATAL 0 · CRITICAL 0 · MAJOR 0 · MINOR 1**
+
+| # | Codex verdict | Reason |
+|---|---|---|
+| 3 | **CLOSED** | A7(a)–(b) give $\Law(\rho^0,\mathcal I\mid\mathcal G_0)=R_{Y_{\mathrm{init}}}\otimes P_{\mathcal I}$, which is exactly (I_0)(i)–(ii). The tower/π–λ step is correct. For full detail, apply it first to a countable generating family of rectangles, then take the null-set union, then π–λ (standard; no new hypothesis). The old counterexample violates A7(a). The indexing convention is consistent with Cases 1–2, non-explosion, the part-(ii) argument and A4 ($\mathcal G_0\subseteq\mathcal G^-_n$). |
+| N1 | **CLOSED** | Labels are distinct and ≤ m, so m+1 is fresh. This is preserved by every map, including lost arrivals in the truncated model. |
+
+Scope checks (all fine): lem:r4 keeps the finite initial population pathwise. cor:count inherits A1–A7 and only adds $W_k\le K$. The j=2 tie remark still holds. The two displays of the theorem are still correctly distinguished. "PROVABLE AS STATED" is justified for the qualified theorem.
+
+Counterexample attempts under the new A7: future information in initial ages/attributes (fails A7(a)); future information only in a richer $\mathcal G_0$ (fails A7(a)); an XOR construction $C=B\oplus K$ that is pairwise independent of $\rho^0$ and of $k_1$ but jointly determines $k_1$ (fails A7(a), since (a) uses the joint σ-field); random initial configurations and rates (allowed, no failure); arbitrary initial attributes or heavy-tailed initial populations (no failure). **None succeeded.**
+
+| id | Severity | Status / impact | Category | Location | Statement | Counterexample | Minimal fix (reviewer) | State |
+|---|---|---|---|---|---|---|---|---|
+| R3-N2 | MINOR | documentation overstatement; assumptions and proof unaffected | SCOPE_OVERCLAIM | Corrections, "Initialization", last sentence | "Deterministic initial data … satisfy (a)–(b)": determinism of $Y_{\mathrm{init}}$ alone does not give (a) | YES, to the sentence only: empty $Y_{\mathrm{init}}$, trivial $\mathcal G_0$, $\rho^0_{\mathsf A}=\epsilon_1/\lambda$ satisfies (b) but not (a) | Replace it with the reviewer's sentence | **fixed** (reviewer's wording, verbatim; not re-reviewed) |
+
+### Phase 2 (round 3): fixes
+| Issue | Strategy | Before → after |
+|---|---|---|
+| R3-N2 | WEAKEN_CLAIM (documentation) | "Deterministic initial data, including the empty start used for the state counts and by simpn, satisfy (a)--(b)." → "Deterministic initial configurations equipped with the independent exponential initialization described in Assumption A7, including the stated empty-start construction, satisfy (a)--(b)." |
+
+main.tex sha256 after round 3: `1a7df151f4cb26bc2355a9b40a305c6a303622ea459f64afe86511ecea51516e` (header `Status: checked`). Compiled with pdflatex (MiKTeX), two passes: 13 pages, no errors, no undefined references.
+
+**Acceptance gate: MET.** There are zero open FATAL or CRITICAL issues, and no MAJOR. Every theorem has explicit hypotheses discharged in the ledger (PROOF_SKELETON.md, with A7 now carrying the base case). The statement has no O(·)/Θ(·) claims. Counterexample passes ran on every key lemma in rounds 1–3. The final verdict is PASS (`all_proofs_complete`): the raw reviewer verdict was WARN only for R3-N2, which is fixed with the reviewer's own wording. That fix has not been re-reviewed (no further Codex call, D-012).
+
+Residual caveats (not gate issues): A4 observability is assumed pending C-03. The R4 result is for the accrual objective only. The rules are proved in the order R1→R4. 324 is a Cartesian count (291 reachable without ⊥).

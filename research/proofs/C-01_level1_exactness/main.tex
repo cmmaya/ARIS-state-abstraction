@@ -1,6 +1,6 @@
-% C-id: C-01   Status: draft
+% C-id: C-01   Status: checked
 % Links: D-003, D-010, D-011, claim:level1_horizon_independent, rules R1-R4
-% Assumptions: exponential durations (generic rates), Fig. 2 with unbounded queues, elapsed-time state (no residuals)
+% Assumptions: exponential durations (generic rates), Fig. 2 with unbounded queues, elapsed-time state (no residuals), conditional product-law initialization (A7)
 \documentclass[11pt]{article}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
@@ -54,7 +54,7 @@ Conventions: $\N=\{0,1,2,\dots\}$. Conditional-law identities hold almost surely
 The precise statement is Theorem~\ref{thm:main} in Section~\ref{sec:proof}. It uses the ground model of Section~\ref{sec:model}, the abstractions $\psi_1,\dots,\psi_4$ of Definition~\ref{def:abstractions} (cumulative application of R1, R2, R3, R4 in this order, with $\varphi=\psi_4$), and the action maps $g^{(j)}_x$ of Definition~\ref{def:actions}.
 
 \section{Status}
-\textbf{PROVABLE AS STATED}, with two scope conditions made explicit (they were implicit in the rule catalog):
+\textbf{PROVABLE AS STATED}, with two scope conditions made explicit (they were implicit in the rule catalog), and an initialization hypothesis (Assumption~\ref{as:init}(a)) that the conditional statement needs:
 \begin{enumerate}[label=(\roman*)]
 \item R4 is exact for the \emph{accrual} form of the flow-time objective (each case accrues its time in system inside each epoch; this is what simpn pays, $n_{\text{in system}}\times dt$). It is \emph{not} exact, at the level of per-epoch rewards, for the \emph{lump-sum} form that books a case's whole cycle time at its completion (Remark~\ref{rem:lump}).
 \item ``Each rule'' is proved for the cumulative chain R1 $\to$ R2 $\to$ R3 $\to$ R4 (each prefix is exact). Other orders are not claimed.
@@ -98,8 +98,13 @@ R^{\mathrm{case}} \;=\; -\sum_{c}\int_{t}^{t+\tau} e^{-\beta(u-t)}\,\mathbf 1\{s
 where $s_c$ is the arrival time (\texttt{c.start}) and $f_c\in(s_c,\infty]$ the departure time of $c$.
 \end{assumption}
 
-\begin{assumption}[Initial condition]\label{as:init}
-The initial configuration has finitely many patients. At time $0$ every running duration (interarrival clock, services in progress) has a residual that is $\Exp(\text{its rate})$, the residuals being independent of each other, of the information observed at time $0$, and of all later innovations. This holds, for example, when the system starts empty and the first interarrival time is drawn at time $0$, as in simpn.
+\begin{assumption}[Initial condition: conditional product-law initialization]\label{as:init}
+The initial configuration $Y_{\mathrm{init}}$ has finitely many patients and satisfies the label constraints of Definition~\ref{def:config}. Let $\mathcal G_0\supseteq\sigma(Y_{\mathrm{init}})$ be the information available to the decision maker at time $0$ (it may contain more than $Y_{\mathrm{init}}$, e.g.\ a history before time $0$). It is part of every later observed history: $\mathcal G_0\subseteq\mathcal G^{-}_n$ in Assumption~\ref{as:obs} and $\mathcal G_0\subseteq\mathcal G_\ell$ in Proposition~\ref{prop:ground}. Let $\rho^0$ be the vector of residuals at time $0$ of the clocks running in $Y_{\mathrm{init}}$ (the interarrival clock and the services in progress). These residuals are random variables separate from the innovation streams of Assumption~\ref{as:exp}, which index only durations and marks that start after time $0$: the interarrival clock restarted at the first arrival uses $\epsilon_1$, the first arrival's mark is $(k_1,\xi_1)$, and the first service started by a decision uses $\eta_1$. Write $\mathcal I=\big((\epsilon_i)_{i\ge1},(k_i,\xi_i)_{i\ge1},(\eta_s)_{s\ge1},(U_n)_{n\ge1}\big)$ for the whole innovation family. We assume:
+\begin{enumerate}[label=(\alph*)]
+\item $\mathcal I$ is independent of $\mathcal G_0\vee\sigma(\rho^0)$;
+\item conditionally on $\mathcal G_0$, the components of $\rho^0$ are independent, the residual of clock $i$ being $\Exp(r_i(Y_{\mathrm{init}}))$, with $r_i(Y_{\mathrm{init}})$ its rate in $Y_{\mathrm{init}}$ ($\lambda$ for the arrival clock, $\mu(o,k_o(Y_{\mathrm{init}}))$ for a busy oncologist $o$).
+\end{enumerate}
+Both hold when $Y_{\mathrm{init}}$ is deterministic, $\mathcal G_0=\sigma(Y_{\mathrm{init}})$, and $\rho^0$ is a vector of independent exponentials with these rates, independent of $\mathcal I$; in particular when the system starts empty and the first interarrival time is drawn at time $0$, as in simpn. Part (a) excludes initial data that carry information about future innovations (Section ``Corrections'', item ``Initialization'').
 \end{assumption}
 
 %====================================================================
@@ -113,7 +118,8 @@ A ground configuration is $y=(W,B,e,m)$ with
 \item $e\ge 0$, the elapsed time since the last arrival (or since time $0$);
 \item $m\in\N$, the number of arrivals so far (the next label is $m+1$).
 \end{itemize}
-$\mathcal Y$ denotes the set of configurations, a countable disjoint union of products of countable sets, copies of $\Xi$ and Euclidean orthants; it is standard Borel. Write $W_k(y)$ for the number of waiting type-$k$ patients, $\mathrm{busy}(y)=\{o:B_o\neq\idle\}$, $k_o(y)$ for the type served by $o\in\mathrm{busy}(y)$, and
+Labels are identities: the labels of all patients present (waiting or in service) are pairwise distinct and lie in $\{1,\dots,m\}$ (initial patients are labelled before time $0$ and counted in $m$). So the label $m+1$ created by the next arrival is fresh, and an action $(c,o)$ determines the patient $c$. These constraints are preserved by the flow, arrivals, departures and assignments.
+$\mathcal Y$ denotes the set of configurations satisfying them, a Borel subset of a countable disjoint union of products of countable sets, copies of $\Xi$ and Euclidean orthants (the constraints only restrict the countable label and counter coordinates); it is standard Borel. Write $W_k(y)$ for the number of waiting type-$k$ patients, $\mathrm{busy}(y)=\{o:B_o\neq\idle\}$, $k_o(y)$ for the type served by $o\in\mathrm{busy}(y)$, and
 \[
 n(y)=L+|\mathrm{busy}(y)|,\qquad \Mom(y)\iff \big(L\ge 1 \text{ and } \exists o:\ B_o=\idle\big).
 \]
@@ -227,9 +233,13 @@ the controlled kernel of Definition~\ref{def:step}. The conditional law therefor
 \emph{Invariant $(I_\ell)$.} Let $a(\ell)$, $b(\ell)$, $s(\ell)$ be the numbers of interarrival innovations, marks and service innovations consumed (started) up to transition $\ell$; they are $\mathcal H_\ell$-measurable. Conditionally on $\mathcal H_\ell$:
 (i) the residual times of the clocks running in $Y^\ast_\ell$ are independent, the residual of clock $i$ being $\Exp(r_i(Y^\ast_\ell))$;
 (ii) on each event $\{a(\ell)=a_0,\ b(\ell)=b_0,\ s(\ell)=s_0,\ d(\ell)=d_0\}$, the unused tails $(\epsilon_i)_{i>a_0}$, $(k_i,\xi_i)_{i>b_0}$, $(\eta_s)_{s>s_0}$, $(U_n)_{n>d_0}$ have their original i.i.d.\ laws and are independent of each other and of the residuals in (i).
-Part (ii) holds because, on that event, the history up to transition $\ell$ is a measurable function of the initial data, of the consumed innovations (indices $\le a_0,b_0,s_0,d_0$), and of the indicators that running clocks have not fired. The unused tails are independent of all of these.
+Part (ii) holds because, on that event, the history up to transition $\ell$ is a measurable function of the initial data ($\mathcal G_0$ and $\rho^0$), of the consumed innovations (indices $\le a_0,b_0,s_0,d_0$), and of the indicators that running clocks have not fired. The unused tails are independent of all of these, by Assumption~\ref{as:exp} (mutual independence of the streams) and Assumption~\ref{as:init}(a) (independence from the initial data).
 
-$(I_0)$ is Assumption~\ref{as:init} together with the independence of the innovations (Assumption~\ref{as:exp}). Assume $(I_\ell)$.
+\emph{Base case $(I_0)$.} Transition $0$ is time $0$, so $d(0)=0$, $\mathcal H_0=\mathcal G_0$ and $Y^\ast_0=Y_{\mathrm{init}}$. The running clocks are those of $\rho^0$, and $a(0)=b(0)=s(0)=0$ (Assumption~\ref{as:init}: the streams index only what starts after time $0$), so the unused tails in (ii) are the whole family $\mathcal I$. Part (i) is Assumption~\ref{as:init}(b). For (ii), let $f$ and $g$ be bounded measurable functions on the residual space and on the (standard Borel) path space of $\mathcal I$. By Assumption~\ref{as:init}(a), $\mathbb E[g(\mathcal I)\mid\mathcal G_0\vee\sigma(\rho^0)]=\mathbb E[g(\mathcal I)]$ a.s., so by the tower property
+\[
+\mathbb E\big[f(\rho^0)\,g(\mathcal I)\,\big|\,\mathcal G_0\big]=\mathbb E\big[f(\rho^0)\,\big|\,\mathcal G_0\big]\;\mathbb E\big[g(\mathcal I)\big]\quad\text{a.s.}
+\]
+Products $f\otimes g$ of indicators of measurable rectangles form a $\pi$-system generating the product $\sigma$-field, so by the $\pi$--$\lambda$ theorem the regular conditional law of $(\rho^0,\mathcal I)$ given $\mathcal G_0$ is $\Law(\rho^0\mid\mathcal G_0)\otimes\Law(\mathcal I)$ a.s.\ (regular versions exist because both spaces are standard Borel). By Assumption~\ref{as:exp}, $\Law(\mathcal I)$ is the product of the original i.i.d.\ laws of the four streams. This is (ii) for $\ell=0$. Without Assumption~\ref{as:init}(a) the base case fails: if the initial age of a waiting patient encodes the type $k_1$ of the first future arrival, then $\Law(k_1\mid\mathcal G_0)$ is a point mass, not $(p,1-p)$. Assume $(I_\ell)$.
 
 \emph{Case 1: transition $\ell+1$ is a decision.} This is decided by $\mathcal H_\ell$: it happens iff $\Mom(Y^\ast_\ell)$ holds and transition $\ell$ was not a $\noop$ decision. With $n=d(\ell)+1$, the action is $a=\pi_n(\mathcal G_\ell,U_n)$, and $U_n$ is not yet used, so by $(I_\ell)$ it is independent of $\mathcal H_\ell$ and of the residuals. Hence conditioning additionally on $U_n$ leaves the conditional law of the residuals unchanged. If $a=(c,o)$, the new service clock has duration $\eta_{s+1}/\mu(o,k_c)$, where $s$, the number of services started so far, is $\mathcal H_\ell$-measurable. On each event $\{s=j\}\in\mathcal H_\ell$, $\eta_{j+1}$ is a not-yet-used innovation, so by $(I_\ell)$ it is $\Exp(1)$ and independent of $\mathcal H_\ell\vee\sigma(U_n)$ and of the other residuals. Summing over $j$ gives the same conclusion for $\eta_{s+1}$. The other residuals are unaffected. $\mathcal H_{\ell+1}=\mathcal H_\ell\vee\sigma(U_n)$, which contains $\sigma(a)$. So $(I_{\ell+1})$ holds. If $a=\noop$ nothing changes besides revealing $U_n$.
 
@@ -373,6 +383,7 @@ $(n_{P1},n_{P2},I)$ forgets which type each busy oncologist serves, which (L1) n
 \item \textbf{Order of rules.} Proved for the cumulative chain R1 $\to$ R2 $\to$ R3 $\to$ R4. R2 is applied as ``counting measure over the remaining attributes''. It becomes plain per-type counts only after R3 and R4 have removed elapsed times and ages.
 \item \textbf{Observability} (Assumption~\ref{as:obs}) is assumed, not derived from BPMN+OPT Def.~2; C-03 must confirm it.
 \item \textbf{Optional attribute} $\xi$: R1 is vacuous on Fig.~2 unless the patient carries an unread attribute; the proof covers any such attribute drawn at arrival from a type-dependent law.
+\item \textbf{Initialization} (round-2 FATAL, issue 3). The earlier Assumption~\ref{as:init} made the initial residuals independent of the time-$0$ information and of later innovations, but did not make the time-$0$ information independent of later innovations. Counterexample (Codex, round 2): $\Xi$ a singleton, one waiting type-1 patient, both oncologists idle, initial age $1$ if $k_1=1$ and $2$ if $k_1=2$. After assigning the patient to $o_1$ the next decision is at the first arrival, so $\Pr(W_1(X')=1\mid\mathcal G_1)=\mathbf 1\{\text{age}=1\}$, while $P_G(W_1(X')=1\mid x,a)=p$; both ages have the same $\varphi$-image and abstract action, so the second display of Theorem~\ref{thm:main} fails. Fix: Assumption~\ref{as:init} now requires (a) the innovation family to be independent of the initial information and residuals, and (b) the residuals to be conditionally independent exponentials given the initial information; the base case $(I_0)$ is derived from (a)--(b) in the proof of Proposition~\ref{prop:ground}. The first display of Theorem~\ref{thm:main} (the kernel identity) and Lemma~\ref{lem:lump} never depended on the initial condition. Deterministic initial configurations equipped with the independent exponential initialization described in Assumption~\ref{as:init}, including the stated empty-start construction, satisfy (a)--(b).
 \item \textbf{State count.} 324 is the Cartesian count of the $K=5$ abstract space (and the reachable count with postponement); without postponement only 291 configurations / 142 decision states are reachable from empty.
 \end{itemize}
 
