@@ -1,0 +1,325 @@
+% C-id: C-02   Status: checked
+% Links: C-01, D-003, D-007, D-010, D-011, claim:level1_horizon_independent, rules R1-R4
+% Assumptions: everything of C-01 (A1-A7: Fig. 2, exponential generic rates, elapsed-time state, admissible policies, accrual objective, conditional product-law initialization); objectives = any measurable functional of the abstract trajectory, in particular flow time over [0,H] with discount rate beta >= 0 (H = 200, beta = 0 included)
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{B\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rp}{\mathbb{R}_{\ge 0}}
+\newcommand{\idle}{\mathsf{idle}}
+\newcommand{\Mom}{\mathrm{Mom}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\dead}{\dagger}
+\newcommand{\noop}{\bot}
+\newcommand{\cem}{\diamond}
+\newcommand{\Seg}{\mathcal S}
+\newcommand{\Tr}{\mathcal T}
+\newcommand{\Jk}{J}
+\newcommand{\Qs}{Q^{\mathrm{seg}}}
+\newcommand{\Qz}{Q^{\mathrm{ini}}}
+\newcommand{\segend}{\mathrm{end}}
+
+\title{C-02: Level 1 exactness preserves optimal policies for every horizon and discount,\\ including $\gamma=1$ and the time horizon $H=200$}
+\author{ARIS project, research/proofs/C-02\_horizon\_discount\_independence}
+\date{2026-11-07}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+Definitions and assumptions are taken from: research/checklist.md (C-02);
+research/proofs/C-01\_level1\_exactness/main.tex (status: checked), cited below as ``C-01'' with its labels: Assumptions A1--A7, Definitions \texttt{def:config}, \texttt{def:dyn}, \texttt{def:jh}, \texttt{def:step}, \texttt{def:abstractions}, \texttt{def:actions}, Proposition \texttt{prop:ground} and its proof (invariant $(I_\ell)$, Cases 1--2, non-explosion of the controlled system), Lemma \texttt{lem:r4}, Lemma \texttt{lem:lump} (hypotheses (L0)--(L5) and its proof), Theorem \texttt{thm:main} (whose proof verifies (L0)--(L5) for $\psi_1,\dots,\psi_4$), Corollary \texttt{cor:count};
+research/decisions.md D-003 (Level 1 on observable time), D-007 (evaluation on the undiscounted $H=200$ flow-time objective), D-010 (unbounded queues; truncation at $K$ as a corollary), D-011 (generic exponential rates);
+research/abstraction\_rules.md (R1--R4; Fig.~2 parameters: objective is total flow time over $H=200$ with discount $1$, paid as $n_{\text{in system}}\times dt$);
+research-wiki claim \texttt{level1\_horizon\_independent}.
+External results are used by name only (the Ionescu--Tulcea theorem, the $\pi$--$\lambda$ theorem, existence of regular conditional distributions on standard Borel spaces, the monotone class theorem, Tonelli's theorem, the randomization lemma for kernels into standard Borel spaces); theorem numbers are deliberately not cited.
+
+Conventions: $\N=\{0,1,2,\dots\}$. Conditional-law identities hold almost surely. Costs are non-negative: we write the flow-time objective as the cost $-R\ge0$ to be minimized, so every expectation below is well defined in $[0,\infty]$ without integrability assumptions.
+
+%====================================================================
+\section{Claim}
+
+\noindent\textbf{Informal claim (C-02).} C-01 shows that each Level 1 abstraction $\psi_j$ (in particular $\varphi=\psi_4$) preserves, for every action, the joint law of (next abstract state, holding time, reward). This exactness gives policy preservation not only for discounted objectives but for the undiscounted objective ($\gamma=1$, i.e.\ discount rate $\beta=0$) over the finite time horizon $H=200$, and in fact for every horizon $H\in(0,\infty]$ and every $\beta\ge0$ at once: the optimal ground value equals the optimal abstract value, and the lift of an optimal (or $\varepsilon$-optimal) abstract policy is optimal (or $\varepsilon$-optimal) among \emph{all} admissible ground policies.
+
+The precise statement is Theorem~\ref{thm:main} (all objectives that are functionals of the abstract trajectory) and Corollary~\ref{cor:flow} (the flow-time objectives, including $H=200$, $\beta=0$).
+
+\section{Status}
+\textbf{PROVABLE AS STATED}, under the assumptions of C-01 and with the scope of C-01: exponential durations (R3; R3b is not covered, see Remark~\ref{rem:r3b}), the accrual form of flow time (C-01, scope (i)), the cumulative rule chain R1 $\to$ R2 $\to$ R3 $\to$ R4. Two clarifications of what ``policy preservation'' means are made explicit:
+\begin{enumerate}[label=(\roman*)]
+\item Abstract policies may depend on the abstract history, which records the holding times and hence the absolute time. With a finite horizon, optimal policies are in general time-dependent, so this is needed. Whether policies that are Markov in (abstract state, time) suffice for the abstract model is a question about the abstract model alone and is not claimed (Remark~\ref{rem:markov}).
+\item Existence of an optimal policy is not claimed. The theorem transfers optimality and $\varepsilon$-optimality in both directions whenever they hold.
+\end{enumerate}
+
+%====================================================================
+\section{Assumptions}\label{sec:assumptions}
+
+\begin{assumption}[Model; C-01]\label{as:c01}
+Assumptions A1--A7 of C-01 hold: Fig.~2 with two oncologists $o\in O=\{o_1,o_2\}$, patient types $k\in\{1,2\}$, unbounded queues (D-010); primitive innovations with generic rates $\lambda>0$, $p\in(0,1)$, $\mu(o,k)>0$, attribute laws $\nu_k$ (D-011); R1 precondition on the attribute $\xi$; observability (only event history and own actions are observed; residual times are latent; D-003); admissible policies $a_n=\pi_n(\mathcal G^-_n,U_n)$; sequential decisions with immediate epochs and optional postpone action $\noop$; accrual form of the flow-time objective; the conditional product-law initialization A7(a)--(b), with time-$0$ information $\mathcal G_0\supseteq\sigma(Y_{\mathrm{init}})$.
+\end{assumption}
+
+\begin{assumption}[Horizon and discount; D-007]\label{as:obj}
+The objective is to minimize the expected discounted flow time over $[0,H)$,
+\[
+J_{H,\beta}(\pi)=\mathbb E_\pi\Big[\int_0^H e^{-\beta u}\,n(Y(u))\,du\Big],\qquad H\in(0,\infty],\ \beta\ge0,
+\]
+where $Y(u)$ is the ground configuration at time $u$ and $n(y)=L+|\mathrm{busy}(y)|$ the number of patients in system (C-01, Definition \texttt{def:config}). By C-01, Lemma \texttt{lem:r4}, $\int e^{-\beta u}n(Y(u))\,du$ equals the per-case accrual $\sum_c\int e^{-\beta u}\mathbf 1\{s_c\le u<f_c\}\,du$ pathwise. $J_{H,\beta}$ is the \emph{clipped} accrual objective: cost accrues on $[0,H)$ only. The paper's case is $H=200$, $\beta=0$ ($\gamma=1$). simpn's environment uses a slightly different horizon convention (it pays the holding interval that contains $H$ up to the next event); that objective is $J^{\mathrm{sim}}_H$ of Corollary~\ref{cor:simpn}. Theorem~\ref{thm:main} covers both and, more generally, any measurable non-negative functional of the abstract trajectory.
+\end{assumption}
+
+No other assumption is used. In particular nothing requires $\beta>0$, a bounded number of decisions, a positive minimal holding time, or bounded costs.
+
+%====================================================================
+\section{Notation}\label{sec:notation}
+
+Fix $j\in\{1,2,3,4\}$ and write $\psi=\psi_j$, $\mathcal Z=\mathcal Z_j$, $\mathcal A=\mathcal A_j$, $\bar A=\bar A_j$, $\Gamma=\Gamma_j$, $g_x=g^{(j)}_x$ (C-01, Definitions \texttt{def:abstractions}, \texttt{def:actions}). By the proof of C-01, Theorem \texttt{thm:main}, $\psi$ satisfies (L0)--(L5) of C-01, Lemma \texttt{lem:lump}, with the objects $\bar q,\bar\theta,\bar\Jk,\bar M,\bar n,\bar\Delta$ constructed there. Ground action space: $\mathcal A_G=(\N\times O)\cup\{\noop\}$ (countable); ground feasible graph $\Gamma_G=\{(x,a):\Mom(x),a\in A(x)\}$ (Borel, C-01 proof of \texttt{prop:ground}).
+
+\begin{definition}[Segments]\label{def:seg}
+A ground segment is a finite sequence $(y_0,s_1,y_1,\dots,s_r,y_r)$, $r\in\N$, or an infinite sequence $(y_0,s_1,y_1,\dots)$, with $y_i\in\mathcal Y$, $s_i\in\Rp$. An abstract segment is the same with $z_i\in\mathcal Z$; $\Seg$ denotes the set of abstract segments. $\Seg$ is a countable disjoint union of the standard Borel spaces $\mathcal Z\times(\Rp\times\mathcal Z)^r$, $r\in\N$, and $(\mathcal Z\times\Rp)^{\N}$, hence standard Borel. For $\bar\sigma\in\Seg$: $r(\bar\sigma)\in\N\cup\{\infty\}$ is its number of holding steps; $\segend(\bar\sigma)=z_r$ if $r<\infty$ and $\segend(\bar\sigma)=\dead$ if $r=\infty$; $\mathrm{dur}(\bar\sigma)=\sum_{i\le r}s_i\in[0,\infty]$. These maps are measurable. $\psi$ acts on a ground segment coordinatewise on the configurations and leaves the $s_i$ unchanged; this is a measurable map into $\Seg$.
+\end{definition}
+
+The \emph{stopping map} $\mathrm{st}$ sends an infinite sequence $(z_0,s_1,z_1,s_2,\dots)\in(\mathcal Z\times\Rp)^{\N}$ (written in this interleaved order) to the abstract segment cut at $N=\inf\{i\ge1:\bar M(z_i)\}$ (the whole sequence if $N=\infty$); $\mathrm{st}_0$ is the same with $N_0=\inf\{i\ge0:\bar M(z_i)\}$. Both are measurable: on each event $\{N=r\}$, which is measurable, the map is a coordinate projection.
+
+\begin{definition}[Ground segments of a run]\label{def:run}
+Fix an admissible policy $\pi$. Let $\Sigma_0$ be the evolution from time $0$ up to the first decision: the jump--hold sequence $(Y_0=Y_{\mathrm{init}},E_1,Y_1,\dots)$ of event times and configurations (C-01, Definition \texttt{def:jh}), stopped at $N_0=\inf\{i\ge0:\Mom(Y_i)\}$. For $n\ge1$, on the event $D_n$ that an $n$-th decision is taken, let $x_n$ be the configuration and $a_n$ the action at that decision, and let $\Sigma_n$ be the stopped sequence of C-01, Definition \texttt{def:step}, after it: $(\Delta(x_n,a_n))$ in the immediate case, otherwise $(\Delta(x_n,a_n),E_1,Y_1,\dots)$ stopped at $N=\inf\{i\ge1:\Mom(Y_i)\}$. Off $D_n$ set $\Sigma_n=\cem$ (a cemetery symbol, also used in Definition~\ref{def:traj}).
+\end{definition}
+
+The $n$-th decision is taken iff the previous segment exists and is finite: $D_1=\{\Sigma_0\text{ finite}\}$ and $D_{n+1}=D_n\cap\{\Sigma_n\text{ finite}\}$. On $D_n$, $x_n$ is the last configuration of $\Sigma_{n-1}$: a segment ends exactly at the first configuration where $\Mom$ holds, and a decision is then taken at that configuration at the same time (C-01, Assumption A5 and Case 1 of the proof of \texttt{prop:ground}). On $D_n$, $\Mom(x_n)$ holds. By the non-explosion of the controlled system (C-01, proof of \texttt{prop:ground}), every decision taken has a finite index and the transition times reach every finite time.
+
+\begin{definition}[Abstract trajectory]\label{def:traj}
+Let $\cem$ be a cemetery symbol (``no further decision''). The trajectory space is $\Tr=\Seg\times\prod_{n\ge1}\big((\mathcal A\cup\{\cem\})\times(\Seg\cup\{\cem\})\big)$, standard Borel (countable product). Under $\pi$ the abstract trajectory is
+\[
+\Upsilon=(\bar\Sigma_0,\bar a_1,\bar\Sigma_1,\bar a_2,\bar\Sigma_2,\dots),\qquad
+\bar\Sigma_0=\psi(\Sigma_0),\quad
+(\bar a_n,\bar\Sigma_n)=\begin{cases}(g_{x_n}(a_n),\ \psi(\Sigma_n)) & \text{on } D_n,\\ (\cem,\cem) & \text{off } D_n.\end{cases}
+\]
+The abstract history before the $n$-th decision is $\bar h_n=(\bar\Sigma_0,\bar a_1,\dots,\bar a_{n-1},\bar\Sigma_{n-1})\in\Tr_n$, where $\Tr_n$ is the corresponding finite product, and $z_n=\segend(\bar\Sigma_{n-1})$ when $\bar\Sigma_{n-1}\neq\cem$. Let $\bar D_n\subseteq\Tr_n$ be the measurable set of histories in which $\bar\Sigma_0,\dots,\bar\Sigma_{n-1}$ all belong to $\Seg$ and are finite, and $\bar M(z_n)$ holds. Since $\Mom=\bar M\circ\psi$ (L4) and $D_n=D_{n-1}\cap\{\Sigma_{n-1}\text{ finite}\}$, we have $D_n=\{\bar h_n\in\bar D_n\}$ and $z_n=\psi(x_n)$ on $D_n$ (on $D_n$, $\Mom(x_n)$ holds automatically).
+\end{definition}
+
+\emph{Measurability with respect to the observed history (localized at the transition index).} Use the transition-point filtration $(\mathcal G_\ell)$, $(\mathcal H_\ell)$ of C-01, proof of \texttt{prop:ground}, and let $L_n$ be the transition index of the $n$-th decision ($L_n=\infty$ off $D_n$); $\{L_n=\ell+1\}\in\mathcal H_\ell$ by Case 1 there, and in fact $\{L_n=\ell+1\}\in\mathcal G_\ell$, because whether transition $\ell+1$ is the $n$-th decision is decided by $\Mom(Y^\ast_\ell)$, the type of transition $\ell$ and the number of earlier decisions, all observed. On $\{L_n=\ell+1\}$ the history $\bar h_n$ is a measurable function of the configurations and holding times observed up to transition $\ell$, so $\{L_n=\ell+1\}\cap\{\bar h_n\in C\}\in\mathcal G_\ell$ for measurable $C\subseteq\Tr_n$; and $\bar a_n=g_{x_n}(a_n)$ is a measurable function of $(Y^\ast_\ell,a_n)$, so $\{L_n=\ell+1\}\cap\{(\bar h_n,\bar a_n)\in C'\}\in\mathcal G_{\ell+1}$. Here $(x,a)\mapsto g_x(a)$ is measurable on $\Gamma_G$ (for each of the countably many $a$, $g_x(a)$ reads coordinates of $x$: the type, and for $j\le3$ the age or label, of the chosen patient), and configurations are $\mathcal G$-measurable (C-01, ``Enlarged filtration''). In the notation of C-01, Proposition \texttt{prop:ground}, $\mathcal G^-_n=\mathcal G_\ell$ and $\mathcal G_n=\mathcal G_{\ell+1}$ on $\{L_n=\ell+1\}$; every statement below that conditions on $\mathcal G^-_n$ or $\mathcal G_n$ is meant on these events, for each $\ell$, followed by a countable union over $\ell$.
+
+\begin{definition}[Abstract model and abstract policies]\label{def:abs}
+An \emph{abstract policy} is a sequence $\bar\pi=(\kappa_n)_{n\ge1}$ of probability kernels from $\Tr_n$ to $\mathcal A\cup\{\cem\}$ such that $\kappa_n(\bar A(z_n)\mid\bar h_n)=1$ for $\bar h_n\in\bar D_n$ and $\kappa_n(\cdot\mid\bar h_n)=\delta_\cem$ otherwise. Given a probability measure $\bar\mu$ on $\Seg$ (the initial-segment law), $\bar P^{\bar\pi}_{\bar\mu}$ is the law on $\Tr$ given by the Ionescu--Tulcea theorem with: $\bar\Sigma_0\sim\bar\mu$; $\bar a_n\mid\bar h_n\sim\kappa_n(\cdot\mid\bar h_n)$; $\bar\Sigma_n\mid(\bar h_n,\bar a_n)\sim\Qs(\cdot\mid z_n,\bar a_n)$ if $\bar h_n\in\bar D_n$ (then $(z_n,\bar a_n)\in\Gamma$ a.s.) and $\delta_\cem$ otherwise, with the kernel $\Qs$ of Lemma~\ref{lem:seg} (set to $\delta_\cem$ off $\Gamma$; the switch is on a measurable set, so this is a kernel).
+\end{definition}
+
+The abstract model is thus specified by $(\mathcal Z,\bar A,\Qs,\bar\mu)$ alone; Remark~\ref{rem:absmodel} writes it out for $j=4$.
+
+%====================================================================
+\section{Proof strategy and dependency map}
+
+\textbf{Strategy.} Rather than comparing Bellman equations (which for $\beta=0$ and zero-length epochs have no contraction; cf.\ C-07), we compare the \emph{laws of the abstract trajectory}. (a) Strengthen C-01 from the triple $(X',\tau,R)$ to the whole stopped abstract segment, which is $\beta$-free (Lemma~\ref{lem:seg}), and add the initial segment (Lemma~\ref{lem:ini}). (b) Show that under any admissible ground policy the abstract trajectory is generated by the abstract model with the abstract policy ``conditional law of the abstract action given the abstract history'' (Lemma~\ref{lem:charac}). (c) Show that every abstract policy can be lifted to an admissible ground policy that induces exactly that abstract policy (Lemma~\ref{lem:lift}). (d) Hence the sets of achievable trajectory laws coincide, so every objective that is a functional of the abstract trajectory has the same optimal value and the same optimal policies up to lifting (Theorem~\ref{thm:main}). (e) The flow-time objective over $[0,H)$ with any $\beta\ge0$ is such a functional (Lemma~\ref{lem:path}, Corollary~\ref{cor:flow}).
+
+\textbf{Dependency map.}
+\begin{enumerate}
+\item Lemma~\ref{lem:seg} (segment kernel) depends on C-01 Lemma \texttt{lem:lump} (construction and identification part) and the verification of (L0)--(L5) in C-01 Theorem \texttt{thm:main}.
+\item Lemma~\ref{lem:ini} (initial segment) depends on C-01 proof of \texttt{prop:ground} (base case $(I_0)$, Cases 1--2, the stopping argument of ``Conclusion at a decision''), on Assumption A7, and on the identification part of C-01 Lemma \texttt{lem:lump}.
+\item Lemma~\ref{lem:sel} (selectors and randomization) depends on Definitions \texttt{def:abstractions}, \texttt{def:actions} of C-01, the monotone class theorem and the randomization lemma.
+\item Lemma~\ref{lem:charac} (characterization) depends on C-01 Proposition \texttt{prop:ground}, Lemmas~\ref{lem:seg}, \ref{lem:ini}, regular conditional distributions, the $\pi$--$\lambda$ theorem.
+\item Lemma~\ref{lem:lift} (lift) depends on Lemma~\ref{lem:sel}, Lemma~\ref{lem:charac}, and on C-01 invariant $(I_\ell)$(ii) (unused $U_n$ independent of the past).
+\item Theorem~\ref{thm:main} depends on Lemmas~\ref{lem:sel}, \ref{lem:charac}, \ref{lem:lift}.
+\item Lemma~\ref{lem:path} (path identity) depends on C-01 (L2), (L4), non-explosion of the controlled system and of the jump--hold chain, monotone convergence. Lemma~\ref{lem:finite} (finiteness) depends on Assumption A7 and the innovation structure A2.
+\item Corollary~\ref{cor:flow} depends on Theorem~\ref{thm:main}, Lemmas~\ref{lem:path}, \ref{lem:finite}. Corollary~\ref{cor:trunc} depends on C-01 Corollary \texttt{cor:count}.
+\end{enumerate}
+
+%====================================================================
+\section{Proof}\label{sec:proof}
+
+\begin{lemma}[Abstract segment kernel; $\beta$-free strengthening of C-01]\label{lem:seg}
+There is a probability kernel $\Qs$ from $\Gamma$ to $\Seg$, not depending on any discount rate, such that for every $(x,a)\in\Gamma_G$, the image under $\psi$ of $P_G(\cdot\mid x,a)$ (the law of the stopped ground sequence of C-01, Definition \texttt{def:step}) is $\Qs(\cdot\mid\psi(x),g_x(a))$. Explicitly, with $\bar y=\bar\Delta(z,\bar a)$ and $\mathbb H_{\bar y}$ the law of the abstract jump--hold chain from $\bar y$ with kernel $\kappa(z,ds\,dz')=\bar q(z)e^{-\bar q(z)s}ds\,\bar\Jk(\bar\theta_sz,dz')$ (C-01, proof of \texttt{lem:lump}),
+\[
+\Qs(\cdot\mid z,\bar a)=\begin{cases}\delta_{(\bar y)} & \bar a\neq\noop\text{ and }\bar M(\bar y),\\ \mathbb H_{\bar y}\circ\mathrm{st}^{-1}&\text{otherwise.}\end{cases}
+\]
+\end{lemma}
+\begin{proof}
+$\Qs$ is a kernel: $\bar\Delta$ is measurable on $\Gamma$ (L5), $z\mapsto\mathbb H_z(C)$ is measurable (Ionescu--Tulcea, as in C-01, proof of \texttt{lem:lump}), $\mathrm{st}$ is measurable, and the branch set is measurable. Fix $(x,a)\in\Gamma_G$, $y=\Delta(x,a)$; by (L5), $\psi(y)=\bar y$ with $\bar y=\bar\Delta(\psi(x),g_x(a))$. The identification part of the proof of C-01, Lemma \texttt{lem:lump}, shows: (1) the ground step is immediate iff $g_x(a)\ne\noop$ and $\bar M(\bar y)$, and then the stopped ground sequence is $(y)$, whose image is $(\bar y)$; (2) otherwise the full abstract sequence $V_\infty=(\psi(Y_0),E_1,\psi(Y_1),\dots)$ of the jump--hold chain from $y$ has law $\mathbb H_{\bar y}$ (this uses (L1)--(L3) only). In case (2) the ground stopping index is $N=\inf\{i\ge1:\Mom(Y_i)\}=\inf\{i\ge1:\bar M(\psi(Y_i))\}$ by (L4), so the image of the stopped ground sequence is $\mathrm{st}(V_\infty)$, with law $\mathbb H_{\bar y}\circ\mathrm{st}^{-1}$. No discount rate appears.
+\end{proof}
+
+\begin{lemma}[Initial segment]\label{lem:ini}
+Let $\Qz(\cdot\mid z)=\mathbb H_z\circ\mathrm{st}_0^{-1}$, a probability kernel from $\mathcal Z$ to $\Seg$. Under every admissible policy, $\Law(\psi(\Sigma_0)\mid\mathcal G_0)=\Qz(\cdot\mid\psi(Y_{\mathrm{init}}))$. Consequently $\Law(\bar\Sigma_0)=\bar\mu_0:=\int\Qz(\cdot\mid z)\,\Law(\psi(Y_{\mathrm{init}}))(dz)$, which does not depend on the policy.
+\end{lemma}
+\begin{proof}
+\emph{Ground part.} In the proof of C-01, Proposition \texttt{prop:ground}, transition $0$ is time $0$, $\mathcal H_0=\mathcal G_0$ (no decision yet, $d(0)=0$), and the invariant $(I_0)$ is derived from A7(a)--(b). By Case 1 there, transition $\ell+1$ is a decision iff $\Mom(Y^\ast_\ell)$ holds and transition $\ell$ was not a $\noop$ decision; before the first decision the second condition is vacuous. Hence if $\Mom(Y_{\mathrm{init}})$ holds, transition $1$ is the first decision, $N_0=0$ and $\Sigma_0=(Y_{\mathrm{init}})$. Otherwise transitions $1,2,\dots$ are events until the first one after which $\Mom$ holds, and by Case 2, for each $i\ge0$, the conditional law given $\mathcal H_i$ of the next (holding time, configuration) pair is $\kappa_G(Y^\ast_i,\cdot)$ on the event that no decision has intervened. By the tower property and induction on $r$, exactly as in ``Conclusion at a decision'' of that proof (started at transition $0$ instead of $\ell+1$), the conditional law given $\mathcal H_0=\mathcal G_0$ of the first $r$ pairs, stopped at the first index where $\Mom$ holds, is that of the jump--hold chain from $Y_{\mathrm{init}}$ stopped at $N_0$; by the $\pi$--$\lambda$ theorem on cylinder sets this determines the conditional law of $\Sigma_0$. ($N_0=\infty$ is allowed; then $\Sigma_0$ is infinite and no decision is ever taken.)
+
+\emph{Abstract part.} The identification argument of C-01, Lemma \texttt{lem:lump} (induction on $r$ via (L1)--(L3)) applies to the jump--hold chain from any starting configuration $y$, giving that $V_\infty$ has law $\mathbb H_{\psi(y)}$. By (L4), $N_0=\inf\{i\ge0:\bar M(\psi(Y_i))\}$, so the image of the stopped sequence is $\mathrm{st}_0(V_\infty)$. Since $Y_{\mathrm{init}}$ is $\mathcal G_0$-measurable, $\Law(\psi(\Sigma_0)\mid\mathcal G_0)=\Qz(\cdot\mid\psi(Y_{\mathrm{init}}))$. Taking expectations gives $\bar\mu_0$. $\Qz$ is a kernel since $z\mapsto\mathbb H_z(C)$ is measurable and $\mathrm{st}_0$ is measurable.
+\end{proof}
+
+\begin{lemma}[Selectors and randomization]\label{lem:sel}
+\begin{enumerate}[label=(\alph*)]
+\item There is a measurable $\bar\sigma:\{z:\bar M(z)\}\to\mathcal A$ with $(z,\bar\sigma(z))\in\Gamma$.
+\item There is a measurable $s:\{(x,\bar a):\Mom(x),\ (\psi(x),\bar a)\in\Gamma\}\to\mathcal A_G$ with $s(x,\bar a)\in A(x)$ and $g_x(s(x,\bar a))=\bar a$.
+\item For every abstract policy $(\kappa_n)$ there are measurable $F_n:\Tr_n\times[0,1]\to\mathcal A\cup\{\cem\}$ such that, for every $\bar h\in\Tr_n$, the image of Lebesgue measure on $[0,1]$ under $u\mapsto F_n(\bar h,u)$ is $\kappa_n(\cdot\mid\bar h)$, and $(z_n,F_n(\bar h,u))\in\Gamma$ for all $u$ when $\bar h\in\bar D_n$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $\noop$ is allowed, $\bar\sigma\equiv\noop$. Otherwise: for $j=4$, $\bar\sigma(n,b)=(k,o)$ with $k$ the smallest type with $n_k\ge1$ and $o$ the first idle oncologist in the order $o_1,o_2$; for $j=1$, the smallest waiting label and the first idle oncologist; for $j\in\{2,3\}$, the first atom of the sorted atom list of $\omega$ and the first idle oncologist. Each is defined by finitely many Borel coordinate conditions, hence measurable, and is feasible because $\bar M(z)$ gives a waiting patient and an idle oncologist.
+
+(b) Put $s(x,\noop)=\noop$. For $\bar a\ne\noop$ let $s(x,\bar a)$ be the pair $(c,o)\in A(x)$ with $g_x(c,o)=\bar a$ and the smallest label $c$ (the oncologist $o$ is the second coordinate of $\bar a$ for every $j$). Such a pair exists because $g_x$ maps $A(x)$ onto $\bar A(\psi(x))$ (C-01, Definition \texttt{def:actions}), and the minimum exists in $\N$. For each of the countably many $(c,o)$, $\{s=(c,o)\}=\{c\text{ waiting},\ o\text{ idle},\ g_x(c,o)=\bar a\}\cap\bigcap_{c'<c}\{\neg(c'\text{ waiting and } g_x(c',o)=\bar a)\}$ is a finite Boolean combination of Borel sets, so $s$ is measurable. For $j=4$ it serves the waiting type-$k$ patient with the smallest label. Among patients that arrived after time $0$ this is the earliest arrival, because labels are assigned in arrival order. It need not be the longest-waiting patient when initial patients are present: A7 does not require initial labels to be ordered by age (round-1 counterexample: waiting type-1 patients with (label, age) $=(2,10)$ and $(1,1)$). Nothing below depends on which right inverse of $g_x$ is used.
+
+(c) Off $\bar D_n$ put $F_n\equiv\cem$. On $\bar D_n$, if $\mathcal A$ is countable ($j\in\{1,4\}$), enumerate $\mathcal A=\{b_1,b_2,\dots\}$ and let $F_n(\bar h,u)=b_m$ for $\sum_{l<m}\kappa_n(b_l\mid\bar h)\le u<\sum_{l\le m}\kappa_n(b_l\mid\bar h)$; for $j\in\{2,3\}$ use the randomization lemma for kernels into a standard Borel space (via a Borel isomorphism of $\mathcal A$ with a Borel subset of $\R$ and the conditional quantile function), which gives a measurable $F^\circ_n$ with the required image laws. In both cases the set $B=\{(\bar h,u):\bar h\in\bar D_n,\ (z_n,F_n^{(\circ)}(\bar h,u))\notin\Gamma\}$ is measurable, and each section $B_{\bar h}$ is Lebesgue-null because $\kappa_n(\bar A(z_n)\mid\bar h)=1$. Redefine $F_n=\bar\sigma(z_n)$ on $B$ (and, in the countable case, on the null set $\{u=1\}$ if it is not covered). Changing a map on a null section does not change its image law, so (c) holds.
+\end{proof}
+
+\begin{lemma}[Characterization of the trajectory law]\label{lem:charac}
+Let $\pi$ be an admissible ground policy and, for each $n\ge1$, let $\kappa_n$ be an abstract-policy kernel (Definition~\ref{def:abs}) that is a version of the regular conditional law of $\bar a_n$ given $\bar h_n$ under $\pi$. Then $\Law_\pi(\Upsilon)=\bar P^{(\kappa_n)}_{\bar\mu_0}$.
+\end{lemma}
+\begin{proof}
+By the $\pi$--$\lambda$ theorem it suffices to show that for every $n\ge1$ the law of $\bar h_{n}$ under $\pi$ equals its marginal under $\bar P:=\bar P^{(\kappa_n)}_{\bar\mu_0}$ (finite-dimensional cylinders form a $\pi$-system generating the $\sigma$-algebra of $\Tr$). For $n=1$, $\bar h_1=\bar\Sigma_0$, whose law is $\bar\mu_0$ under $\pi$ by Lemma~\ref{lem:ini}, and under $\bar P$ by construction.
+
+Assume $\Law_\pi(\bar h_n)=\bar P(\bar h_n\in\cdot)$. \emph{Action step.} Since $\kappa_n$ is a version of the conditional law of $\bar a_n$ given $\bar h_n$, $\Law_\pi(\bar h_n,\bar a_n)=\Law_\pi(\bar h_n)\otimes\kappa_n$, which equals the corresponding marginal of $\bar P$. \emph{Segment step.} Let $f\ge0$ be measurable on $\Seg\cup\{\cem\}$ and $C\subseteq\Tr_n\times(\mathcal A\cup\{\cem\})$ measurable. On $D_n=\{\bar h_n\in\bar D_n\}$, C-01, Proposition \texttt{prop:ground} gives $\Law(\Sigma_n\mid\mathcal G_n)=P_G(\cdot\mid x_n,a_n)$, so by Lemma~\ref{lem:seg}
+\[
+\mathbb E_\pi\big[f(\bar\Sigma_n)\,\big|\,\mathcal G_n\big]=\int f\,d\Qs(\cdot\mid\psi(x_n),g_{x_n}(a_n))=\int f\,d\Qs(\cdot\mid z_n,\bar a_n)\quad\text{a.s.\ on }D_n.
+\]
+For each $\ell$, the event $G_\ell^C:=\{L_n=\ell+1\}\cap\{(\bar h_n,\bar a_n)\in C\}$ is in $\mathcal G_{\ell+1}$ (measurability paragraph after Definition~\ref{def:traj}), and C-01's conditional identity holds given $\mathcal G_{\ell+1}$ on $\{L_n=\ell+1\}$. So $\mathbb E_\pi[f(\bar\Sigma_n)\mathbf 1_{G^C_\ell}]=\mathbb E_\pi[\mathbf 1_{G^C_\ell}\int f\,d\Qs(\cdot\mid z_n,\bar a_n)]$, and summing over $\ell$ (monotone convergence; $D_n=\bigcup_\ell\{L_n=\ell+1\}$, disjoint)
+$\mathbb E_\pi[f(\bar\Sigma_n)\mathbf 1_{D_n}\mathbf 1_C(\bar h_n,\bar a_n)]=\mathbb E_\pi[\mathbf 1_{D_n}\mathbf 1_C(\bar h_n,\bar a_n)\int f\,d\Qs(\cdot\mid z_n,\bar a_n)]$. Off $D_n$, $\bar a_n=\bar\Sigma_n=\cem$ under both laws. Hence $\Law_\pi(\bar h_n,\bar a_n,\bar\Sigma_n)=\Law_\pi(\bar h_n,\bar a_n)\otimes(\text{segment kernel of Definition~\ref{def:abs}})$, which by the action step equals the marginal of $\bar P$ on $\Tr_{n+1}$. This completes the induction.
+\end{proof}
+
+A version $\kappa_n$ as in Lemma~\ref{lem:charac} always exists: $\Tr_n$ and $\mathcal A\cup\{\cem\}$ are standard Borel, so a regular conditional law $\kappa^\circ_n$ of $\bar a_n$ given $\bar h_n$ exists. Off $\bar D_n$ we have $\bar a_n=\cem$, and on $\bar D_n$ we have $(z_n,\bar a_n)=(\psi(x_n),g_{x_n}(a_n))\in\Gamma$ because $g_{x_n}$ maps $A(x_n)$ into $\bar A(\psi(x_n))$. By the monotone class theorem, $\bar h\mapsto\kappa^\circ_n(\{\bar a:(z_n(\bar h),\bar a)\in\Gamma\}\mid\bar h)$ is measurable, and it equals $1$ for $\Law_\pi(\bar h_n)$-a.e.\ $\bar h\in\bar D_n$. Redefining $\kappa^\circ_n$ as $\delta_{\bar\sigma(z_n)}$ on the exceptional null set in $\bar D_n$ and as $\delta_\cem$ off $\bar D_n$ (where it already equals $\delta_\cem$ a.e.) gives an abstract-policy kernel that is still a version. Call the resulting abstract policy $\bar\pi^\pi=(\kappa_n)$, the \emph{projection} of $\pi$.
+
+\begin{lemma}[Lift]\label{lem:lift}
+Let $\bar\pi=(\kappa_n)$ be an abstract policy, $F_n$ as in Lemma~\ref{lem:sel}(c) and $s$ as in Lemma~\ref{lem:sel}(b). The \emph{lift} $\bar\pi^\uparrow$ chooses, at the $n$-th decision, $a_n=s\big(x_n,F_n(\bar h_n,U_n)\big)$. Then $\bar\pi^\uparrow$ is admissible, $\bar a_n=F_n(\bar h_n,U_n)$ on $D_n$, and $\Law_{\bar\pi^\uparrow}(\Upsilon)=\bar P^{\bar\pi}_{\bar\mu_0}$.
+\end{lemma}
+\begin{proof}
+\emph{Admissibility.} On $D_n$, $x_n$ and $\bar h_n$ are measurable functions of the observed history before the $n$-th decision, $F_n$ and $s$ are measurable, and $(\psi(x_n),F_n(\bar h_n,U_n))=(z_n,F_n(\bar h_n,U_n))\in\Gamma$ by Lemma~\ref{lem:sel}(c), so $s$ is applied inside its domain and $a_n\in A(x_n)$. Thus $a_n=\pi_n(\mathcal G^-_n,U_n)$ for a measurable $\pi_n$, as C-01, A4 requires. \emph{Induced abstract action.} $\bar a_n=g_{x_n}(s(x_n,F_n(\bar h_n,U_n)))=F_n(\bar h_n,U_n)$ by Lemma~\ref{lem:sel}(b). \emph{Conditional law.} Fix $\ell$ and work on $\{L_n=\ell+1\}\in\mathcal G_\ell$. There $d(\ell)=n-1$, so $U_n$ is an unused innovation and, by C-01 invariant $(I_\ell)$(ii), conditionally on $\mathcal H_\ell\supseteq\mathcal G_\ell$ it is uniform on $[0,1]$. For measurable $C$ and $B\subseteq\Tr_n$, with $G=\{L_n=\ell+1\}\cap\{\bar h_n\in B\}\in\mathcal G_\ell$ and $\bar h_n$ a $\mathcal G_\ell$-measurable function on that event,
+$\Pr(G\cap\{\bar a_n\in C\})=\mathbb E[\mathbf 1_G\,\mathrm{Leb}\{u:F_n(\bar h_n,u)\in C\}]=\mathbb E[\mathbf 1_G\,\kappa_n(C\mid\bar h_n)]$.
+Summing over $\ell$ gives $\Pr(D_n\cap\{\bar h_n\in B,\bar a_n\in C\})=\mathbb E[\mathbf 1_{D_n}\mathbf 1_B(\bar h_n)\kappa_n(C\mid\bar h_n)]$. Off $D_n$, $\bar a_n=\cem$ and $\kappa_n(\cdot\mid\bar h_n)=\delta_\cem$ (there $\bar h_n\notin\bar D_n$). Hence $\Pr(\bar h_n\in B,\bar a_n\in C)=\mathbb E[\mathbf 1_B(\bar h_n)\kappa_n(C\mid\bar h_n)]$ for all $B,C$, i.e.\ $\kappa_n$ is a version of the conditional law of $\bar a_n$ given $\bar h_n$ under $\bar\pi^\uparrow$, and it is an abstract-policy kernel. Lemma~\ref{lem:charac} gives the claim.
+\end{proof}
+
+\begin{theorem}[C-02: exactness gives policy preservation for every objective of the abstract trajectory]\label{thm:main}
+Assume \ref{as:c01} and fix $j\in\{1,2,3,4\}$ (in particular $\varphi=\psi_4$). Then:
+\begin{enumerate}[label=(\alph*)]
+\item $\{\Law_\pi(\Upsilon):\pi\text{ admissible ground policy}\}=\{\bar P^{\bar\pi}_{\bar\mu_0}:\bar\pi\text{ abstract policy}\}$. More precisely, $\Law_\pi(\Upsilon)=\bar P^{\bar\pi^\pi}_{\bar\mu_0}$ for the projection $\bar\pi^\pi$, and $\Law_{\bar\pi^\uparrow}(\Upsilon)=\bar P^{\bar\pi}_{\bar\mu_0}$ for the lift $\bar\pi^\uparrow$ of any $\bar\pi$.
+\item Let $\mathcal C:\Tr\to[0,\infty]$ be measurable, $V(\pi)=\mathbb E_\pi[\mathcal C(\Upsilon)]$ and $\bar V(\bar\pi)=\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C]$. Then $V(\pi)=\bar V(\bar\pi^\pi)$, $V(\bar\pi^\uparrow)=\bar V(\bar\pi)$, and
+\[
+V^\ast:=\inf_{\pi\text{ admissible}}V(\pi)\;=\;\bar V^\ast:=\inf_{\bar\pi}\bar V(\bar\pi)\quad\text{in }[0,\infty].
+\]
+\item If $\bar V^\ast<\infty$, $\varepsilon\ge0$ and $\bar V(\bar\pi)\le\bar V^\ast+\varepsilon$, then $V(\bar\pi^\uparrow)\le V^\ast+\varepsilon$: the lift of an optimal ($\varepsilon=0$) or $\varepsilon$-optimal abstract policy is optimal or $\varepsilon$-optimal among all admissible ground policies, including those that read attributes, labels, ages, elapsed times and extra time-$0$ information. Conversely, if $V(\pi)\le V^\ast+\varepsilon$ then $\bar V(\bar\pi^\pi)\le\bar V^\ast+\varepsilon$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) The first identity is Lemma~\ref{lem:charac} applied with the projection kernels (which exist and are abstract-policy kernels and versions, by the paragraph after Lemma~\ref{lem:charac}); the second is Lemma~\ref{lem:lift}. Together they give both inclusions. (b) $V(\pi)$ depends on $\pi$ only through $\Law_\pi(\Upsilon)$, and $\bar V(\bar\pi)$ only through $\bar P^{\bar\pi}_{\bar\mu_0}$; both are integrals of the same non-negative measurable $\mathcal C$, so (a) gives the two value identities, and equal sets of laws give equal infima. (c) $V(\bar\pi^\uparrow)=\bar V(\bar\pi)\le\bar V^\ast+\varepsilon=V^\ast+\varepsilon$, and $\bar V(\bar\pi^\pi)=V(\pi)\le V^\ast+\varepsilon=\bar V^\ast+\varepsilon$.
+\end{proof}
+
+No discount rate, horizon, contraction or bound on the number of epochs enters Theorem~\ref{thm:main}: the objective enters only through $\mathcal C$, chosen after the trajectory laws have been matched. It remains to show that the flow-time objectives are of the form $V(\pi)$.
+
+\begin{lemma}[Flow time is a functional of the abstract trajectory]\label{lem:path}
+For $\upsilon=(\bar\sigma_0,\bar a_1,\bar\sigma_1,\dots)\in\Tr$ define segment start times in $[0,\infty]$ recursively by $t_0=0$ and
+\[
+t_{n+1}=\begin{cases}t_n+\mathrm{dur}(\bar\sigma_n)&\text{if }t_n<\infty,\ \bar\sigma_n\in\Seg\text{ and }r(\bar\sigma_n)<\infty,\\ \infty&\text{otherwise}\end{cases}
+\]
+(so $t_{n+1}=\infty$ once some earlier coordinate is $\cem$ or an infinite segment), and let $E(\upsilon)=\{n\ge0:\ t_n<\infty,\ \bar\sigma_n\in\Seg\}$ be the set of \emph{actual} segments. For $n\in E(\upsilon)$ write $\bar\sigma_n=(z^n_0,s^n_1,z^n_1,\dots)$, $S^n_i=\sum_{l\le i}s^n_l<\infty$. For $H\in(0,\infty]$, $\beta\ge0$ let
+\[
+\mathcal C_{H,\beta}(\upsilon)=\sum_{n\in E(\upsilon)}\ \sum_{0\le i<r(\bar\sigma_n)}\bar n(z^n_i)\int_{[t_n+S^n_i,\ t_n+S^n_{i+1})\cap[0,H)}e^{-\beta u}\,du .
+\]
+This is defined for every $\upsilon\in\Tr$, including padded or malformed sequences; no quantity of $\cem$ is ever evaluated. $\mathcal C_{H,\beta}$ is measurable with values in $[0,\infty]$, and under every admissible policy
+\[
+\mathcal C_{H,\beta}(\Upsilon)=\int_0^He^{-\beta u}\,n(Y(u))\,du\quad\text{a.s.}
+\]
+\end{lemma}
+\begin{proof}
+\emph{Measurability.} By induction, $t_n$ is a measurable function of $(\bar\sigma_0,\dots,\bar\sigma_{n-1})$ into $[0,\infty]$, and $\{n\in E(\upsilon)\}$ is measurable. The $(n,i)$ summand is $\mathbf 1\{n\in E(\upsilon),\ r(\bar\sigma_n)>i\}$ times a measurable non-negative function of finitely many coordinates ($\bar n$ is measurable by (L4)); a countable sum of such functions is measurable. Under every admissible policy, $E(\Upsilon)=\{n:\ n=0\text{ or }D_n\text{ occurs}\}$ and $t_n$ is the time of the $n$-th decision, because $\Sigma_{n-1}$ finite is exactly the condition for $D_n$ (Definition~\ref{def:run}).
+
+\emph{Identity.} By Definition~\ref{def:run}, the ground run is the concatenation of $\Sigma_0,\Sigma_1,\dots$: segment $\Sigma_n$ starts at the time $t_n$ of the $n$-th decision ($t_0=0$), and decisions take no time. Inside $\Sigma_n=(Y^n_0,E^n_1,Y^n_1,\dots)$ the ground path is $Y(u)=\theta_{u-t_n-S^n_i}Y^n_i$ on $[t_n+S^n_i,t_n+S^n_{i+1})$ (C-01, Definition \texttt{def:jh}), and $n(\theta_vy)=n(y)=\bar n(\psi(y))$ by (L4), so $n(Y(u))=\bar n(z^n_i)$ there, with $z^n_i=\psi(Y^n_i)$ and the same holding times $S^n_i$. The intervals $[t_n+S^n_i,t_n+S^n_{i+1})$ over all $(n,i)$ are pairwise disjoint (zero-length ones are empty). Their union is $[0,\infty)$ a.s.: if all segments are finite and infinitely many decisions occur, the transition times are unbounded by non-explosion of the controlled system (C-01, proof of \texttt{prop:ground}); if some segment $\Sigma_n$ is infinite (no further decision), its holding times satisfy $S^n_i\to\infty$ by non-explosion of the jump--hold chain (C-01, after Definition \texttt{def:jh}). These two cases are exhaustive: a finite segment ends at a configuration where $\Mom$ holds, so a further decision follows it (Definition~\ref{def:run}); hence if all segments are finite there are infinitely many decisions. Hence, by countable additivity of the integral of the non-negative function $u\mapsto e^{-\beta u}n(Y(u))\mathbf 1_{[0,H)}(u)$ over this partition (monotone convergence), the identity holds.
+\end{proof}
+
+\begin{lemma}[Finiteness]\label{lem:finite}
+If $\mathbb E[n(Y_{\mathrm{init}})]<\infty$, then for every admissible $\pi$ and every $(H,\beta)$ with $H<\infty$ or $\beta>0$,
+\[
+J_{H,\beta}(\pi)\le\int_0^He^{-\beta u}\big(\mathbb E[n(Y_{\mathrm{init}})]+\lambda u\big)\,du<\infty .
+\]
+\end{lemma}
+\begin{proof}
+At every time, $n(Y(u))\le n(Y_{\mathrm{init}})+A(u)$, where $A(u)$ is the number of arrivals in $(0,u]$: decisions move patients from queue to service without changing $n$, and departures decrease $n$. The arrival times are $\rho^0_{\mathsf A},\ \rho^0_{\mathsf A}+\epsilon_1/\lambda,\ \rho^0_{\mathsf A}+(\epsilon_1+\epsilon_2)/\lambda,\dots$, with $\rho^0_{\mathsf A}$ the initial residual of the arrival clock; no decision affects them. By A7(b) $\rho^0_{\mathsf A}\sim\Exp(\lambda)$ given $\mathcal G_0$, and by A7(a) and A2 it is independent of the i.i.d.\ $\Exp(1)$ variables $\epsilon_i$. So the arrival times form a Poisson process of rate $\lambda$ and $\mathbb E A(u)=\lambda u$. Tonelli's theorem gives the bound, which is finite when $H<\infty$ or $\beta>0$.
+\end{proof}
+
+\begin{corollary}[C-02 for flow time: $\gamma=1$, $H=200$, and every other $(H,\beta)$]\label{cor:flow}
+Assume \ref{as:c01}, \ref{as:obj}. For every $H\in(0,\infty]$ and $\beta\ge0$, in particular for $H=200$ and $\beta=0$, and for each $j\in\{1,2,3,4\}$:
+\[
+\inf_{\pi\text{ admissible}}J_{H,\beta}(\pi)=\inf_{\bar\pi}\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}],
+\]
+the lift of an optimal (resp.\ $\varepsilon$-optimal) abstract policy for $\mathcal C_{H,\beta}$ is optimal (resp.\ $\varepsilon$-optimal) for $J_{H,\beta}$ among all admissible ground policies, and the projection of an optimal ground policy is optimal for the abstract problem. If $\mathbb E[n(Y_{\mathrm{init}})]<\infty$ and ($H<\infty$ or $\beta>0$), both infima are finite. The same abstraction $\psi_j$ and the same abstract model $(\mathcal Z_j,\bar A_j,\Qs,\bar\mu_0)$ serve all $(H,\beta)$ simultaneously; only the cost functional changes.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:path}, $J_{H,\beta}(\pi)=\mathbb E_\pi[\mathcal C_{H,\beta}(\Upsilon)]=V(\pi)$ with $\mathcal C=\mathcal C_{H,\beta}$. Theorem~\ref{thm:main}(b) gives equality of infima and the exact value identities $J_{H,\beta}(\bar\pi^\uparrow)=\bar V(\bar\pi)$, $\bar V(\bar\pi^\pi)=J_{H,\beta}(\pi)$, which transfer optimality ($V=V^\ast$) in both directions even when $V^\ast=\infty$ (then every policy is optimal and the statement is vacuous). Theorem~\ref{thm:main}(c) gives the $\varepsilon$-optimality transfer when the infimum is finite. Finiteness is Lemma~\ref{lem:finite} together with $\bar V^\ast=V^\ast$. Lemma~\ref{lem:seg} and Lemma~\ref{lem:ini} do not involve $(H,\beta)$.
+\end{proof}
+
+\begin{corollary}[simpn's horizon convention]\label{cor:simpn}
+For $\upsilon\in\Tr$ let $T^\ast_H(\upsilon)=\inf\{t_n+S^n_i:\ n\in E(\upsilon),\ 1\le i\le r(\bar\sigma_n),\ t_n+S^n_i>H\}$ ($\inf\emptyset=\infty$), the first event time after $H$, and let $\mathcal C^{\mathrm{sim}}_H$ be $\mathcal C_{H,0}$ of Lemma~\ref{lem:path} with $[0,H)$ replaced by $[0,T^\ast_H(\upsilon))$. Then $\mathcal C^{\mathrm{sim}}_H$ is measurable, and under every admissible policy $\mathcal C^{\mathrm{sim}}_H(\Upsilon)=\int_0^{T^\ast_H}n(Y(u))\,du$ a.s., where $T^\ast_H$ is the first ground event (arrival or service completion) strictly after $H$. Hence the conclusions of Corollary~\ref{cor:flow} hold for $J^{\mathrm{sim}}_H(\pi)=\mathbb E_\pi\int_0^{T^\ast_H}n(Y(u))\,du$, in particular for $H=200$. If $\mathbb E[n(Y_{\mathrm{init}})]<\infty$, then for every admissible $\pi$ and $H<\infty$, $J^{\mathrm{sim}}_H(\pi)\le(\mathbb E[n(Y_{\mathrm{init}})]+\lambda H+1)(H+1/\lambda)<\infty$.
+\end{corollary}
+\begin{proof}
+\emph{Measurability.} $T^\ast_H$ is an infimum over the countable index set $\{(n,i)\}$ of measurable $[0,\infty]$-valued functions (set to $\infty$ when the index is not admissible), hence measurable; each summand of $\mathcal C^{\mathrm{sim}}_H$ is then a measurable function of finitely many coordinates and $T^\ast_H$. \emph{Identity.} Under a policy, the times $t_n+S^n_i$, $n\in E(\Upsilon)$, $1\le i\le r(\Sigma_n)$, are exactly the ground event times, because $\psi$ acts coordinatewise on the jump--hold sequence and keeps every holding time, including those of events that leave the abstract state unchanged (e.g.\ a lost arrival under truncation for $j\in\{3,4\}$). The identity then follows as in Lemma~\ref{lem:path} with $H$ replaced by $T^\ast_H$. \emph{Finiteness.} Let $T^{\mathsf A}_H$ be the first arrival time after $H$ (arrival attempts, under truncation), so $T^\ast_H\le T^{\mathsf A}_H$, and $A(u)\le A(H)+1$ for $u<T^{\mathsf A}_H$. With $n(Y(u))\le n(Y_{\mathrm{init}})+A(u)$ (Lemma~\ref{lem:finite}),
+\[
+\int_0^{T^\ast_H}n(Y(u))\,du\le\big(n(Y_{\mathrm{init}})+A(H)+1\big)\,T^{\mathsf A}_H .
+\]
+The arrival process is independent of $\mathcal G_0\supseteq\sigma(Y_{\mathrm{init}})$: its first time is the residual $\rho^0_{\mathsf A}$, whose conditional law given $\mathcal G_0$ is the fixed law $\Exp(\lambda)$ (A7(b)), and the later interarrival innovations are independent of $\mathcal G_0\vee\sigma(\rho^0)$ (A7(a)). It is a Poisson process of rate $\lambda$ (Lemma~\ref{lem:finite}), so by independent increments and memorylessness $T^{\mathsf A}_H-H\sim\Exp(\lambda)$ is independent of $A(H)$. Taking expectations, $\mathbb E[T^{\mathsf A}_H]=H+1/\lambda$, $\mathbb E[A(H)T^{\mathsf A}_H]=\lambda H(H+1/\lambda)$, and $\mathbb E[n(Y_{\mathrm{init}})T^{\mathsf A}_H]=\mathbb E[n(Y_{\mathrm{init}})](H+1/\lambda)$, which gives the bound.
+\end{proof}
+
+\emph{Source of the convention.} simpn, branch \texttt{bpmnopt} @8776bf0, \texttt{er\_paper/code/smdp\_env.py}, \texttt{\_advance\_to\_decision\_epoch\_with\_cost} (read, not executed): between decisions the environment fires one event at a time, adds $n\times dt$ for the interval since the previous event, and stops the episode as soon as the clock exceeds the horizon, without clipping that last interval; same-time decisions return reward $0$. This matches $\mathcal C^{\mathrm{sim}}_H$ provided the only timed events of the Fig.~2 net are arrivals and service completions (assumed from C-14's model description, not re-checked here).
+
+\begin{corollary}[Truncated model, $K=5$; D-010]\label{cor:trunc}
+On the $K$-truncated model of C-01, Corollary \texttt{cor:count} (arrivals of type $k$ that find $W_k\ge K$ are lost), Theorem~\ref{thm:main} and Corollary~\ref{cor:flow} hold verbatim; for $j=4$ the abstract state space is contained in the $(K+1)^2\cdot9$-element set $\{0,\dots,K\}^2\times\{\idle,1,2\}^2$ ($324$ states at $K=5$).
+\end{corollary}
+\begin{proof}
+Assumption \ref{as:c01} is replaced by its truncated version: A1 with the truncated arrival rule, and A7 with initial configurations satisfying $W_k\le K$ for both $k$. Only the arrival map changes: $\mathrm{arr}^K(y,k,\xi)$ appends $(m+1,k,\xi,0)$, increments $m$ and resets $e$ if $W_k(y)<K$, and otherwise only increments $m$ and resets $e$ (the arrival is lost). We verify (L0)--(L5) for $\psi_j$ on this model directly.
+\begin{itemize}
+\item (L0), (L1), (L2), (L4), (L5) do not involve the arrival map: $\mathcal Z_j$, $\Gamma_j$, $q$, the flow, $\Mom$, $n$, the action maps $g^{(j)}_x$ and $\Delta$ are the same objects as in the untruncated model (restricted to the invariant set $\{W_1,W_2\le K\}$), so the verification in C-01, proof of \texttt{thm:main}, applies unchanged.
+\item (L3). The weights of $\Jk^K$ are those of $\Jk$ (fact (F1) of C-01, proof of \texttt{thm:main}, unchanged). It remains to give measurable $\mathrm{arr}^K_j$ on $\mathcal Z_j$ with $\psi_j(\mathrm{arr}^K(y,k,\xi))=\mathrm{arr}^K_j(\psi_j(y),k)$ for all $\xi$. The test $W_k(y)<K$ is a function of $\psi_j(y)$ for every $j$ ($W_k=$ number of waiting type-$k$ patients for $j=1$, $\omega(\{k\}\times\Rp)$ for $j\in\{2,3\}$, $n_k$ for $j=4$), and is a Borel condition. If it holds, $\mathrm{arr}^K_j(z,k)=\mathrm{arr}_j(z,k)$ (C-01). If it fails, $\mathrm{arr}^K_j(z,k)$ is the $\psi_j$-image of ``increment $m$, reset $e$'': for $j=1$, increment $m$ and reset $e$; for $j=2$, reset $e$ ($m$ is deleted); for $j\in\{3,4\}$ the identity ($e$ and $m$ are deleted). Lost arrivals are therefore not self-transitions for $j\in\{1,2\}$, but every case is a measurable function of $(\psi_j(y),k)$ that does not read $\xi$. Then the display of C-01, proof of \texttt{thm:main}, with $\mathrm{arr}^K_j$ in place of $\mathrm{arr}_j$, gives $\Jk^K(y,\psi_j^{-1}B)=\bar\Jk^K_j(\psi_j y,B)$.
+\end{itemize}
+Proposition \texttt{prop:ground} and its proof (invariant $(I_\ell)$, Cases 1--2, non-explosion, ``Conclusion at a decision'') are unchanged: the running clocks, their rates and the innovation streams are the same, a lost arrival still consumes its mark and restarts the arrival clock with the next interarrival innovation, and Case 2 only uses that the post-event configuration is a measurable function of the pre-event configuration and the revealed mark (now via $\mathrm{arr}^K$). Hence Lemmas~\ref{lem:seg} and \ref{lem:ini} (which use only (L1)--(L5), Proposition \texttt{prop:ground} and its proof) hold on the truncated model, and Lemmas~\ref{lem:sel}--\ref{lem:lift}, Theorem~\ref{thm:main} and Lemma~\ref{lem:path} follow with the same proofs. In Lemma~\ref{lem:finite}, $A(u)$ counts arrival attempts, which still form a rate-$\lambda$ Poisson process, and $n(Y(u))\le n(Y_{\mathrm{init}})+A(u)$ still holds (indeed $n\le 2K+2$). Arrivals keep $W_k\le K$ and assignments decrease $W_k$, so $\{0,\dots,K\}^2\times\{\idle,1,2\}^2$ contains $\varphi$ of the configuration at all times; it has $(K+1)^2\cdot 9$ elements.
+\end{proof}
+
+Therefore the claim follows. \hfill$\blacksquare$
+
+%====================================================================
+\section{Remarks}
+
+\begin{remark}[The abstract model for $\varphi=\psi_4$]\label{rem:absmodel}
+Reading off C-01, proof of \texttt{thm:main}, case $j=4$: $\mathcal Z_4=\N^2\times\{\idle,1,2\}^2$, $\bar\theta$ is the identity, $\bar q(n,b)=\lambda+\sum_{o:b_o\ne\idle}\mu(o,b_o)$; an arrival of type $k$ (weight $\lambda p_k/\bar q$) sets $n_k\leftarrow n_k+1$; a departure from $o$ (weight $\mu(o,b_o)/\bar q$) sets $b_o\leftarrow\idle$; $\bar M(n,b)$ iff $n_1+n_2\ge1$ and some $b_o=\idle$; $\bar\Delta((n,b),(k,o))$ sets $n_k\leftarrow n_k-1$, $b_o\leftarrow k$; $\bar n(n,b)=n_1+n_2+\#\{o:b_o\ne\idle\}$. So the abstract model is the countable-state (finite at $K$) continuous-time controlled chain whose policies may use the abstract history, including the time elapsed. The lift of an abstract policy serves the smallest-label waiting patient of the chosen type (Lemma~\ref{lem:sel}(b); the earliest arrival among patients that arrived after time $0$). By Theorem~\ref{thm:main}(a), applied with any other measurable right inverse of $g_x$ in place of $s$, every measurable choice within the type gives the same trajectory law and hence the same flow-time objective.
+\end{remark}
+
+\begin{remark}[Markov policies in (state, time) are not claimed]\label{rem:markov}
+With $H<\infty$ and $\beta=0$, an optimal policy generally depends on the remaining time $H-t$; the abstract history contains $t=t_n$, so such policies are abstract policies. Theorem~\ref{thm:main} reduces ground optimality to optimality in the abstract model; it does not show that, in the abstract model, policies that are Markov in $(z,t)$ are sufficient or that an optimal policy exists. Both are properties of the abstract model alone (countable state, time-dependent cost) and not of the abstraction. Any such result proved for the abstract model transfers to the ground model by Theorem~\ref{thm:main}(c). Likewise, solving the abstract model by uniformization and value iteration (C-06, H-001) is a separate step.
+\end{remark}
+
+\begin{remark}[Why no discount or contraction is needed; relation to C-07]
+Li et al.\ (2006) and Abel et al.\ (2016) state policy preservation for discounted MDPs via Bellman equations. Here the argument goes through trajectory laws (Lemma~\ref{lem:charac}), so $\beta=0$, zero-length epochs ($\tau=0$, which make $\gamma_{\max}=1$ in C-07) and a random, policy-dependent number of epochs before $H$ cause no difficulty for Level 1. C-07 concerns the Level 2 bounds and is untouched.
+\end{remark}
+
+\begin{remark}[Other objective conventions]
+Theorem~\ref{thm:main} applies to any measurable non-negative functional of $\Upsilon$. Examples: the epoch-sum convention $\sum_{n:\,t_n<H}(\text{full cost of segment }n)$, which pays the whole epoch that straddles $H$ (a series of non-negative measurable terms); the long-run average $\limsup_{H\to\infty}H^{-1}\mathcal C_{H,0}$ (measurable as a $\limsup$ over rational $H$, since $H\mapsto\mathcal C_{H,0}$ is non-decreasing). The theorem says nothing about objectives that are not measurable functions of the full abstract trajectory. Deleting a coordinate from the current state does not by itself exclude an objective, since some deleted quantities can be reconstructed from the trajectory (for example, from an empty start the $\varphi$-trajectory records every arrival time). Whether the lump-sum cycle time of patients completed by $H$ (C-01, Remark \texttt{rem:lump}), or simpn's per-patient average cycle time, is such a functional for a given $j$ is not checked here, so neither is claimed.
+\end{remark}
+
+\begin{remark}[R3b not covered]\label{rem:r3b}
+The proof uses C-01's exponential model. To reuse the proof for the phase-type model with the phase index in the state, C-04 would have to supply, for that model: (L0)--(L5); the analogue of Proposition \texttt{prop:ground} and of the parts of its proof used here (an initialization assumption like A7, the invariant with fresh policy randomization, Cases 1--2 and controlled non-explosion), which give Lemmas~\ref{lem:seg} and \ref{lem:ini}; and measurable selectors and randomizers as in Lemma~\ref{lem:sel}. Then Theorem~\ref{thm:main} would follow with the same proof; the guarantee is then on the PH model, and with unobservable phases the ground policy class of A4 would have to be changed (beliefs over phases). Not claimed here.
+\end{remark}
+
+%====================================================================
+\section{Corrections or missing assumptions}
+\begin{itemize}
+\item \textbf{Meaning of ``policy preservation'' at $\gamma=1$, $H<\infty$.} The abstract policy class must allow dependence on the abstract history (in particular on time); stationary abstract policies are not sufficient in general for a finite horizon. Stated in the theorem.
+\item \textbf{No existence claim.} Optimality and $\varepsilon$-optimality transfer in both directions; existence of an optimal policy, and sufficiency of $(z,t)$-Markov policies, are left to the abstract model (Remark~\ref{rem:markov}).
+\item \textbf{Objective form.} As in C-01, the accrual form of flow time (simpn's $n_{\text{in system}}\times dt$). Two horizon conventions are proved: clipped at $H$ (Corollary~\ref{cor:flow}) and simpn's ``pay until the first event after $H$'' (Corollary~\ref{cor:simpn}). The per-patient average cycle time that simpn reports in \texttt{fig2\_results.md} is not covered (see Remarks).
+\item \textbf{Lift description} (round 1, B-01/A-02). The ground lift serves the smallest-label patient of the chosen type, which is not always the longest-waiting one when initial patients are present; the earlier wording was wrong. The choice does not affect any conclusion.
+\end{itemize}
+
+\section{Open risks}
+\begin{itemize}
+\item The result inherits every assumption of C-01, in particular A4 (observability, checked in C-03) and A5 (sequential decisions with immediate epochs and optional $\noop$, as in simpn's \texttt{smdp\_env}).
+\item Lemma~\ref{lem:ini} reuses the induction of C-01's ``Conclusion at a decision'' from transition $0$; it is written out here, not re-proved from scratch.
+\item simpn's horizon convention (Corollary~\ref{cor:simpn}) was read from the code, not executed; it differs from the clipped $J_{200,0}$ by $\mathbb E\int_{200}^{T^\ast_{200}}n\,du$, which is policy-dependent. Both are covered, but numbers must say which one they report.
+\item The evaluation metric reported by simpn (average cycle time per patient) is not covered; experiments that compare abstractions should use the accrual objective, or record the difference term of C-01, Remark \texttt{rem:lump}.
+\item The projection $\bar\pi^\pi$ is built for the fixed initial law; it reproduces the trajectory law of $\pi$ for that initialization only, not conditionally on every value of $\mathcal G_0$.
+\end{itemize}
+
+\end{document}

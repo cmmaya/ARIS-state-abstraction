@@ -1,0 +1,31 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "all_proofs_complete",
+  "summary": "Round 1 (2 Codex passes, D-012, gpt-6-astra/xhigh, read-only, inline): merged FAIL (CRITICAL 1 = lift described as longest-waiting, MAJOR 3 = cemetery conventions, truncated (L0)-(L5), simpn horizon convention; MINOR 2). All fixed; simpn's convention read from smdp_env.py @8776bf0 and proved in new cor:simpn. Round 2 (1 Codex call, not blind per D-012): all issues CLOSED, no new issues, PASS. Acceptance gate MET.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:c750aac2110746bb969bd58c3c9fe0373fe5cea6a57246af64d7b55fc5b14347"
+  },
+  "current_main_tex_sha256": "sha256:ca35ff42a41aa36f20719f13b45992ea3a08abdcd96e340bf9fc57615a88aacb",
+  "current_main_tex_note": "differs from the audited file only in the header comment (Status: checked)",
+  "trace_path": "research/proofs/C-02_horizon_discount_independence/PROOF_AUDIT.md",
+  "thread_id": "01a1b4c8-1a57-7260-8d50-1e35d2d083b9",
+  "round1_thread_ids": ["01a1b4ac-e32c-70e0-a0c6-04637dc2f87f", "01a1b4b6-901f-7f50-956d-97accf955347"],
+  "reviewer_model": "unavailable (exact runtime ID not exposed); requested gpt-6-astra via Codex MCP",
+  "reviewer_reasoning": "xhigh (requested); appliedCaps not returned in the result payload; bridge caps effort at xhigh and forces multi_agent off (D-012)",
+  "generated_at": "2026-11-07T07:00:56Z",
+  "details": {
+    "theorems_audited": 10,
+    "issues": [
+      {"id": "B-01", "severity": "CRITICAL", "category": "scope_overclaim", "location": "main.tex lem:sel(b), rem:absmodel", "state": "fixed, closed in round 2", "note": "smallest-label selector is not longest-waiting for initial patients; description corrected"},
+      {"id": "B-02", "severity": "MAJOR", "category": "missing_derivation", "location": "main.tex def:run, def:traj, lem:path, lem:lift", "state": "fixed, closed in round 2", "note": "cemetery conventions, total cost definition, localization at random decision index"},
+      {"id": "B-03", "severity": "MAJOR", "category": "reference_mismatch", "location": "main.tex cor:trunc", "state": "fixed, closed in round 2", "note": "explicit (L0)-(L5) on the truncated model"},
+      {"id": "B-04", "severity": "MAJOR", "category": "normalization_mismatch", "location": "main.tex B2, cor:flow, cor:simpn", "state": "fixed, closed in round 2", "note": "simpn pays until the first event after H; new cor:simpn; conditional on simpn timed events = arrivals + completions"},
+      {"id": "B-05", "severity": "MINOR", "category": "hidden_assumption", "location": "main.tex rem:r3b", "state": "fixed, closed in round 2", "note": "PH roadmap ingredients"},
+      {"id": "B-06", "severity": "MINOR", "category": "scope_overclaim", "location": "main.tex Remark other objectives", "state": "fixed, closed in round 2", "note": "trajectory-measurability wording"}
+    ],
+    "counterexamples_found": 4,
+    "counterexamples_note": "all four refute side statements (B-01, B-02, B-04 conventions, B-06), none refutes thm:main or the corollaries",
+    "phase_3_5": "not blind (D-012 single round-2 call)"
+  }
+}

@@ -1,0 +1,66 @@
+% Proof audit report for C-02 (proof-checker Phase 4).
+\documentclass[10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{before}{colback=red!5,colframe=red!60!black,title=BEFORE}
+\newtcolorbox{after}{colback=green!5,colframe=green!50!black,title=AFTER}
+\newtcolorbox{whywrong}{colback=orange!5,colframe=orange!80!black,title=WHY WRONG}
+\newtcolorbox{insight}{colback=blue!5,colframe=blue!60!black,title=KEY INSIGHT}
+\newtcolorbox{warnbox}{colback=yellow!8,colframe=yellow!60!black,title=WARNING}
+\newcommand{\cem}{\diamond}
+
+\title{Proof audit report: C-02 (horizon and discount independence of Level 1)}
+\author{proof-checker, research/proofs/C-02\_horizon\_discount\_independence}
+\date{2026-11-07}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+Final verdict: \textbf{PASS} (acceptance gate met). Two rounds, three Codex calls under D-012 (\texttt{gpt-6-astra}, \texttt{xhigh}, read-only, shell off, sub-agents off, all material inline): round 1 as two focused passes (A: logic and measure theory; B: model tracking and scope), round 2 as one call re-reviewing the fixes and checking the CRITICAL fix (not blind). The reviewer did not expose its runtime model id, and the results returned no \texttt{appliedCaps} field. Audited main.tex sha256 \texttt{c750aac2\dots5b14347}; final \texttt{ca35ff42\dots a88aacb} (header line only).
+
+\begin{insight}
+The proof avoids Bellman equations altogether. It shows that ground and abstract policies generate the same set of laws of the abstract trajectory (projection by conditional action laws, lift by measurable selection and fresh randomization). Any objective that is a non-negative measurable functional of that trajectory then has the same optimum. This covers $\gamma=1$, $H=200$, zero-length epochs and a random number of epochs, with no contraction.
+\end{insight}
+
+\section{Overview of issues}
+\begin{longtable}{@{}p{1.4cm}p{1.6cm}p{2.6cm}p{6.4cm}p{3.0cm}@{}}
+\toprule
+Id & Severity & Category & Statement & Fix / state\\\midrule
+B-01 & CRITICAL & scope overclaim & Lift described as serving the longest-waiting patient; false for initial patients (labels need not follow age) & wording corrected; closed (R2)\\
+B-02 & MAJOR & missing derivation & Cemetery conventions, total cost definition, random decision index & conventions defined, localization on $\{L_n=\ell+1\}$; closed (R2)\\
+B-03 & MAJOR & reference mismatch & Truncated (L0)--(L5) not derived & explicit verification; closed (R2)\\
+B-04 & MAJOR & normalization & simpn's horizon convention unidentified & read from code, new Corollary \texttt{cor:simpn}; closed (R2)\\
+B-05 & MINOR & hidden assumption & PH roadmap incomplete & ingredients listed; closed (R2)\\
+B-06 & MINOR & scope overclaim & ``deleted coordinates $\Rightarrow$ not a trajectory functional'' & reworded; closed (R2)\\
+\bottomrule
+\end{longtable}
+
+\section{Fixes}
+\subsection*{B-01 (CRITICAL)}
+\begin{before}The selector $s$ (smallest label) was said to serve ``the longest-waiting patient of type $k$''.\end{before}
+\begin{whywrong}A7 allows initial waiting patients with labels not ordered by age. Counterexample: type-1 patients with (label, age) $(2,10)$ and $(1,1)$; $s$ picks label $1$.\end{whywrong}
+\begin{after}$s$ serves the smallest-label patient, which is the earliest arrival among patients that arrived after time $0$. Every measurable right inverse of $g_x$ gives the same trajectory law, so no conclusion depended on the description.\end{after}
+
+\subsection*{B-02 (MAJOR)}
+\begin{before}$D_n=\{\Sigma_{n-1}\text{ finite}\}$ with $\Sigma_{n-1}$ undefined off $D_{n-1}$; $r(\cem)$, $\mathrm{dur}(\cem)$ used in $\mathcal C_{H,\beta}$; conditioning on $\mathcal G^-_n$ at a random index.\end{before}
+\begin{after}$\Sigma_n=\cem$ off $D_n$, $D_{n+1}=D_n\cap\{\Sigma_n\text{ finite}\}$; recursive $t_n\in[0,\infty]$ and actual-segment set $E(\upsilon)$ make $\mathcal C_{H,\beta}$ total on $\mathcal T$; all conditioning is on $\{L_n=\ell+1\}\in\mathcal G_\ell$, then summed over $\ell$.\end{after}
+
+\subsection*{B-03 (MAJOR)}
+\begin{after}(L0)--(L2), (L4), (L5) are unchanged by truncation; (L3) holds with $\mathrm{arr}^K_j$ (lost arrival: $j=1$ increments $m$ and resets $e$, $j=2$ resets $e$, $j\in\{3,4\}$ identity); Proposition \texttt{prop:ground} unchanged since the clocks and innovations are the same.\end{after}
+
+\subsection*{B-04 (MAJOR)}
+\begin{after}simpn bpmnopt @8776bf0 (\texttt{smdp\_env.py}) pays $n\cdot dt$ per inter-event interval and stops at the first event after the horizon, unclipped. Corollary \texttt{cor:simpn} proves preservation for $J^{\mathrm{sim}}_H=\mathbb E\int_0^{T^\ast_H}n\,du$, with $J^{\mathrm{sim}}_H\le(\mathbb E\,n(Y_{\mathrm{init}})+\lambda H+1)(H+1/\lambda)$.\end{after}
+\begin{warnbox}The simpn corollary assumes that the only timed events of simpn's Fig.~2 net are arrivals and service completions (from C-14's model description, not re-checked).\end{warnbox}
+
+\section{Proof-obligation diff}
+Before: truncated (L0)--(L5) unverified; trajectory cost undefined off ordinary runs; simulator objective unidentified. After: all discharged in main.tex; the simulator correspondence is an explicit proviso.
+
+\section{Now proven / still assumed / open}
+\textbf{Proven:} equality of achievable abstract-trajectory laws for $\psi_1,\dots,\psi_4$; equality of optimal values and transfer of ($\varepsilon$-)optimality for every measurable non-negative trajectory cost, in particular clipped flow time for every $H\in(0,\infty]$, $\beta\ge0$ (including $H=200$, $\beta=0$) and simpn's convention; the same on the $K$-truncated model.
+\textbf{Assumed:} C-01's A1--A7 (A4 pending C-03); simpn's event structure for \texttt{cor:simpn}.
+\textbf{Open / not claimed:} R3b (C-04); sufficiency of $(z,t)$-Markov policies and existence of optimal policies; lump-sum and per-patient average cycle time.
+
+\end{document}

@@ -1,0 +1,29 @@
+{
+  "status": "completed",
+  "rounds": 2,
+  "threadId": "01a1b4c8-1a57-7260-8d50-1e35d2d083b9",
+  "round1_threadIds": ["01a1b4ac-e32c-70e0-a0c6-04637dc2f87f", "01a1b4b6-901f-7f50-956d-97accf955347"],
+  "reviewer_route": {
+    "backend": "codex",
+    "tool": "mcp__codex__codex (3 fresh calls: round 1 pass A, round 1 pass B, round 2)",
+    "model": "gpt-6-astra",
+    "effort": "xhigh",
+    "sandbox": "read-only",
+    "shell_tool": false,
+    "multi_agent": false,
+    "material": "inline",
+    "appliedCaps": "not returned in result payload",
+    "reviewer_model_reported": "unavailable (exact runtime ID not exposed)",
+    "budget": "D-012",
+    "phase_3_5": "round 2 call, not blind (D-012)"
+  },
+  "fatal_fixed": 0,
+  "critical_fixed": 1,
+  "major_fixed": 3,
+  "minor_fixed": 2,
+  "counterexamples_found": 4,
+  "counterexample_candidates": 0,
+  "acceptance_gate": "PASS",
+  "render_html": false,
+  "timestamp": "2026-11-07T07:00:56Z"
+}
