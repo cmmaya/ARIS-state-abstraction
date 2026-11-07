@@ -1,0 +1,73 @@
+% Proof audit report for C-03 (proof-checker Phase 4).
+\documentclass[10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{before}{colback=red!5,colframe=red!60!black,title=BEFORE}
+\newtcolorbox{after}{colback=green!5,colframe=green!50!black,title=AFTER}
+\newtcolorbox{whywrong}{colback=orange!5,colframe=orange!80!black,title=WHY WRONG}
+\newtcolorbox{insight}{colback=blue!5,colframe=blue!60!black,title=KEY INSIGHT}
+\newtcolorbox{warnbox}{colback=yellow!8,colframe=yellow!60!black,title=WARNING}
+\newcommand{\Exp}{\mathrm{Exp}}
+
+\title{Proof audit report: C-03 (R3 on elapsed time; residual times latent under BPMN+OPT Def.~2)}
+\author{proof-checker, research/proofs/C-03\_r3\_elapsed\_time}
+\date{2026-11-07}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+Final verdict: \textbf{PASS} (acceptance gate met). Three Codex calls under D-012 (\texttt{gpt-6-astra}, \texttt{xhigh}, read-only, shell off, all material inline; \texttt{appliedCaps}: \texttt{features.multi\_agent forced false}): round~1 = two fresh calls (pass A: logic, measure theory, stochastic processes; pass B: model tracking, scope), round~2 = one fresh call for the fix re-review and the Phase~3.5 check of the CRITICAL fixes (not blind). Round~1: FAIL, 5 CRITICAL, 3 MAJOR, 4 MINOR after merging; no counterexample to the main theorem. Round~2: all 12 closed; raw verdict WARN for one new MINOR wording issue (N1), fixed with the reviewer's wording and not re-reviewed. Final main.tex sha256 \texttt{e764977f\dots b7688a73}.
+
+\section{Overview of issues}
+\begin{longtable}{@{}p{1.0cm}p{1.6cm}p{2.6cm}p{6.6cm}p{3.0cm}@{}}
+\toprule
+Id & Severity & Category & Statement & Fix / state\\\midrule
+M1 & CRITICAL & regularity & Abstract flow $\bar\theta_s$ evaluated on configurations that leave the admissible set (U$(2,4)$ at elapsed $3.9$, flowed by $0.2$) & ambient construction; closed (R2)\\
+M2 & CRITICAL & logic & Decision predicate ``last action not $\bot$'' wrong after postpone + event & corrected predicate; closed\\
+M3 & CRITICAL & logic & Residual witness: residual for an idle oncologist, $0.7$ outside support & witness at $\sigma=1.5$; closed\\
+M4 & CRITICAL & hidden assumption & Exponential service residual ``independent of the history'' (false: rate depends on observed type) & conditional law; closed\\
+M5 & CRITICAL & scope overclaim & C-01's A4 caveat ``discharged'' & partial discharge only; closed\\
+M6 & MAJOR & reference & Fig.~3 ``conflicts'' with the latency paragraph & no conflict claimed; closed\\
+M7 & MAJOR & missing derivation & Postpone semantics and (K3) for $\bot$ & added; closed\\
+M8 & MAJOR & hidden assumption & simpn's independence of draws taken as verified & made conditional; closed\\
+M9--M12 & MINOR & notation / conventions & $g_x(\bot)$ domain; imported C-01 identity; $\mathcal G^{\mathrm d}_n$; numbering, tails, $N=0$, $r\ge1$, sign & fixed; closed\\
+N1 & MINOR & wording & (K3) parenthetical ``vacuous'' & reviewer's wording; not re-reviewed\\
+\bottomrule
+\end{longtable}
+
+\section{Fixes of the CRITICAL issues}
+
+\subsection*{M1: domain of the abstract flow}
+\begin{before}$\psi_{\mathrm{R3}}$, $\bar\theta$, $\overline{\mathrm{arr}}$, $\overline{\mathrm{dep}}$ defined on $\mathcal Z=\psi(\mathcal Y^\circ)$ only, but (K1) evaluated $\bar\theta_s\psi(y)$ for all $s$.\end{before}
+\begin{whywrong}Admissibility is not invariant under the flow: a uniform service with elapsed $3.9$ on U$(2,4)$ is admissible, at $4.1$ it is not.\end{whywrong}
+\begin{after}$\psi_{\mathrm{R3}}$ is defined on the ambient $\mathcal Y$; the maps live on $\mathcal Z^{\mathrm{amb}}=\psi(\mathcal Y)$; $\bar\kappa$ is first a kernel into $\mathbb R_{\ge0}\times\mathcal Z^{\mathrm{amb}}$, then shown to be carried by $\mathbb R_{\ge0}\times\mathcal Z$ because $\kappa(y,\cdot)$ is carried by $\mathbb R_{\ge0}\times\mathcal Y^\circ$. Standard Borel structure via canonical representatives and Lusin--Souslin.\end{after}
+
+\subsection*{M2: decision predicate}
+\begin{before}``Transition $\ell+1$ is a decision iff $\mathrm{Mom}$ and the last action was not $\bot$.''\end{before}
+\begin{after}``\dots iff $\mathrm{Mom}(Y^\ast_\ell)$ and transition $\ell$ is not itself a $\bot$ decision.''\end{after}
+
+\subsection*{M3: residual witness (X-008)}
+\begin{after}$x_{1.5}$, pre-action residuals $(\rho_{\mathsf A},\rho_{o_1})=(0.5,0.7)$ or $(2,0.7)$; the new $o_2$ service is drawn after the action, U$(4,6)\ge4$; $\tau=\max(\rho_{\mathsf A},0.7)\in\{0.7,2\}$, so $\Pr(\tau\le1)$ is $1$ vs.\ $0$.\end{after}
+
+\subsection*{M4: conditional, not unconditional, exponential law}
+\begin{after}On the event that clock $i$ runs, $\mathcal L(\rho_i\mid\mathcal H_\ell)=\Exp(r_f)$ with $f$ its family; independence from the history only for the arrival clock (fixed rate).\end{after}
+
+\subsection*{M5: what C-03 gives to C-01's A4}
+\begin{after}Residual-exclusion part: discharged, modulo Interpretation~I. Full-history part: remains an assumption; Corollary ``info'' reduces it to measurability of (abstract state, abstract action) in the policy's information.\end{after}
+
+\section{Key insight}
+\begin{insight}Conditionally on the observed history, running residuals are independent with laws $F^{[a]}$ that depend only on the elapsed times. So the elapsed-time state is an exact SMDP state for any independent non-atomic durations, and for an exponential clock $F^{[a]}=F$, so its elapsed time can be deleted exactly; the other clocks may be non-exponential (simpn's uniform examinations). Deleting a non-exponential elapsed time is not exact on Fig.~2 ($\Pr(\tau\le1)$: $0$ vs.\ $0.0238$), and deleting a residual is not exact even for the exponential arrival clock.\end{insight}
+
+\section{Proof-obligation diff}
+Before: exactness of R3 assumed observability (C-01 A4) and all-exponential durations; latency cited, not argued. After: latency proved as non-recoverability of residuals from the observed history (Proposition ``latent''); R3 exact with mixed clocks (Theorem ``r3''); scope shown by two explicit Fig.~2 computations.
+
+\section{Now proven / still assumed / open}
+\textbf{Proven:} Lemmas memo, race, real, lump; Propositions ground, latent, counter, residual; Theorem r3; Corollary info.\\
+\textbf{Assumed:} E1--E6; Interpretation~I of ``operationally known''; simpn satisfies E2/E6 (not verified).\\
+\textbf{Open:} the full-history part of C-01's A4; whether the paper's object valuation determines C-01's $\varphi$.
+\begin{warnbox}Phase~3.5 was not blind (D-012). The N1 wording fix was not re-reviewed; a round-3 Codex call would need the user's OK.\end{warnbox}
+
+\end{document}

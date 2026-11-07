@@ -124,3 +124,13 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   - Round 2's check of CRITICAL fixes is not blind; PROOF_AUDIT.md says so.
   - Other ARIS deep-audit skills (research-review, kill-argument, experiment-audit, paper-claim-audit, result-to-claim) also run at `xhigh` through the bridge cap.
 - Links: C-01; research/proofs/C-01_level1_exactness/PROOF_CHECK_STATE.json
+
+### D-013 · Reading of "operationally known" (BPMN+OPT, paragraph after Def. 2)
+- Date: 2026-11-07
+- Context: C-03 needs residual times to be latent. BPMN+OPT says so in the paragraph right after Def. 2 (p. 8), not in Def. 2 itself, and only for events whose times are not "operationally known"; the phrase is undefined. The paper's Fig. 3 example conditions on a calendar entry ("next arrival scheduled for t + 10") without saying whether the policy sees it.
+- Decision (executor, unattended scheduled run c03-proof-run; to be confirmed by the user): an event time is operationally known at t iff it is determined by events that have already occurred and by deterministic annotations (e.g. an appointment time set by a scheduling decision). On Fig. 2 (assignment decisions only, exponential arrivals, uniform examinations) no future arrival or completion time is known.
+- Alternatives: treat simulator-sampled times as known (Fig. 3 reading). Then residuals are observable, the problem is the paper's full-calendar SMDP, and X-008 must be revisited.
+- Consequences:
+  - C-03's latency result (Prop. latent) and C-01 A4's residual-exclusion part rest on this reading.
+  - On Fig. 1, appointment times set by y_t(c) are operationally known and belong in the observable state.
+- Links: C-03, C-01 (A4), X-008, research/proofs/C-03_r3_elapsed_time/main.tex (Interpretation I)

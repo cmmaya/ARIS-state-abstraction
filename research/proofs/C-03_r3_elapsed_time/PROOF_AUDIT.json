@@ -1,0 +1,35 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "all_proofs_complete",
+  "summary": "C-03: round 1 (2 Codex calls, xhigh) FAIL with 5 CRITICAL, 3 MAJOR, 4 MINOR (no counterexample to the main theorem); all fixed; round 2 (1 call) closed all 12; raw verdict WARN for one new MINOR wording issue (N1), fixed with the reviewer's wording, not re-reviewed. Acceptance gate PASS: zero open FATAL/CRITICAL.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:e764977f7cc96e17328afd93f783392d7cd679688bdde9c0904b948eb7688a73"
+  },
+  "trace_path": "research/proofs/C-03_r3_elapsed_time/PROOF_AUDIT.md",
+  "thread_id": "01a1b542-ee93-7653-a454-b54453cdac6d",
+  "round1_thread_ids": ["01a1b51a-3ced-7b13-8587-b72663c5c79e", "01a1b52d-7b83-74d1-86b4-1edd86d60243"],
+  "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
+  "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
+  "raw_reviewer_verdict_round2": "WARN",
+  "phase_3_5": "inside the round-2 call, not blind (D-012)",
+  "generated_at": "2026-11-07T09:24:05Z",
+  "details": {
+    "theorems_audited": 10,
+    "issues": [
+      {"id": "M1", "severity": "CRITICAL", "category": "regularity", "location": "main.tex Thm r3 (K1), Def r3", "note": "abstract flow used outside the admissible domain; fixed with an ambient construction; closed in round 2"},
+      {"id": "M2", "severity": "CRITICAL", "category": "logic", "location": "main.tex Prop ground(a)", "note": "decision predicate after postpone; fixed; closed"},
+      {"id": "M3", "severity": "CRITICAL", "category": "logic", "location": "main.tex Prop residual", "note": "illegal witness; fixed; closed"},
+      {"id": "M4", "severity": "CRITICAL", "category": "hidden_assumption", "location": "main.tex Prop latent", "note": "unconditional independence false for type-dependent rates; weakened to a conditional law; closed"},
+      {"id": "M5", "severity": "CRITICAL", "category": "scope_overclaim", "location": "main.tex Remark a4, Status", "note": "A4 discharge overclaimed; now partial; closed"},
+      {"id": "M6", "severity": "MAJOR", "category": "reference_mismatch", "location": "Remark paper", "note": "Fig. 3 conflict claim removed; closed"},
+      {"id": "M7", "severity": "MAJOR", "category": "missing_derivation", "location": "Def step, Thm r3 (K3)", "note": "postpone semantics added; closed"},
+      {"id": "M8", "severity": "MAJOR", "category": "hidden_assumption", "location": "Thm r3 simpn sentence", "note": "made conditional on E2/E6; closed"},
+      {"id": "M9", "severity": "MINOR", "category": "quantifier", "location": "Lemma lump (K3)", "note": "closed"},
+      {"id": "M10", "severity": "MINOR", "category": "unproven_subclaim", "location": "Cor info", "note": "closed"},
+      {"id": "M11", "severity": "MINOR", "category": "notation", "location": "Prop ground(b), Thm r3, Cor info", "note": "closed"},
+      {"id": "M12", "severity": "MINOR", "category": "conventions", "location": "various", "note": "closed"},
+      {"id": "N1", "severity": "MINOR", "category": "wording", "location": "Lemma lump (K3)", "note": "found in round 2; fixed with the reviewer's wording after the call; not re-reviewed"}
+    ]
+  }
+}

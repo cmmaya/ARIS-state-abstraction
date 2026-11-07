@@ -30,7 +30,7 @@ Fig. 2 (`fig2_problem.json`, `final_model_fig2.md`; C-14, checked 2026-11-06):
 - Decisions: sequential, one (patient, oncologist) pair per epoch. Mom = an unassigned waiting patient and an unassigned idle oncologist both exist. Con = at most one per patient and per oncologist. Same-time epochs return reward 0 (`smdp_env.step`, `same_time=True`), so zero-length epochs exist in the simulator (C-07).
 - No queue cap in the model. K = 5 in our state counts is our truncation (R7), not a model feature (C-29).
 - Routing and tie-breaking are not in the model; they live in the policies. FIFO picks the longest-waiting patient, ties broken by the lower resource id (`solvers.assign_fifo`). SPT picks the pair with the shortest expected ptime.
-- Objective: minimize total cycle time over H = 200 with discount 1.0. The env pays `n_in_system × dt` per step.
+- Objective: minimize total cycle time over H = 200 with discount 1.0. The env pays `n_in_system × dt` per step. Horizon convention (`_advance_to_decision_epoch_with_cost`, read 2026-11-07): it pays each inter-event interval in full and stops at the first event after H, so the interval that crosses H is not clipped. C-02 covers this convention and the clipped one (→ C-30).
 - Env abstraction level 0 = (type counts, number of idle oncologists) = the paper's s̃ (n_P1, n_P2, I). Level 1 = type counts plus idle oncologist ids.
 - simpn's own `code/output/fig2_results.md` (100 eval episodes, avg cycle time): FIFO 82.88, SPT 82.73, Random 94.55, Q-learning 85.47, VI 85.48. These differ from the paper's Table 1 values used as targets in C-22.
 
@@ -64,9 +64,9 @@ Level-wide findings: zero loss, and the optimal policy and tabular Q-learning co
 ### R3: memoryless durations
 - Level: 1 · Route: safe · Status: Corrected
 - Syntactic precondition: event/duration annotated as exponential.
-- Abstraction φ: drop the elapsed time of the exponential event. It must act on elapsed time (observable), not residual time, because sampled but unrevealed event times are latent in BPMN+OPT (Def. 2).
-- Parameters: none · ε_R: 0 · ε_T: 0 · Guarantee: zero loss
-- Check on Fig. 2: exp(10) arrival timing dropped.
+- Abstraction φ: drop the elapsed time of the exponential event. It must act on elapsed time (observable), not residual time, because sampled but unrevealed event times are latent in BPMN+OPT (paragraph after Def. 2, p. 8; reading of "operationally known" = D-013).
+- Parameters: none · ε_R: 0 · ε_T: 0 · Guarantee: zero loss (C-03, checked 2026-11-07; holds even when the other durations are non-exponential)
+- Check on Fig. 2: exp(10) arrival timing dropped; exact also on simpn's uniform-service model (C-03 Thm r3, assuming independent draws, C-32). Dropping a U(2,4) elapsed time is not exact (P(τ ≤ 1) = 0 vs 0.0238), and dropping a residual is not exact (X-008).
 - Check on Fig. 1: arrival timing dropped. simpn's fig1_problem.json uses interarrival exp(mean 6), not exp(10). Check against the paper's Fig. 1.
 - Open questions: none. R3 is the single-phase case of R3b.
 

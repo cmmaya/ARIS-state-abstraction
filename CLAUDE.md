@@ -13,8 +13,8 @@ baseline: "BPMN+OPT hand-made abstraction (n_P1, n_P2, I); FIFO/SPT policies"
 training_status: idle
 language: en
 active_tasks: ["Formalize Level 1 on Fig. 2, exponential durations (324 states)", "Verify chair release semantics in simpn (H-002)", "Abel bound for R6/R7 on uniformized safe-route model (H-003)"]
-next: "Formalize Level 1 (R1-R4, R3b) on Fig. 2, exponential durations (324 states), per research/abstraction_rules.md; check chair release in simpn (H-002)"
-last_updated: "2026-11-06"
+next: "C-04: prove R3b phase-type exactness in research/proofs/C-04_r3b_phase_type/main.tex (/proof-writer, then /proof-checker under D-012); confirm D-013 (reading of 'operationally known'); decide C-30 (evaluation objective) before experiments"
+last_updated: "2026-11-07"
 ```
 
 ## Rules

@@ -25,3 +25,5 @@ _Append-only timeline._
 - `2026-11-06T16:37:45Z` wiki-enrich: enriched paper:ni2023_learning_good_state from alphaxiv-abs (filled 9/9 remaining sections)
 - `2026-11-06T16:37:45Z` wiki-enrich: partial (Claims + Relevance only, from project context) for li2006, abel2020, ravindran2003, bertsekas2012, puterman1994, schweitzer1971, buchholz2017 - no arXiv id, no local PDF; paper-content sections left TODO
 - `2026-11-07T02:50:33Z` add_claim: added claim:c01-level1-smdp-exactness [status=verified] prov=research/proofs/C-01_level1_exactness/PROOF_AUDIT.md
+- `2026-11-07T07:03:46Z` add_claim: updated claim:level1_horizon_independent [status=verified] prov=research/proofs/C-02_horizon_discount_independence/PROOF_AUDIT.md
+- `2026-11-07T09:26:01Z` add_claim: added claim:c03-r3-elapsed-time-exact [status=verified] prov=research/proofs/C-03_r3_elapsed_time/PROOF_AUDIT.md

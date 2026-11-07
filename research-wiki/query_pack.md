@@ -51,7 +51,7 @@ _Field gaps with stable IDs._
 - [paper:dijkman2026_bpmnopt_conceptual_modeling] BPMN+OPT: A Conceptual Modeling Language for Business Process Optimization: BPMN+OPT adds an optimization annotation layer (state, stochasticity, decision moments/variables, constraints, objectives) to unchanged BPMN models an
 - [paper:li2006_towards_unified_theory] Towards a Unified Theory of State Abstraction for MDPs: Orders exact state abstractions from finest to coarsest (model-irrelevance, Q^pi, Q*, a*, pi*) and shows which preserve the optimal policy and Q-learn
 - [paper:ni2023_learning_good_state] Learning Good State and Action Representations via Tensor Decomposition: Learns low-dimensional state and action representations (and discrete abstractions) from trajectories via kernelized low-Tucker
-## Recent Relationships (18 total)
+## Recent Relationships (19 total)
   idea:language_derived_abstraction_levels --inspired_by--> paper:dijkman2026_bpmnopt_conceptual_modeling
   idea:language_derived_abstraction_levels --inspired_by--> paper:li2006_towards_unified_theory
   idea:language_derived_abstraction_levels --inspired_by--> paper:abel2016_near_optimal_behavior
