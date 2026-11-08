@@ -52,7 +52,7 @@ From G §2, §4 and §8: the session loop (start/end/Friday), how to ask the wik
 
 ## Mode C: a goal in words ("compare my results", "find papers on X")
 
-Match against catalog short descriptions + S descriptions (grep `description:` in .claude/skills/*/SKILL.md). Return the top 1–3 skills, one line each with why, then a Mode B card for the best one. Prefer our custom skills (stage-summarizer, related-work-matrix, weekly-report) when they fit.
+Match against catalog short descriptions + S descriptions (grep `description:` in .claude/skills/*/SKILL.md). Return the top 1–3 skills, one line each with why, then a Mode B card for the best one. Prefer our custom skills (stage-summarizer, related-work-matrix, weekly-report, explain, learn-log) when they fit.
 
 ## Mode D: `new <idea>` → create a custom skill
 

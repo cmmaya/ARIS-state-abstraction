@@ -86,7 +86,10 @@ research-wiki/                ARIS knowledge base (papers, ideas, experiments, c
   related-work-matrix/        custom: papers × dimensions matrix, gap, related-work hooks
   weekly-report/              custom: one-page advisor update
   help-aris/                  custom: how to use any skill here, which skill for a goal, how to make a new one
+  explain/                    custom: personalized explanation built on what you already understand
+  learn-log/                  custom: adds what you understood to learning/
   <87 ARIS skills>            linked from ../Auto-claude-code-research-in-sleep (not committed)
+learning/                     what you understand: INDEX.md (profile, big picture, concept table) + areas/*.md + log.md
 literature/                   your reference PDFs/docs (not committed; only its README is)
 experiments/results/          one JSON per experiment → LaTeX macros
 paper/
@@ -122,6 +125,8 @@ Routing, i.e. what the agent reads for each kind of task (defined in `CLAUDE.md`
 | Related work | updates `related_work_matrix.md` (`/related-work-matrix`) |
 | Experiments | results JSON in `experiments/results/` → `python scripts/make_results_tex.py` |
 | Writing | latest results file + STATUS.md; numbers only via `\res…` macros |
+| "Explain X", "I don't get this formula" | `/explain`: reads `learning/INDEX.md`, then only the sources the topic needs |
+| "I understand X as…", end of a session with explanations | `/learn-log` → `learning/` |
 
 ---
 
@@ -298,6 +303,41 @@ The usage card covers: what the skill does and when not to use it · setup it ne
 examples for this project · files it reads/writes · how it ties into STATUS / backlog / wiki / `\res…` macros ·
 which skill comes before and after · gotchas. It reads this guide, the skill's own SKILL.md and the ARIS docs, and never edits
 files (for `new`, it writes the skill only after you approve the draft).
+
+### `/explain` (whenever something is unclear)
+```
+/explain uniformization
+/explain the Abel bound loss ≤ 2ε_R/(1−γ)² + 2γ|S_A|ε_T/(1−γ)³
+/explain R3b
+/explain — unclear: why |S_A| multiplies ε_T        (follow-up on the last explanation)
+/explain — shorter | example
+```
+Reads `learning/INDEX.md` first, so it skips what you already know (concepts at level ≥ 2 are cited by K-id with your
+own one-liner) and targets your open confusions. Then reads only the project sources the topic needs (rule, decision,
+proof lemma, wiki page). Answer shape: **In short** (2–3 lines) · **Where it fits** (project goal → sub-problem → this) ·
+**The problem** · **Steps** overview (only if several) · each step told from its problem, with every formula element named
+(meaning + its value on Fig. 2) and the formula read as a sentence · **In summary** (problem → idea → result, what to
+remember) · one **Check** question · **New for you** (what to
+save). It drafts, then does a correctness pass and a condensing pass before answering (≤ 30 lines, ≤ 60 multi-step).
+
+### `/learn-log` (after an explanation, or at session end)
+```
+/learn-log                                           harvest this session: paraphrases, Check answers, confusions
+/learn-log uniformization = make all states tick at one common rate, so the CTMDP becomes a discrete MDP
+/learn-log calibrate mdp                             rate ≤ 12 core concepts 0–4 (good first run)
+/learn-log style: fewer steps, more Fig. 2 numbers   updates "How I learn"
+```
+The learning doc is built to stay cheap to load:
+- `learning/INDEX.md` (≤ 100 lines, the only file /explain always reads): **How I learn** (your style), **Big picture**
+  (the project in your words), **Concepts** table `K | Concept | Lvl | My one-liner | Area`, **Open confusions**.
+- `learning/areas/<area>.md` (mdp, abstraction, bpmn-opt, probability, proofs): one `### K-##` entry each with Level +
+  evidence, My words, Hook (the example that clicked), Formula parts, Shaky, Needs / Project links. Entries hold your
+  current understanding only (git keeps the history) and get condensed when a file grows past 150 lines.
+- `learning/log.md`: one line per run (append-only, never loaded).
+
+Levels: 0 new · 1 seen (explained once) · 2 intuition (you said it in your words) · 3 working (you used the formula on
+Fig. 2 / answered a Check) · 4 solid (you explained or derived it). They rise only on evidence from what you say, one step
+at a time. Edit any file by hand if a level or wording is wrong.
 
 ---
 

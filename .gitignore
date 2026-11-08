@@ -5,6 +5,8 @@
 !.claude/skills/related-work-matrix/
 !.claude/skills/weekly-report/
 !.claude/skills/help-aris/
+!.claude/skills/explain/
+!.claude/skills/learn-log/
 .claude/agents/aris-fanout-leaf.md
 .claude/settings.local.json
 .aris/
