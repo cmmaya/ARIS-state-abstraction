@@ -10,19 +10,20 @@ We derive abstractions from the model's annotations and attach a guarantee to ea
 ## Abstraction levels (Li's hierarchy φ_model ⪰ φ_Q^π ⪰ φ_Q* ⪰ φ_a* ⪰ φ_π*)
 | Level | Type | From syntax | Guarantee | Status |
 |---|---|---|---|---|
-| 1 | φ_model exact (R1–R4, R3b) | fully | zero loss | Validated; ready to formalize |
+| 1 | φ_model exact (R1–R4, R3b) | fully | zero loss | Proven (C-01–C-04); R3b on the PH model only |
 | 2 | φ_model,ε (R5–R7) | partially (user picks Δ, δ, K) | computed bound | Corrected: Abel bound is vacuous with time bins; safe route now |
 | 3 | φ_Q*,ε, φ_a* (propose, then validate) | no, needs Q* | estimated a posteriori | Validated as a secondary contribution |
 | 4 | φ_π* | no | none | Out of scope; FIFO/SPT serve as baselines |
 
 ## Two routes for Level 2
-- **Safe route (current):** exponential or phase-type durations. The phase index replaces elapsed time (R3b), and the ground process is a finite CTMDP. After uniformization, Li and Abel apply directly. Bounds certify a discounted proxy; validate on the undiscounted H = 200 objective in simpn.
-- **Rigorous route (parked, gated by the AIS audit):** general durations with abstracted elapsed time. Needs an AIS bound (Subramanian et al. 2022) extended to a time horizon with a random, policy-dependent number of epochs N_H (G2), plus a finite Lipschitz constant (G4).
+- **Safe route (current):** exponential or phase-type durations. R3b keeps PH phases and drops elapsed times (exact on the PH model, C-04), and the ground process is a finite CTMDP. After uniformization, Li and Abel apply directly. Bounds certify a discounted proxy; validate on the undiscounted H = 200 objective in simpn.
+- **Rigorous route (separate foundations paper, D-014; parked, gated by the AIS audit):** general durations with abstracted elapsed time. Needs an AIS bound (Subramanian et al. 2022) extended to a time horizon with a random, policy-dependent number of epochs N_H (G2), plus a finite Lipschitz constant (G4). Novelty check 2026-11-07: 6/10 PROCEED; the elapsed-time Lipschitz constant is the hard part (use Wasserstein, not TV).
+- **This paper (D-014):** BPM contribution. Novelty = abstractions and guarantees derived from annotations (D-006 a). Random N_H enters only through C-02 (Level 1 exact for any H). A safe-route finite-time-horizon bound is optional and corollary-level.
 
 ## Background
 - **Field**: RL / MDP theory applied to business process management (BPM).
 - **Sub-area**: state abstraction for SMDPs; model-derived abstractions.
-- **Key papers**: Dijkman et al. (BPMN+OPT); Li et al. 2006; Abel et al. 2016; Subramanian et al. 2022 (AIS); Puterman 1994 Ch. 11 (uniformization); Ravindran & Barto 2003; Buchholz et al. 2017 (CTMDP aggregation with phase-type sojourns).
+- **Key papers**: Dijkman et al. (BPMN+OPT); Li et al. 2006; Abel et al. 2016; Subramanian et al. 2022 (AIS); Puterman 1994 Ch. 11 (uniformization); Ravindran & Barto 2003; Buchholz et al. 2017 (CTMDP aggregation with phase-type sojourns); Braitling et al. 2015 (abstraction of Markov automata, time-bounded rewards); Wei 2017, Buchholz et al. 2011/2017 C&OR (finite-horizon CTMDPs); Rigter et al. 2022 (queue state abstraction).
 - **What was already done**: the proposal (2026-10-24) and a validation pass. Only Abel 2016 was re-read against the source; verify theorem numbers of the other references before citing them.
 - **What didn't work**: Abel Lemma 2 with time binning (R5) on Figure 2. With Δ = 0.5 and K = 5, |S_A| = 18,468 and |S_A|·ε_T ≈ 923, so the bound exceeds 1/(1−γ) for every γ. Finer bins make it worse, because ε_T falls like Δ while |S_A| grows like 1/Δ².
 
@@ -34,11 +35,11 @@ We derive abstractions from the model's annotations and attach a guarantee to ea
 ## Constraints
 - **Compute**: tabular methods on small fragments; simulation via simpn (github.com/bpogroup/simpn, branch bpmnopt). Budget not yet stated.
 - **Timeline / venue**: not yet stated.
-- Rules must act on observable (elapsed) time. Residual event times are latent in BPMN+OPT (Def. 2).
+- Rules must act on observable (elapsed) time. Residual event times are latent (BPMN+OPT, paragraph after Def. 2; D-013: only times fixed by past events or decisions are known).
 
 ## Domain Knowledge
 - R1 doubles as a model-validation check: `measurements` is never read, so either routing ignores clinical state on purpose or a constraint is missing.
-- Phase-type phases are unobservable. The PH guarantee holds on the model, and deployment needs a belief over phases. Exponential durations do not have this caveat.
+- PH phases are latent to the policy. R3b's zero loss holds on the PH model only; an implementable policy sees elapsed times and a phase belief b_f(a) (C-04; C-26 open). Exponential durations have no caveat.
 - The SMDP-to-MDP effective discount E[e^(−βτ)] is a known corollary (Schweitzer 1971; Puterman Ch. 11), not a contribution.
 
 ## Non-Goals

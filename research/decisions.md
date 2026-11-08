@@ -27,6 +27,7 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
 - Alternatives: R3 on residual time (X-008).
 - Consequences: with uniform durations the exact state is infinite, so it needs L2 discretization (rigorous route) or Markovian durations (safe route). Pending checks: chair release semantics for R2 (H-002) and the `measurements` attribute that R1 drops (confirm intent with the BPMN+OPT authors).
 - Links: research/abstraction_rules.md; X-003, X-008
+- Update 2026-11-07 (C-04): "the phase index replaces elapsed time" is not a map on the observable state. Proven form: on the phase-augmented PH model, delete the elapsed times of running clocks and keep their phases (exact relative to that model and the phase-informed information set). Phases are latent to history-only policies, which see C-03's elapsed-time SMDP with PH laws. R1–R4 (C-01, C-02) and R3 (C-03) proven as stated; latency of residuals rests on D-013 (confirmed 2026-11-08).
 
 ### D-004 · Level 2 follows the safe route (Markovian durations)
 - Date: 2026-11-06
@@ -35,6 +36,7 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
 - Alternatives: rigorous route with AIS (parked, B-003); Abel + time bins (discarded, X-004).
 - Consequences: state cost on Fig. 2 (queue cap 5): exponential exact 324; moment-matched Erlang exact 503,424. PH fitting error must be measured in simpn. Phases are unobservable, so decide whether guarantees are claimed on the model only. Bounds are stated in continuous-time units.
 - Links: paper:puterman1994_markov_decision_processes, paper:buchholz2017_bounded_aggregation_continuous, paper:subramanian2022_approximate_information_state
+- Update 2026-11-07 (C-04): the 503,424 count is confirmed (cor:count; 9,065 decision states) with Erlang orders k = 1/CV² exactly. The PH model is a different model from simpn's uniform one (prop:uniform: P(o₁ idle, τ ≤ 2) = 0 vs 3.749e-4), and no fitting-error bound exists yet (H-005). "Model only vs belief over phases" is still C-26; C-04 gives the belief b_f(a) = αe^{Ta}/(αe^{Ta}1) as a function of elapsed time.
 
 ### D-005 · Level 3 as a secondary, propose-then-validate contribution
 - Date: 2026-11-06
@@ -128,9 +130,30 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
 ### D-013 · Reading of "operationally known" (BPMN+OPT, paragraph after Def. 2)
 - Date: 2026-11-07
 - Context: C-03 needs residual times to be latent. BPMN+OPT says so in the paragraph right after Def. 2 (p. 8), not in Def. 2 itself, and only for events whose times are not "operationally known"; the phrase is undefined. The paper's Fig. 3 example conditions on a calendar entry ("next arrival scheduled for t + 10") without saying whether the policy sees it.
-- Decision (executor, unattended scheduled run c03-proof-run; to be confirmed by the user): an event time is operationally known at t iff it is determined by events that have already occurred and by deterministic annotations (e.g. an appointment time set by a scheduling decision). On Fig. 2 (assignment decisions only, exponential arrivals, uniform examinations) no future arrival or completion time is known.
+- Decision (executor, unattended scheduled run c03-proof-run; confirmed by the user 2026-11-08): an event time is operationally known at t iff it is determined by events that have already occurred and by deterministic annotations (e.g. an appointment time set by a scheduling decision). On Fig. 2 (assignment decisions only, exponential arrivals, uniform examinations) no future arrival or completion time is known.
 - Alternatives: treat simulator-sampled times as known (Fig. 3 reading). Then residuals are observable, the problem is the paper's full-calendar SMDP, and X-008 must be revisited.
+- Confirmation (user, 2026-11-08, S6): reading A kept. Reason: a policy meant to run in the real process may use only what that process knows when it decides; nobody knows when the next patient arrives or exactly when an exam ends, the simulator knows it only because it draws these times in advance. The full-calendar reading lets the policy see the future; it is admissible only as a perfect-information benchmark (an upper bound on any policy), not as the decision problem. Times that are truly known (appointments set by a decision, fixed-length tasks, announced arrivals) count as known under this reading. The paper's latency paragraph supports it; its Fig. 3 example is written from the full execution state and does not say the policy sees the entry. X-008 stays discarded. No question to the BPMN+OPT authors was opened.
 - Consequences:
   - C-03's latency result (Prop. latent) and C-01 A4's residual-exclusion part rest on this reading.
   - On Fig. 1, appointment times set by y_t(c) are operationally known and belong in the observable state.
 - Links: C-03, C-01 (A4), X-008, research/proofs/C-03_r3_elapsed_time/main.tex (Interpretation I)
+
+### D-014 · Two papers: this one is the BPM contribution on the safe route; the AIS route is a separate foundations paper
+- Date: 2026-11-07
+- Supersedes: D-006 part (b) (random time horizon N_H as a novelty claim of this paper). D-006 part (a) stands.
+- Context: novelty check 2026-11-07 (/novelty-check, 1 Codex call, gpt-6-astra xhigh, D-012 settings, appliedCaps "features.multi_agent forced false"; trace .aris/traces/novelty-check/2026-11-07_run01/). Verdicts:
+  - Rigorous route (binned elapsed times, uniform durations, AIS-type loss bound over a fixed time horizon H): 6/10, PROCEED. No published paper found with this result. Delta: a computable flow-time loss bound for policies on binned observable elapsed times, with explicit binning and queue-overflow error terms, under non-exponential durations.
+  - Safe route plus a finite-time-horizon bound: 4/10, PROCEED WITH CAUTION. The general bound is a standard finite-horizon perturbation argument (corollary-level). It carries only as an explicit certificate built from the annotations, with a truncation term and a non-vacuous number at H = 200.
+  - On the safe route as planned (D-004, D-007), Level 2 bounds certify a discounted proxy, so N_H does not appear in them. At Level 1, random N_H is already covered by C-02 at zero loss.
+  - The AIS extension is not developed and needs its own theory work, so it is a separate paper whatever the audit finds.
+- Decision (user, 2026-11-07):
+  - This paper = BPM contribution: rules R1–R7, R3b derive φ and its guarantee from BPMN+OPT annotations (Level 1 exact, Level 2 on the safe route, Level 3 estimated a posteriori). Novelty claim = D-006 (a) only. Random N_H appears only as what C-02 proves for Level 1 (zero loss for any H, β ≥ 0, incl. zero-length epochs), not as a new bound.
+  - The rigorous route (AIS over a continuous-time horizon) is a separate foundations paper. B-003 stays parked as that paper's starting point; its audit (C-24, C-25) now scopes the separate paper instead of deciding whether it joins this one.
+- Alternatives: keep (b) in this paper by adding a safe-route finite-time-horizon bound (corollary-level, 4/10); keep the AIS audit's "corollary → joins this paper" branch (not realistic: the AIS extension needs new development either way).
+- Consequences:
+  - H-004's "joins this paper" branch is closed; H-004 stays open as a technical question for the separate paper.
+  - Findings for the separate paper (reviewer's assessment, not yet proven): G2 (random N_H) is likely manageable on Fig. 2 (bounded same-time bursts, Poisson arrivals, positive minimum service time give policy-uniform bounds on N_H; a stopped Bellman argument with remaining time H − t in the state). G4 splits: value span is ≤ C_K·h with a queue cap, but the Lipschitz constant in elapsed time is the hard part. Under U(ℓ,b), the TV distance between residual laws at ages a < a′ is (a′ − a)/(b − a), near 1 in the last bin for any bin width; the W₁ distance is (a′ − a)/2, so the bound should use Wasserstein/coupling. Truncating unbounded queues needs an overflow term.
+  - A safe-route finite-time-horizon bound stays optional for this paper, framed as an annotation-derived certificate, not new theory.
+  - Must-cite neighbors (both papers): Braitling et al. VMCAI 2015 (most important missing reference), Wei 4OR 2017, Buchholz et al. C&OR 2011 and 2017, Rigter et al. AAAI 2022, Mamer OR 1986, Huang & Guo EJOR 2011. Concurrent work for the separate paper: Li et al. arXiv 2605.19140 (discounted AIS for SMDP options).
+  - RESEARCH_BRIEF.md, B-003, H-004, gap G2 and checklist C-24/C-25 are updated to match.
+- Links: D-006, D-004, D-007, B-003, H-004, C-02, C-24, C-25, gap G2, paper:subramanian2022_approximate_information_state

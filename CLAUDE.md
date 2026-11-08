@@ -13,19 +13,21 @@ baseline: "BPMN+OPT hand-made abstraction (n_P1, n_P2, I); FIFO/SPT policies"
 training_status: idle
 language: en
 active_tasks: ["Formalize Level 1 on Fig. 2, exponential durations (324 states)", "Verify chair release semantics in simpn (H-002)", "Abel bound for R6/R7 on uniformized safe-route model (H-003)"]
-next: "C-04: prove R3b phase-type exactness in research/proofs/C-04_r3b_phase_type/main.tex (/proof-writer, then /proof-checker under D-012); confirm D-013 (reading of 'operationally known'); decide C-30 (evaluation objective) before experiments"
-last_updated: "2026-11-07"
+next: "C-26: decide whether safe-route guarantees are claimed on the PH model only or with a belief over phases (input: C-04 prop:belief), record a D-id; then C-05 (R2 with identity-bound actions) and C-30 (evaluation objective) before experiments."
+last_updated: "2026-11-08"
 ```
 
 ## Rules
 
 - Session start: read research/STATUS.md (last 3 sessions) and research-wiki/query_pack.md. Nothing else until a task needs it.
-- Session end: run /stage-summarizer.
+- Session end: if /explain ran or the user said what they understood, run /learn-log first; then /stage-summarizer.
 - Prior work, ideas, results ("did we try X?", "which paper…"): /research-wiki query "<topic>" first; open wiki pages only if the pack names them. Never read the whole wiki.
 - "Was X decided / discarded / parked?": read research/backlog.md.
 - "What's left / to-do / what do we still need to check?": read research/checklist.md. New open check → C-## item there; done → tick [x] with date + evidence.
 - New file(s) in literature/ ("I added/sent a paper", "ingest the new files"): for each PDF not yet in research-wiki/index.md, read its first pages, get title/authors/year/venue (and arXiv id or DOI if printed), run `python3 .aris/tools/research_wiki.py ingest_paper research-wiki/ …` with them (prefer --arxiv-id), then /wiki-enrich the new page(s) from the PDF. Non-paper documents: ingest only if the user asks; otherwise just read them for the task. Reply with the new paper:<slug> ids.
 - General concepts unrelated to the project: answer directly; no wiki, no state files.
+- Explanations ("explain X", "I don't get X", "what does this formula mean", "walk me through…"), project or general: /explain. It reads learning/INDEX.md (what the user already understands); open learning/areas/ only for the K-ids it names. Don't load learning/ for other tasks.
+- The user shows they understood or misunderstood something, or says "save this to my learning" / "calibrate": /learn-log. The agent changes learning/ only through /learn-log (the user may edit it by hand).
 - Methodology (design, metrics, baselines, seeds): read research/backlog.md, research/hypotheses.md; open research/decisions.md only for a D-id's rationale. New decision → D-### row in backlog.md "Decided" + full entry in decisions.md. New hypothesis → H-### in hypotheses.md.
 - Idea discovery: read backlog.md first; don't re-propose Discarded items, or Parked items whose "Revisit when" isn't met. After selection: chosen → Decided; unselected → Parked (with revisit condition) or Discarded (with reason).
 - Related work: /related-work-matrix → research/related_work_matrix.md.
@@ -47,6 +49,7 @@ last_updated: "2026-11-07"
 - research/checklist.md: the to-do list. Every open check, proof, computation and pending decision (C-##), grouped by phase, with done-when criteria.
 - research/proofs/: one folder per proof item (C-id), main.tex + /proof-checker audit files.
 - research/abstraction_rules.md: rule catalog R1–R7, R3b (level, route, ε, checks on Figs. 1–2). Add new rules in its template.
+- learning/: what the user understands. INDEX.md (how they learn, big picture, K-## concept table with levels 0–4, open confusions; ≤ 100 lines) → areas/<area>.md (one entry per K-id, current understanding only) + log.md (append-only). /learn-log writes it, /explain reads it.
 - research-wiki/: ARIS knowledge base (papers, ideas, experiments, claims); edit via ARIS skills only.
 - RESEARCH_BRIEF.md: project direction (feeds query_pack).
 - literature/: user's reference PDFs/docs (not in git). Read only the file a task names.

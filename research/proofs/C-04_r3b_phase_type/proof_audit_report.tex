@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,longtable,array}
+\newtcolorbox{before}{colback=red!5,colframe=red!60!black,title=BEFORE}
+\newtcolorbox{after}{colback=green!5,colframe=green!50!black,title=AFTER}
+\newtcolorbox{why}{colback=orange!5,colframe=orange!70!black,title=WHY WRONG}
+\newtcolorbox{insight}{colback=blue!5,colframe=blue!60!black,title=KEY INSIGHT}
+\newtcolorbox{warn}{colback=yellow!8,colframe=yellow!50!black,title=WARNING}
+\title{Proof audit report: C-04 (R3b phase-type exactness)}
+\author{ARIS /proof-checker, D-012 budget (3 Codex calls, gpt-6-astra, xhigh)}
+\date{2026-11-07}
+\begin{document}
+\maketitle
+
+\section{Overview}
+Target: \texttt{research/proofs/C-04\_r3b\_phase\_type/main.tex}. Round 1: two fresh calls (pass A Groups A+B, thread 01a1b7ab; pass B Groups C+D, thread 01a1b7bc), both FAIL. Round 2: one fresh call (thread 01a1b7ce), fix re-review and Phase 3.5, \emph{not blind}; all round-1 issues closed, raw verdict WARN for two MINOR wording issues, fixed with the reviewer's wording. appliedCaps on every call: \texttt{features.multi\_agent forced false}. \textbf{Acceptance gate: PASS.}
+
+\begin{longtable}{>{\raggedright}p{0.8cm}>{\raggedright}p{1.7cm}>{\raggedright}p{2.6cm}>{\raggedright}p{3.0cm}>{\raggedright\arraybackslash}p{6.2cm}}
+\toprule
+Id & Severity & Status/impact & Strategy & Issue (outcome)\\\midrule
+M1 & CRITICAL & UNJUSTIFIED/GLOBAL & STRENGTHEN (explicit) & Policy draws not in P5's independent family (closed)\\
+M2 & CRITICAL & INVALID/LOCAL & correct Claim & Arrival phase $j_{\mathsf A}$ missing in Claim (2) (closed)\\
+M3 & CRITICAL & INVALID/LOCAL & WEAKEN\_CLAIM & Categorical non-observability (closed)\\
+M4 & MAJOR & OVERSTATED/GLOBAL & WEAKEN\_CLAIM & R3b catalog wording not an observable map (closed)\\
+M5 & MAJOR & UNJUSTIFIED/LOCAL & ADD\_DERIVATION & prop:uniform cited C-03 Prop.\ ground without E6 (closed)\\
+M6--M10 & MINOR & UNCLEAR & ADD\_DERIVATION / wording & $\chi$ domain; ``never reads elapsed time''; conditioning field; notation; (M4) in lump, PH density $>0$, representation, scope (closed)\\
+N1, N2 & MINOR & UNCLEAR & wording & test-function class; $Q_k$ definition (fixed after round 2, not re-reviewed)\\
+\bottomrule
+\end{longtable}
+
+\section{Fixes}
+\subsection*{M1: policy draws in the initial-independence assumption}
+\begin{before}P5: $\mathcal I$ ``indexes only durations and marks that start after time $0$''; (a) $\mathcal I\perp\hat{\mathcal G}_0\vee\sigma(X^0)$.\end{before}
+\begin{why}Under that reading $U_1$ may encode the initial arrival residual: $\rho_{\mathsf A}=-\lambda^{-1}\log U_1$ and a policy choosing $o_1$ iff $U_1\le e^{-\lambda}$ gives $\Pr(\tau<1\mid a_1=(1,o_1))=0\ne1-e^{-\lambda}$, contradicting prop:markov.\end{why}
+\begin{after}$\mathcal I=((\Pi^{\mathsf A}_i),(\Pi^f_s),(k_i,\xi_i),(U_n))$ explicitly includes the policy draws, and (a) requires the whole family to be independent of the initial data. The empty start satisfies it.\end{after}
+
+\subsection*{M2: arrival phase in the abstract state}
+\begin{before}Claim (2): abstract state $(n_1,n_2,\hat b_{o_1},\hat b_{o_2})$.\end{before}
+\begin{why}With an Erlang-2 arrival, phases 1 and 2 give Erlang-2 vs exponential holding times from the same four coordinates.\end{why}
+\begin{after}$(n_1,n_2,\hat b_{o_1},\hat b_{o_2},j_{\mathsf A})$; on Fig.~2 $m_{\mathsf A}=1$, so the count $503{,}424$ is unchanged.\end{after}
+
+\subsection*{M3: observability wording}
+\begin{before}``the phase index is not observable''; ``the conditional law given the event history alone is not a function of the phase-augmented abstract state''.\end{before}
+\begin{why}False when every $m_f=1$ (phases constant); non-observability alone does not prove failure of factorization.\end{why}
+\begin{after}``In general \ldots\ for Erlang services of order $\ge2$, at every positive elapsed time''; history-conditioned law = belief mixture; equality of information sets when every $m_f=1$.\end{after}
+
+\subsection*{M4, M5}
+\begin{after}M4: Status and Corrections give the precise rule: on the fixed phase-augmented PH reference model, delete running-clock elapsed times keeping current phases; zero loss relative to that model, representation and information set. M5: prop:uniform compares the two one-step kernels directly from their definitions; closed form $(9/9.1)^{27}Q_{27}(18.2)-e^{-0.2}Q_{27}(18)=3.7486\times10^{-4}$.\end{after}
+
+\begin{insight}No reviewer found a counterexample to thm:r3b or prop:markov under the stated assumptions. Both passes judged the race lemma (conditioning on the winning path, fixed-time Markov property) and the lumpability argument sound. All issues were in the assumptions' wording and in the scope of the Claim and Status.\end{insight}
+
+\section{Proof-obligation diff}
+Before: P5(a) did not cover policy draws (M1); lem:lump's immediate branch rested on an unstated model fact; PH density positivity was asserted in rem:scope without proof; prop:uniform's independence rested on an unchecked E6. After: P5(a) explicit; lem:lump has hypothesis (M4), checked in thm:r3b; lem:ph(b) proves the density is $>0$; prop:uniform uses only kernel definitions.
+
+\section{Summary}
+\textbf{Proven} (phase-augmented PH model, fixed representation, phase-informed information): Markov property (prop:markov); exactness of R3b and of $\varphi_{\mathrm{PH}}$ (thm:r3b); $503{,}424$ / $9{,}065$ Cartesian counts at $K=5$ (cor:count); for history-only policies, belief $b_f(a)$ and C-03's elapsed-time SMDP (prop:belief, prop:obs); PH $\ne$ uniform one-step laws (prop:uniform).\\
+\textbf{Assumed}: P1--P6; D-013 (confirmed by the user 2026-11-08) for implementability of history-only policies only.\\
+\textbf{Open}: C-26; PH fitting-error bound; PH analogue of C-02; uniformization (C-06); truncation loss (R7); PH model not in simpn.
+\begin{warn}Round 2 was not blind (D-012). N1 and N2 were fixed after the last call and not re-reviewed; a round-3 call needs the user's OK.\end{warn}
+\end{document}

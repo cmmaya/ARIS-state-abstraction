@@ -39,11 +39,12 @@ Added · Statement · Test (experiment + metric) · Supported if · Refuted if �
 - Added: 2026-11-06
 - Statement: the AIS bounds (Subramanian et al. 2022) extend to a time horizon with random, policy-dependent N_H (G2) and a finite, computable Lipschitz constant (G4) without a new theorem.
 - Test: AIS audit protocol (1–2 weeks), run after Level 1 is formalized.
-- Supported if: G2 and G4 pass. It then joins this paper as the Level 2 rigorous-route guarantee.
+- Supported if: G2 and G4 pass. ~~It then joins this paper as the Level 2 rigorous-route guarantee.~~ (closed by D-014: the AIS route is a separate paper either way)
 - Refuted if: a new theorem is needed, in which case it becomes a separate paper.
-- Status: open (gated; see B-003)
-- Evidence: —
-- Links: B-003, D-006
+- Status: open (gated; see B-003). The "joins this paper" consequence is closed by D-014; the hypothesis stays as the technical question for the separate paper.
+- Evidence:
+  - 2026-11-07, /novelty-check (1 Codex call, gpt-6-astra xhigh; trace .aris/traces/novelty-check/2026-11-07_run01/; reviewer's assessment, not a proof). Leans toward refuted (a new theorem is needed). No published AIS extension to an undiscounted fixed time horizon with random N_H was found; the closest is Li et al. arXiv 2605.19140 (discounted SMDP options). G2: likely manageable on Fig. 2 (bounded same-time bursts, Poisson arrivals, positive minimum service give policy-uniform bounds on N_H; stopped Bellman argument with remaining time H − t in the state; plugging E[N_H] into a fixed-step theorem is not a proof). G4: value span ≤ C_K·h with a queue cap, but the Lipschitz constant in elapsed time is substantive. Under U(ℓ,b) the TV distance between residual laws at ages a < a′ is (a′ − a)/(b − a), near 1 in the last bin for any bin width, while W₁ = (a′ − a)/2, so a Wasserstein/coupling argument is needed. Truncating unbounded queues needs an overflow term.
+- Links: B-003, D-006, D-014
 
 ### H-005 · Phase-type fitting error is small at moderate phase counts
 - Added: 2026-11-06

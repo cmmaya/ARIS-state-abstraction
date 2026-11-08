@@ -1,8 +1,15 @@
 # STATUS
 <!-- Last 3 sessions only, newest first. Written by /stage-summarizer. Older sessions: research/log/. -->
 
-**Resume:** C-04: prove R3b phase-type exactness in research/proofs/C-04_r3b_phase_type/main.tex (/proof-writer, then /proof-checker under D-012); confirm D-013 (reading of "operationally known"); decide C-30 (evaluation objective) before experiments.
-**Stage:** implementation · **Updated:** 2026-11-07
+**Resume:** C-26: decide whether safe-route guarantees are claimed on the PH model only or with a belief over phases (input: C-04 prop:belief), record a D-id; then C-05 (R2 with identity-bound actions) and C-30 (evaluation objective) before experiments.
+**Stage:** implementation · **Updated:** 2026-11-08
+
+## S6 · 2026-11-08 · C-04 proof: R3b phase-type exactness; D-013 confirmed
+- Did: wrote the C-04 proof: on the phase-augmented PH model the configuration with phases is Markov; deleting running-clock elapsed times while keeping phases, then R1, R2, R4, is exact; 503,424 / 9,065 states at K = 5; PH ≠ uniform model (prop:uniform); phase belief b_f(a) for history-only policies. /proof-checker under D-012 (3 Codex calls, xhigh): round 1 FAIL (3 CRITICAL, 2 MAJOR, 5 MINOR; no counterexample to thm:r3b), fixed; round 2 closed all, 2 MINOR fixed verbatim, not re-reviewed; gate PASS. C-04 ticked, R3b catalog entry corrected. User confirmed D-013 reading A (only times fixed by past events or decisions are known; a policy can't see simulator-drawn times). Propagated both to brief, D-003/D-004 updates, C-26 input, wiki (claims c03/c04, idea, edge c04→idea), learning K-01–K-04.
+- Files: research/proofs/C-04_r3b_phase_type/{main.tex,PROOF_AUDIT.md,PROOF_AUDIT.json,PROOF_CHECK_STATE.json,PROOF_SKELETON.md,proof_audit_report.tex}, research/{checklist,backlog,decisions,abstraction_rules,STATUS}.md, research/log/2026-11-08.md, RESEARCH_BRIEF.md, research-wiki/{claims/c04-r3b-phase-type-exact,claims/c03-r3-elapsed-time-exact,claims/c01-level1-smdp-exactness,claims/level1_horizon_independent,ideas/language_derived_abstraction_levels,graph/edges.jsonl,index,log,query_pack}.md, learning/{INDEX.md,log.md,areas/bpmn-opt.md,areas/mdp.md}, CLAUDE.md
+- Results: — (proof only; 3.749e-4 is a closed-form value in main.tex prop:uniform, not an experiment)
+- Decided/discarded: D-013 confirmed by the user (row and entry updated); D-003, D-004 got C-04 update notes
+- Unfinished: C-26 (model-only vs belief over phases) now has C-04's input and needs a D-id; C-05, C-31, C-32, C-33 remain in phase A; C-30 before experiments. Optional: a round-3 Codex call to re-review C-04's N1/N2 wording fixes needs the user's OK (D-012).
 
 ## S5 · 2026-11-07 · C-02 proof: horizon and discount independence
 - Did: wrote the C-02 proof (work done before S4, summarized now). Ground and abstract policies generate the same set of abstract-trajectory laws (projection + lift), so any non-negative trajectory cost keeps its optimum and (ε-)optimal abstract policies lift. This covers clipped flow time for every H, β ≥ 0 (incl. H = 200, β = 0), simpn's horizon convention (read from smdp_env.py @8776bf0: pays up to the first event after H), and K-truncation. /proof-checker under D-012 (3 Codex calls, xhigh): round 1 FAIL (1 CRITICAL wording, 3 MAJOR, 2 MINOR), fixed; round 2 PASS, no new issues (not blind). C-02 ticked, wiki claim level1_horizon_independent → verified (R3b excluded). Committed with S4's C-03 work in two commits.
@@ -17,10 +24,3 @@
 - Results: — (proof only; P(τ ≤ 1) = 0 vs 0.0238 is a closed-form value in main.tex Prop. counter, not an experiment)
 - Decided/discarded: D-013 (reading of "operationally known"; executor's choice, needs user confirmation)
 - Unfinished: C-04 (R3b phase-type exactness) is next in phase A. New open checks: C-31 (policy information / rest of C-01 A4), C-32 (simpn draws independent). Optional: a round-3 Codex call to re-review C-03's MINOR N1 wording fix needs the user's OK (D-012).
-
-## S2 · 2026-11-06 · Initialize project from state-abstraction context notes
-- Did: organized literature/notes_2026-11-05_state_abstraction_context.pdf (proposal 2026-10-24 + validation) into brief, rule catalog, backlog, decisions, hypotheses; ingested 10 cited references into the wiki (3 fully enriched via alphaxiv, 7 Claims/Relevance only); added idea, 3 claims, gaps G1–G3. Defined RQ1–RQ3 in the brief; created research/checklist.md (C-01–C-27) as the to-do list.
-- Files: CLAUDE.md, RESEARCH_BRIEF.md, .claude/skills/stage-summarizer/SKILL.md, research/{checklist,abstraction_rules,backlog,decisions,hypotheses}.md, research-wiki/{papers/*(10 new),ideas/language_derived_abstraction_levels,claims/*(3),gap_map,index,log,query_pack,graph/edges.jsonl}
-- Results: — (state counts 324 / 18,468 / 503,424 are from the notes, not yet in experiments/results/)
-- Decided/discarded: D-002–D-008, X-003–X-009, B-003–B-005, H-001–H-006
-- Unfinished: all of research/checklist.md. Start with C-01 (Level 1 exactness proof) and C-14/C-15 (Fig. 2 parameters, chair semantics in simpn); C-07 (zero-length epochs ⇒ γ_max = 1) blocks the safe-route bounds; C-21 (RQ2) is now route-dependent (D-008): safe-route grid over (δ, K) waits on C-07–C-09.

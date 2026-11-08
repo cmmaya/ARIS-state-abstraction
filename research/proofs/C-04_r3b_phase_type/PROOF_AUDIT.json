@@ -1,0 +1,34 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "all_proofs_complete",
+  "summary": "C-04: round 1 (2 Codex calls, xhigh) FAIL with 3 CRITICAL (policy draws missing from P5's independent innovation family; arrival phase omitted from the Claim's abstract state; categorical non-observability wording), 2 MAJOR, 5 MINOR; no counterexample to thm:r3b; all fixed; round 2 (1 call, not blind) closed all 10; raw verdict WARN for two new MINOR wording issues (N1, N2), fixed with the reviewer's wording, not re-reviewed. Acceptance gate PASS.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:96e238f1d30f8ddeffbb6e1f1ecc87f256e71b5c8f6a1e435ba9cc18ae2794ea"
+  },
+  "trace_path": "research/proofs/C-04_r3b_phase_type/PROOF_AUDIT.md",
+  "thread_id": "01a1b7ce-31f7-7213-b525-1293a6ee58e2",
+  "round1_thread_ids": ["01a1b7ab-dc20-7ed0-ab23-535a3ee3df9d", "01a1b7bc-740e-7170-8496-15eede28fd2c"],
+  "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
+  "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
+  "raw_reviewer_verdict_round2": "WARN",
+  "phase_3_5": "inside the round-2 call, not blind (D-012)",
+  "generated_at": "2026-11-07T21:09:52Z",
+  "details": {
+    "theorems_audited": 11,
+    "issues": [
+      {"id": "M1", "severity": "CRITICAL", "category": "logic", "location": "main.tex P5(a), prop:markov, prop:belief", "note": "policy draws not in the independent innovation family; counterexample under the old reading; P5 now includes U_n explicitly; closed"},
+      {"id": "M2", "severity": "CRITICAL", "category": "dimension_tracking", "location": "main.tex Claim (2)", "note": "arrival phase j_A omitted from the displayed abstract state; added; closed"},
+      {"id": "M3", "severity": "CRITICAL", "category": "scope_overclaim", "location": "main.tex Claim (3), Status (i)", "note": "categorical non-observability; weakened to Erlang order >= 2 at positive elapsed time; closed"},
+      {"id": "M4", "severity": "MAJOR", "category": "scope_overclaim", "location": "main.tex Status, Corrections", "note": "R3b catalog wording not an observable map; corrected rule stated; closed"},
+      {"id": "M5", "severity": "MAJOR", "category": "reference_mismatch", "location": "main.tex prop:uniform", "note": "C-03 Prop ground(a) cited without E6; replaced by direct kernel comparison; closed"},
+      {"id": "M6", "severity": "MINOR", "category": "regularity", "location": "main.tex lem:real(a)", "note": "closed"},
+      {"id": "M7", "severity": "MINOR", "category": "wording", "location": "main.tex def:kappa, prop:markov", "note": "closed"},
+      {"id": "M8", "severity": "MINOR", "category": "hidden_assumption", "location": "main.tex lem:real(a)", "note": "closed"},
+      {"id": "M9", "severity": "MINOR", "category": "notation", "location": "various", "note": "closed"},
+      {"id": "M10", "severity": "MINOR", "category": "rigor_scope", "location": "lem:lump, lem:ph, rem:scope, prop:belief", "note": "closed"},
+      {"id": "N1", "severity": "MINOR", "category": "hypothesis_specification", "location": "main.tex lem:race(iii)", "note": "found in round 2; fixed with the reviewer's wording; not re-reviewed"},
+      {"id": "N2", "severity": "MINOR", "category": "notation", "location": "main.tex prop:uniform", "note": "found in round 2; fixed with the reviewer's wording; not re-reviewed"}
+    ]
+  }
+}

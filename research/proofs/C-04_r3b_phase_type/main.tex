@@ -1,0 +1,415 @@
+% C-id: C-04   Status: checked
+% Links: D-004, C-26, D-010, D-013, C-01, C-03, rules R3, R3b, R1-R4
+% Assumptions: Fig. 2 with unbounded queues; every duration phase-type PH(alpha_f,T_f) with alpha_f 1 = 1 and certain absorption (exponential = one phase); innovations = independent phase paths; phase-level initial condition (P5); two policy classes (phase-informed, history-only); accrual flow-time objective
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{P\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rp}{\mathbb{R}_{\ge 0}}
+\newcommand{\idle}{\mathsf{idle}}
+\newcommand{\Mom}{\mathrm{Mom}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\dead}{\dagger}
+\newcommand{\noop}{\bot}
+\newcommand{\Jk}{J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\hY}{\hat{\mathcal Y}}
+\newcommand{\hy}{\hat y}
+\newcommand{\hx}{\hat x}
+\newcommand{\hk}{\hat\kappa}
+\newcommand{\hG}{\hat{\mathcal G}}
+\newcommand{\hH}{\hat{\mathcal H}}
+\newcommand{\Fam}{\mathsf F}
+
+\title{C-04: R3b. The phase index makes the phase-type model Markov, and merging elapsed times into phases is exact on the PH model}
+\author{ARIS project, research/proofs/C-04\_r3b\_phase\_type}
+\date{2026-11-07}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+Definitions and assumptions are taken from:
+research/checklist.md C-04 (``Prove that the phase index makes the PH model Markov and the merge exact on the model. State clearly that the guarantee is for the PH model, not the original uniform model'') and C-26 (phase-type deployment caveat, open);
+research/decisions.md D-004 (safe route: exponential/phase-type durations; ``Phases are unobservable, so decide whether guarantees are claimed on the model only''; Erlang state cost $503{,}424$ at queue cap $5$), D-010 (unbounded queues; state counts at $K=5$ as a corollary), D-013 (reading of ``operationally known'');
+research/abstraction\_rules.md (R3; R3b: ``replace elapsed time with the PH phase index. The merge is exact on the model''; Fig.~2 parameters from simpn \texttt{fig2\_problem.json}: arrivals exponential with mean $10$, $\Pr(\mathrm{P1})=1/2$, examination U$(2,4)$, U$(3,5)$, U$(4,6)$, U$(5,7)$ for $o_1\times$P1, $o_1\times$P2, $o_2\times$P1, $o_2\times$P2; moment-matched Erlang orders $k=27,48,75,108$);
+research/proofs/C-01\_level1\_exactness/main.tex (Fig.~2 configurations, Lemma ``R4'', Corollary ``324 states'');
+research/proofs/C-03\_r3\_elapsed\_time/main.tex (Assumptions E1--E6, residual laws $F^{[a]}$, Lemma ``memorylessness'', Proposition ``ground controlled kernel'', Lemma ``lumpability'', Theorem ``r3'', Interpretation~I $=$ D-013).
+No theorem number of any outside reference is cited. Standard facts are used by name: Tonelli/Fubini, the $\pi$--$\lambda$ (monotone class) theorem, the Ionescu--Tulcea theorem, the second Borel--Cantelli lemma, existence of regular conditional laws on standard Borel spaces, and the following facts on finite-state continuous-time Markov chains: the transition matrix is the matrix exponential of the generator, and the (simple) Markov property at a fixed time holds for path functionals.
+
+Conventions: $\N=\{0,1,2,\dots\}$, $[m]=\{1,\dots,m\}$. Row vectors act on the left, $\one$ is the all-ones column vector. Conditional-law identities hold almost surely.
+
+%====================================================================
+\section{Claim}
+
+\noindent\textbf{Informal claim (C-04).} Suppose every duration of Fig.~2 is phase-type (Erlang-$k$, for instance).
+(1) The configuration augmented with the current phase of every running clock is a Markov state: at every decision epoch, the conditional law of the future given everything that has happened, phases included, depends only on the phase-augmented configuration and the action.
+(2) On the phase-augmented PH model, merging configurations that differ only in the elapsed times of running clocks, keeping the phase index (rule R3b), is exact: the joint law of (next abstract state, holding time, reward) is preserved. Together with R1, R2 and R4 this gives the abstract state $(n_1,n_2,\hat b_{o_1},\hat b_{o_2},j_{\mathsf A})$, with $\hat b_o\in\{\idle\}\cup\{(k,j)\}$ and $j_{\mathsf A}$ the arrival phase; on Fig.~2 the arrival is exponential ($m_{\mathsf A}=1$), so $j_{\mathsf A}$ is constant and the state has $503{,}424$ elements at queue cap $K=5$ for the moment-matched Erlang orders.
+(3) The guarantee is for the PH model only. It is not a guarantee for simpn's uniform model. In general the phase index is not observable (for Erlang services of order $\ge2$ it is not, at every positive elapsed time): for a policy that sees only the event history, the conditional law of the phases is a function of the elapsed times, and the decision process it faces is C-03's elapsed-time SMDP.
+
+Precise statements: Proposition~\ref{prop:markov} for (1); Theorem~\ref{thm:r3b} and Corollary~\ref{cor:count} for (2); Propositions~\ref{prop:belief}, \ref{prop:obs} and~\ref{prop:uniform} with Remark~\ref{rem:scope} for (3).
+
+\section{Status}
+\textbf{PROVABLE AS STATED} for C-04's wording (``the phase index makes the PH model Markov and the merge exact on the model''), read on the phase-augmented PH model. The rule catalog's wording of R3b, ``replace elapsed time with the PH phase index'', is not a map on the observable state and is corrected (Section ``Corrections''). Scope:
+\begin{enumerate}[label=(\roman*)]
+\item ``Markov'' and ``exact'' in (1)--(2) are relative to the \emph{phase-informed} information set (Definition~\ref{def:info}), a modeling device that includes the latent phases, and to a fixed PH representation. The conditional identities hold given the phase-informed history under every phase-informed policy, and so also under every history-only policy (a special case); the conditioning stays phase-informed. Given the event history alone, the conditional law of the next step is the mixture of the phase-level kernel over the phase belief (Propositions~\ref{prop:belief}, \ref{prop:obs}); when some running clock has a non-degenerate belief (for instance an Erlang service of order $\ge2$ at positive elapsed time) the phase-augmented state is not observed. When every $m_f=1$ the phases are constant and the two information sets give the same abstract state (C-01, C-03).
+\item The guarantee is zero loss \emph{on the PH model}. Proposition~\ref{prop:uniform} exhibits a feasible pair on Fig.~2 at which the PH model (moment-matched Erlang-$27$) and simpn's uniform model give different one-step laws, so no statement about the uniform model follows. Transfer needs a fitting-error bound, which is not proved here (D-004: ``PH fitting error must be measured in simpn'').
+\item Whether guarantees are claimed on the model only, or with a belief treatment, is C-26's decision and is not taken here (Remark~\ref{rem:scope}).
+\end{enumerate}
+
+%====================================================================
+\section{Assumptions}\label{sec:assumptions}
+
+\begin{assumption}[Fig.~2 structure; C-03 E1, D-010]\label{as:structure}
+One activity (Examination). Two oncologists $o\in O=\{o_1,o_2\}$ (the paper's $\varphi_1,\varphi_2$). Patients have a type $k\in\{1,2\}$ and an attribute $\xi$ in a standard Borel space $\Xi$ (a singleton if there is none). A waiting patient is assigned to an idle oncologist, is served, and leaves at service completion; the oncologist becomes idle. Queues are unbounded.
+\end{assumption}
+
+\begin{assumption}[Phase-type durations and phase innovations]\label{as:ph}
+The duration families are $\Fam=\{\mathsf A\}\cup(O\times\{1,2\})$ (interarrival; service of a type-$k$ patient by $o$). Each $f\in\Fam$ has a phase-type representation $(\alpha_f,T_f)$ of order $m_f\ge1$: $\alpha_f$ is a probability row vector on $[m_f]$ (so $\alpha_f\one=1$: no mass at absorption), $T_f$ is an $m_f\times m_f$ sub-generator (off-diagonal entries $\ge0$, row sums $\le0$), and absorption is certain from every phase. Put $t_f=-T_f\one\ge0$. The \emph{phase chain} of $f$ is the continuous-time Markov chain on $\{0\}\cup[m_f]$ with generator $\begin{pmatrix}0&0\\ t_f&T_f\end{pmatrix}$, $0$ absorbing, with right-continuous paths; started from $\alpha_f$ its absorption time has law $\PH(\alpha_f,T_f)=:F_f$. An exponential family is the case $m_f=1$, $T_f=(-r_f)$. Fix $p\in(0,1)$ ($p_1=p$, $p_2=1-p$; $p=1/2$ on simpn's Fig.~2) and laws $\nu_k$ on $\Xi$. (Notation: $\alpha_f$ is an initial phase vector and $\alpha_c$ a patient's age; the type $k$ of a patient is unrelated to an Erlang order $k_{o,k}$; $m$ counts arrivals and $m_f$ is a representation order; $\beta$ is always the discount rate, and probability row vectors on phases are written $\eta$.) The model is driven by the following \emph{primitive innovations}, all mutually independent:
+\begin{itemize}
+\item $(\Pi^{\mathsf A}_i)_{i\ge1}$ i.i.d.\ phase-chain paths of $\mathsf A$ started from $\alpha_{\mathsf A}$: the interarrival clock started at the $i$-th arrival follows $\Pi^{\mathsf A}_i$ (its phase at elapsed time $u$ is $\Pi^{\mathsf A}_i(u)$; it fires at the absorption time);
+\item for each $f\in O\times\{1,2\}$, $(\Pi^f_s)_{s\ge1}$ i.i.d.\ phase-chain paths of $f$ started from $\alpha_f$: the $s$-th service of family $f$ follows $\Pi^f_s$;
+\item $(k_i,\xi_i)_{i\ge1}$ i.i.d.\ with law $p_k\,\nu_k(d\xi)$: type and attribute of the $i$-th arrival;
+\item $(U_n)_{n\ge1}$ i.i.d.\ uniform on $[0,1]$: randomization of the policy at the $n$-th decision.
+\end{itemize}
+Paths live in the Skorokhod space of right-continuous paths with left limits in the finite set $\{0\}\cup[m_f]$, a Polish, hence standard Borel, space.
+\end{assumption}
+
+The Fig.~2 instance of D-004 / R3b: $m_{\mathsf A}=1$, $T_{\mathsf A}=(-1/10)$; $F_{o,k}=$ Erlang$(k_{o,k},\nu_{o,k})$, i.e.\ $\alpha=(1,0,\dots,0)$, $T=\nu(-I+S)$ with $S$ the superdiagonal shift, $t=\nu e_{k}$, with $(k_{o,k},\nu_{o,k})=(27,9),(48,12),(75,15),(108,18)$ for $o_1\times$P1, $o_1\times$P2, $o_2\times$P1, $o_2\times$P2. Erlang$(k,\nu)$ has mean $k/\nu$ and variance $k/\nu^2$, so these match the means $3,4,5,6$ and the common variance $1/3$ of U$(2,4)$, U$(3,5)$, U$(4,6)$, U$(5,7)$ exactly ($k=3\cdot\text{mean}^2$, $\nu=k/\text{mean}$).
+
+\begin{assumption}[Decisions; C-03 E4]\label{as:dec}
+Decisions are sequential: one (patient, oncologist) pair per epoch. A decision epoch occurs whenever an unassigned waiting patient and an idle oncologist both exist ($\Mom$), checked at time $0$, after each decision and after each \emph{observable event} (arrival, service completion); a phase change is not an event of the process model and never creates an epoch. If after an assignment $\Mom$ still holds, the next epoch is immediate ($\tau=0$, reward $0$). Optionally the action set contains a postpone action $\noop$ that changes nothing and waits for the next observable event.
+\end{assumption}
+
+\begin{assumption}[Objective, accrual form; C-03 E5]\label{as:obj}
+Cumulative flow time with discount rate $\beta\ge0$: over an epoch that starts at absolute time $t$ and lasts $\tau$ the reward is $-\sum_c\int_t^{t+\tau}e^{-\beta(u-t)}\one\{s_c\le u<f_c\}\,du$, with $s_c$ the arrival and $f_c\in(s_c,\infty]$ the departure time of case $c$.
+\end{assumption}
+
+\begin{assumption}[Phase-level initial condition]\label{as:init}
+The initial augmented configuration $\hat Y_{\mathrm{init}}$ (Definition~\ref{def:config}) has finitely many patients. For each clock $i$ running in it (the arrival clock and the services in progress) let $a_i$ be its recorded elapsed time, $J^0_i$ its phase (part of $\hat Y_{\mathrm{init}}$), and $X^0_i=(X^0_i(u))_{u\ge0}$ its remaining phase path (phase at time $u$, $0$ after it fires). Let $\mathcal G_0\supseteq\sigma(Y_{\mathrm{init}})$ be the information at time $0$ without phases ($Y_{\mathrm{init}}$ is $\hat Y_{\mathrm{init}}$ without phases) and $\hG_0=\mathcal G_0\vee\sigma(J^0)$. Write $\mathcal I=\big((\Pi^{\mathsf A}_i)_i,(\Pi^f_s)_{f,s},(k_i,\xi_i)_i,(U_n)_n\big)$ for the \emph{whole} innovation family of Assumption~\ref{as:ph}, \emph{including the policy draws}; its duration and mark streams index only durations and marks that start after time $0$.
+\begin{enumerate}[label=(\alph*)]
+\item $\mathcal I$ (policy draws included) is independent of $\hG_0\vee\sigma(X^0)$. Without the policy draws in $\mathcal I$ the Markov claim fails: if $U_1$ encodes the initial arrival residual (e.g.\ $\rho_{\mathsf A}=-\lambda^{-1}\log U_1$), an action chosen from $U_1$ reveals it.
+\item Conditionally on $\hG_0$, the $X^0_i$ are independent, $X^0_i$ being the phase chain of its family started at $J^0_i$.
+\item (Used only in Propositions~\ref{prop:belief}--\ref{prop:obs}.) Conditionally on $\mathcal G_0$, the $J^0_i$ are independent with laws $b_{f_i}(a_i)$ (Definition~\ref{def:ph}).
+\end{enumerate}
+The empty start (no patient, arrival clock started at time $0$ from $\alpha_{\mathsf A}$, independent of $\mathcal I$, $\mathcal G_0$ trivial) satisfies (a)--(c), since $b_{\mathsf A}(0)=\alpha_{\mathsf A}$. With all $m_f=1$, (a)--(c) are C-01 A7.
+\end{assumption}
+
+\begin{assumption}[Policies]\label{as:pol}
+Two classes are used (the information sets are fixed in Definition~\ref{def:info}). A \emph{phase-informed admissible} policy chooses the $n$-th action as $a_n=\hat\pi_n(\hG^-_n,U_n)$, a measurable function of the phase-informed history just before the decision and of $U_n$. A \emph{history-only admissible} policy (C-03 E3) chooses $a_n=\pi_n(\mathcal G^-_n,U_n)$ from the observed event history. Since $\mathcal G^-_n\subseteq\hG^-_n$, every history-only admissible policy is phase-informed admissible. Under BPMN+OPT's latency paragraph read through D-013 only history-only policies are implementable; phase-informed policies are the reference class in which the PH model is Markov.
+\end{assumption}
+
+%====================================================================
+\section{Notation and the ground model}\label{sec:model}
+
+\begin{definition}[Phase-type facts used]\label{def:ph}
+For $f\in\Fam$ and $s\ge0$ write $P_f(s)=e^{T_fs}$. For $a\ge0$ define the \emph{phase belief at elapsed time $a$}
+\[
+b_f(a)=\frac{\alpha_fP_f(a)}{\alpha_fP_f(a)\one}\quad\text{(a probability row vector on $[m_f]$; well defined by Lemma~\ref{lem:ph}(b))},\qquad b_f(0)=\alpha_f .
+\]
+For a probability row vector $\eta$ on $[m_f]$, $\PH(\eta,T_f)$ denotes the absorption-time law of the phase chain started from $\eta$.
+\end{definition}
+
+\begin{definition}[Augmented configurations]\label{def:config}
+An augmented configuration is $\hy=(W,\hat B,e,j_{\mathsf A},m)$ where $W=((c_i,k_i,\xi_i,\alpha_i))_{i\le L}$ are the waiting patients in arrival order (label, type, attribute, age), $\hat B=(\hat B_o)_{o\in O}$ with $\hat B_o=\idle$ or $\hat B_o=(c,k,\xi,\alpha,\sigma,j)$ (served patient, its age, elapsed service time $\sigma\ge0$, current phase $j\in[m_{(o,k)}]$), $e\ge0$ the elapsed time of the arrival clock, $j_{\mathsf A}\in[m_{\mathsf A}]$ its phase, and $m\in\N$ the number of arrivals so far, with C-01's label constraints. $\hY$ is the set of augmented configurations: a Borel subset of a countable disjoint union of products of countable sets, copies of $\Xi$ and Euclidean orthants, hence standard Borel. Removing the phases gives the configuration $\varpi(\hy)\in\mathcal Y$ of C-01/C-03. The \emph{running clocks} of $\hy$ are $\mathsf A$ (family $\mathsf A$, phase $j_{\mathsf A}$, elapsed $e$) and each $o\in\mathrm{busy}(\hy)$ (family $f_o=(o,k_o)$, phase $j_o$, elapsed $\sigma_o$); $\mathcal C(\hy)$ is their set, $f_i$, $j_i$, $a_i$ the family, phase and elapsed time of clock $i$. $W_k$, $\mathrm{busy}$, $k_o$, $n=L+|\mathrm{busy}|$ and $\Mom\iff(L\ge1$ and some $\hat B_o=\idle)$ are as in C-01; none of them reads a phase or an elapsed time.
+\end{definition}
+
+\begin{definition}[Flow, event maps, action effects]\label{def:dyn}
+For $s\ge0$ and a phase assignment $j'=(j'_l)_{l\in\mathcal C(\hy)}$ with $j'_l\in[m_{f_l}]$, $\chi(\hy,s,j')$ adds $s$ to every age, every elapsed service time and to $e$, and sets the phase of each running clock $l$ to $j'_l$. $\widehat{\mathrm{arr}}(\hy,k,\xi,j)$ appends $(m+1,k,\xi,0)$ to $W$, sets $m\leftarrow m+1$, $e\leftarrow0$, $j_{\mathsf A}\leftarrow j$. $\widehat{\mathrm{dep}}(\hy,o)$ sets $\hat B_o\leftarrow\idle$. Event kernels: $\hat\Jk_{\mathsf A}(\hy,\cdot)=\sum_kp_k\int_\Xi\nu_k(d\xi)\sum_{j}\alpha_{\mathsf A}(j)\,\delta_{\widehat{\mathrm{arr}}(\hy,k,\xi,j)}$ and $\hat\Jk_o(\hy,\cdot)=\delta_{\widehat{\mathrm{dep}}(\hy,o)}$. At $\hx$ with $\Mom(\hx)$, $A(\hx)=\{(c,o):c\text{ waiting},\ \hat B_o=\idle\}$ (plus $\noop$ if allowed), and the action effect is the probability kernel
+\[
+\hat\Delta(\hx,(c,o),\cdot)=\sum_{j\in[m_{(o,k_c)}]}\alpha_{(o,k_c)}(j)\,\delta_{\Delta_j(\hx,(c,o))},\qquad \hat\Delta(\hx,\noop,\cdot)=\delta_{\hx},
+\]
+where $\Delta_j$ removes $c$ from $W$ and sets $\hat B_o\leftarrow(c,k_c,\xi_c,\alpha_c,0,j)$.
+\end{definition}
+
+\begin{definition}[Observable-event kernel]\label{def:kappa}
+For $\hy\in\hY$, $i\in\mathcal C(\hy)$, $s\ge0$ and $j'\in\prod_{l\in\mathcal C(\hy)\setminus\{i\}}[m_{f_l}]$ let
+\[
+w_i(\hy,s,j')=\big(P_{f_i}(s)\,t_{f_i}\big)_{j_i}\prod_{l\in\mathcal C(\hy)\setminus\{i\}}\big(P_{f_l}(s)\big)_{j_l\,j'_l},
+\qquad
+\hk(\hy,ds\,d\hy')=\sum_{i\in\mathcal C(\hy)}\sum_{j'}w_i(\hy,s,j')\,ds\;\hat\Jk_i\big(\chi(\hy,s,(j',j_i)),d\hy'\big),
+\]
+where $(j',j_i)$ keeps the fired clock's phase (it is overwritten or removed by $\hat\Jk_i$).
+\end{definition}
+By Lemma~\ref{lem:race}(ii) below, $\hk(\hy,\cdot)$ is the law of (time to the first observable event, augmented configuration right after it) when the running clocks follow independent phase chains from their current phases; in particular it is a probability kernel from $\hY$ to $\Rp\times\hY$ (measurability: $w_i$ is continuous in $s$ and a finite-valued function of the families and phases; Tonelli). The race weights $w_i$ read $\hy$ only through families and phases, never through an elapsed time; the output configuration still carries elapsed times (advanced by $s$), so it is the \emph{projected} kernel (Theorem~\ref{thm:r3b}) that does not depend on the deleted elapsed coordinates. With all $m_f=1$, $w_i=r_ie^{-qs}$ and $\hk$ is C-01's $\kappa_G$.
+
+\begin{definition}[One SMDP step of the PH model]\label{def:step}
+For $\hx$ with $\Mom(\hx)$ and $a\in A(\hx)$, the \emph{evolution after $(\hx,a)$} is the Markov chain $(\hat Y_0,E_1,\hat Y_1,E_2,\dots)$ with initial law $\hat\Delta(\hx,a,\cdot)$ for $\hat Y_0$ and transition kernel $\hk$ (Ionescu--Tulcea), $S_i=\sum_{l\le i}E_l$. Since $\Mom$ does not read phases, the \emph{immediate case} $\{a\ne\noop,\ \Mom(\hat Y_0)\}$ is deterministic; there $N=0$, $\hat X'=\hat Y_0$, $\tau=0$, $R=0$. Otherwise $N=\inf\{i\ge1:\Mom(\hat Y_i)\}$, $\tau=S_N$, $\hat X'=\hat Y_N$ ($\dead$, $\tau=\infty$ if $N=\infty$), and
+\[
+R=-\sum_{i<N}n(\hat Y_i)\int_{S_i}^{S_{i+1}}e^{-\beta u}\,du\ \in[-\infty,0].
+\]
+$\hat P(\cdot\mid\hx,a)$ is the law of the stopped sequence $(\hat Y_0,E_1,\dots,E_N,\hat Y_N)$ and $\hat P^{\mathrm{tri}}(\cdot\mid\hx,a)$ that of $(\hat X',\tau,R)$. $n$ is constant between observable events because phase changes do not move patients, so $R$ is the integral of $-e^{-\beta u}n$ along the path (Lemma~\ref{lem:real}(c) covers $N=\infty$).
+\end{definition}
+
+\begin{definition}[Information sets]\label{def:info}
+Fix a policy. Index by $\ell=0,1,\dots$ the transition points (time $0$, every observable event, every decision), with times $t_\ell$, and let $\hat Y^\ast_\ell$ be the augmented configuration right after transition $\ell$. The \emph{slot phase processes} are $\mathbf J_{\mathsf A}(u)$ (phase of the running arrival clock at time $u$) and $\mathbf J_o(u)$ (phase of $o$'s service at $u$, $\idle$ if none).
+\begin{itemize}
+\item $\mathcal G_\ell$: the observed event history up to transition $\ell$ (as in C-03: $\mathcal G_0$, event times, identities of fired clocks, types and attributes of arrivals, actions).
+\item $\hG_\ell=\mathcal G_\ell\vee\hG_0\vee\sigma\big(\mathbf J_{\mathsf A}(u),\mathbf J_o(u):u<t_\ell,\ o\in O\big)\vee\sigma(\text{phases in }\hat Y^\ast_\ell)$: the phase-informed history.
+\item $\mathcal H_\ell=\mathcal G_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$, $\hH_\ell=\hG_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$, with $d(\ell)$ the number of decisions so far.
+\end{itemize}
+Here $\sigma(\mathbf J(u):u<t_\ell)$ is the $\sigma$-field of the slot phase paths stopped at the random time $t_\ell$, and indices such as $L_n-1$ below mean the stopped $\sigma$-field on the event that the $n$-th decision exists (equal to $\hG_{\ell}$ on $\{L_n=\ell+1\}$); stopped sequences take values in the measurable disjoint union of the finite sequence spaces and the infinite product space. If $L_n$ is the transition index of the $n$-th decision: $\hG^-_n=\hG_{L_n-1}$, $\mathcal G^-_n=\mathcal G_{L_n-1}$, $\hG^{\mathrm d}_n=\hG^-_n\vee\sigma(a_n)$, $\mathcal G^{\mathrm d}_n=\mathcal G^-_n\vee\sigma(a_n)$. Note that $\hG^{\mathrm d}_n$ does \emph{not} contain the initial phase of a service started by $a_n$; that phase is in $\hG_{L_n}$.
+\end{definition}
+
+%====================================================================
+\section{Proof strategy and dependency map}
+
+\textbf{Strategy.} (1) Matrix-exponential facts for phase chains (Lemma~\ref{lem:ph}). (2) A race lemma for independent phase chains: law of (first absorption time, which clock, phases of the others), and the Markov property of the others after it (Lemma~\ref{lem:race}). (3) Propagate a phase-level invariant along the phase-informed history: given it, the remaining phase paths are independent phase chains from the current phases (Lemma~\ref{lem:real}, Proposition~\ref{prop:markov}); this is claim (1). (4) A lumpability lemma with random action effects (Lemma~\ref{lem:lump}); the race weights of $\hk$ never read elapsed times, so deleting them, and also labels, attributes and ages, is exact (Theorem~\ref{thm:r3b}, Corollary~\ref{cor:count}); this is claim (2). (5) For history-only policies, mix the race lemma over phase beliefs: the belief is $b_f(a)$ and the observable process is C-03's elapsed-time SMDP (Propositions~\ref{prop:belief}, \ref{prop:obs}); an explicit Fig.~2 computation separates the PH and uniform models (Proposition~\ref{prop:uniform}); this is claim (3).
+
+\textbf{Dependency map.}
+\begin{enumerate}
+\item Lemma~\ref{lem:ph}: matrix exponential of a block-triangular generator; positivity of $e^{Na}$ for $N\ge0$.
+\item Lemma~\ref{lem:race}: Lemma~\ref{lem:ph}, independence, Fubini, Markov property at a fixed time, monotone class.
+\item Lemma~\ref{lem:real}: Lemma~\ref{lem:race}, Assumption~\ref{as:ph}, second Borel--Cantelli lemma.
+\item Proposition~\ref{prop:markov}: Lemma~\ref{lem:real}, Assumptions~\ref{as:structure}--\ref{as:dec}, \ref{as:init}(a)(b), \ref{as:pol}; the structure of C-03's Proposition ``ground controlled kernel''.
+\item Lemma~\ref{lem:lump}: Definition~\ref{def:step}, Lemma~\ref{lem:real}(c), Ionescu--Tulcea, $\pi$--$\lambda$.
+\item Theorem~\ref{thm:r3b}: Proposition~\ref{prop:markov}, Lemma~\ref{lem:lump}, C-01 Lemma ``R4''. Corollary~\ref{cor:count}: the proof of Theorem~\ref{thm:r3b} with the truncated arrival map.
+\item Proposition~\ref{prop:belief}: Lemmas~\ref{lem:ph}, \ref{lem:race}, Assumption~\ref{as:init}(c). Proposition~\ref{prop:obs}: Proposition~\ref{prop:belief}, C-03 Definition ``inter-event kernel'', C-03 Lemma ``memorylessness''.
+\item Proposition~\ref{prop:uniform}: Definition~\ref{def:step}, Fig.~2 parameters.
+\end{enumerate}
+
+%====================================================================
+\section{Proof}\label{sec:proof}
+
+\begin{lemma}[Phase-type facts]\label{lem:ph}
+Let $f\in\Fam$, $T=T_f$, $t=t_f$, $P(s)=e^{Ts}$, and let $X$ be the phase chain of $f$ started at phase $j$, with absorption time $D$.
+\begin{enumerate}[label=(\alph*)]
+\item $\Pr_j(X(s)=j')=P(s)_{jj'}$ for $j'\in[m_f]$ (so $\{X(s)=j'\}\subseteq\{D>s\}$), $\Pr_j(D>s)=(P(s)\one)_j$, and $D$ has the density $s\mapsto(P(s)t)_j$ on $(0,\infty)$. In particular $\PH(\eta,T)$ has no atoms for every initial probability row vector $\eta$.
+\item $P(s)\ge e^{-cs}I$ entrywise, with $c=\max_j|T_{jj}|$; hence $\eta P(s)\one>0$ for every probability row vector $\eta$ and every $s\ge0$, and $\bar F_f(a)=\alpha_fP(a)\one>0$ for all $a\ge0$. Moreover the density $\eta P(s)t$ of $\PH(\eta,T)$ is $>0$ for every $s>0$.
+\item For $a,s\ge0$: $b_f(a)P(s)/(b_f(a)P(s)\one)=b_f(a+s)$, and the residual law $F_f^{[a]}$ of C-03 Definition ``residual law'' equals $\PH(b_f(a),T)$; its density at $s$ is $b_f(a)P(s)t$ and its survival function $b_f(a)P(s)\one$.
+\item For Erlang$(k,\nu)$ and $a>0$: $(\alpha P(a))_j=e^{-\nu a}(\nu a)^{j-1}/(j-1)!$ for $j\in[k]$, so every entry of $b(a)$ is positive.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The generator $\begin{pmatrix}0&0\\t&T\end{pmatrix}$ is block lower-triangular, so its exponential is $\begin{pmatrix}1&0\\ \ast&e^{Ts}\end{pmatrix}$ (the series of powers keeps the block structure, with lower-right block $\sum_n(Ts)^n/n!$). The transition matrix of a finite-state chain is the exponential of its generator, which gives the first identity; summing over $j'\in[m_f]$ gives $\Pr_j(D>s)=\Pr_j(X(s)\ne0)$, since $0$ is absorbing and $D$ is the hitting time of $0$. $s\mapsto(P(s)\one)_j$ is differentiable with derivative $(P(s)T\one)_j=-(P(s)t)_j$, so $\Pr_j(D\le s)=\int_0^s(P(u)t)_j\,du$; absorption is certain, so this is a density on $(0,\infty)$. A law with a density has no atoms; mixtures over $j$ keep this.
+(b) $T=-cI+N$ with $N=T+cI\ge0$ entrywise; $cI$ commutes with $N$, so $P(s)=e^{-cs}e^{Ns}$ and $e^{Ns}=I+\sum_{n\ge1}(Ns)^n/n!\ge I$ entrywise. Then $\eta P(s)\one\ge e^{-cs}\eta\one=e^{-cs}>0$. For the density, $\eta P(s)t=e^{-cs}\sum_{q\ge0}\frac{s^q}{q!}\eta N^qt$ has non-negative coefficients, and at least one is positive, since otherwise the density would vanish identically, contradicting $\int_0^\infty\eta P(s)t\,ds=1$ (certain absorption); so it is $>0$ for every $s>0$.
+(c) $P(a)P(s)=P(a+s)$, so $b_f(a)P(s)=\alpha_fP(a+s)/(\alpha_fP(a)\one)$; normalizing gives $b_f(a+s)$. By (a) mixed over $\alpha_f$, $\bar F_f(a+s)=\alpha_fP(a+s)\one$, so $\overline{F_f^{[a]}}(s)=\bar F_f(a+s)/\bar F_f(a)=b_f(a)P(s)\one$, the survival function of $\PH(b_f(a),T)$ by (a); survival functions determine laws. Differentiating gives the density.
+(d) $T=\nu(-I+S)$ with $S$ nilpotent ($S^k=0$) commuting with $I$, so $P(a)=e^{-\nu a}\sum_{n<k}(\nu a)^nS^n/n!$ and row $1$ of $S^n$ is $e_{n+1}^\top$.
+\end{proof}
+
+\begin{lemma}[Race of independent phase chains]\label{lem:race}
+Let $r\ge1$ and let $X_1,\dots,X_r$ be independent, $X_l$ the phase chain of family $f_l$ started at a deterministic phase $j_l$, with absorption time $D_l$. Let $E=\min_lD_l$, $I=\arg\min_lD_l$.
+\begin{enumerate}[label=(\roman*)]
+\item Ties have probability $0$ and $E<\infty$ a.s.
+\item For every $i$, Borel $B\subseteq\Rp$ and $j'\in\prod_{l\ne i}[m_{f_l}]$,
+\[
+\Pr\big(E\in B,\ I=i,\ X_l(E)=j'_l\ \forall l\ne i\big)=\int_B\big(P_{f_i}(s)t_{f_i}\big)_{j_i}\prod_{l\ne i}\big(P_{f_l}(s)\big)_{j_lj'_l}\,ds .
+\]
+\item Let $\mathcal E$ be the $\sigma$-field generated by $I$ and the stopped paths $(X_l(u\wedge E))_{u\ge0}$, $l\le r$ (it contains $E$ and every $X_l(E)$). For every collection of bounded Borel functions $G_l$ on the corresponding phase-path spaces, on $\{I=i\}$,
+\[
+\mathbb E\Big[\prod_{l\ne i}G_l\big(X_l(E+\cdot)\big)\ \Big|\ \mathcal E\Big]=\prod_{l\ne i}g_l\big(X_l(E)\big),\qquad g_l(j)=\mathbb E_j[G_l(X_l)] .
+\]
+That is, conditionally on $\mathcal E$ and $I=i$, the post-$E$ paths of the other chains are independent phase chains started at their phases at time $E$.
+\item The same holds when the initial phases are random, independent of each other and of the chains' dynamics given the phases, with laws $\eta_l$: in (ii) replace $(\cdot)_{j_l}$ by $\eta_l(\cdot)$, i.e.\ the integrand becomes $\eta_iP_{f_i}(s)t_{f_i}\prod_{l\ne i}(\eta_lP_{f_l}(s))_{j'_l}$; in (iii) add the initial phases to $\mathcal E$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Each $D_l$ is finite a.s.\ (certain absorption) and has a density (Lemma~\ref{lem:ph}(a)); for $l\ne i$, independence and Fubini give $\Pr(D_l=D_i)=\int\Pr(D_l=s)\,\Pr(D_i\in ds)=0$.
+
+(ii)--(iii). Fix $i$. Let $\Phi$ be a bounded measurable function of the stopped paths and of $I$, and $G_l$ as in (iii). Condition on the whole path $X_i$, which is independent of $(X_l)_{l\ne i}$; write $s=D_i$, a function of $X_i$. On $\{I=i\}$, $E=s$, and $\{I=i\}=\{D_l>s\ \forall l\ne i\}$ up to a null set (by (i)). By Fubini,
+\[
+\mathbb E\Big[\Phi\,\one\{I=i\}\prod_{l\ne i}G_l(X_l(E+\cdot))\Big]=\int\Pr(X_i\in dx)\ \mathbb E\Big[\Phi_x\big((X_l(\cdot\wedge s))_{l\ne i}\big)\prod_{l\ne i}\one\{D_l>s\}\,G_l(X_l(s+\cdot))\Big],
+\]
+with $s=D_i(x)$ and $\Phi_x$ the section of $\Phi$ at $X_i=x$ (on $\{I=i\}$, $\Phi$ is a function of $x$ and of the paths of the others stopped at $s$). The inner expectation is over independent chains at the \emph{fixed} time $s$. First let $\Phi_x=\prod_{l\ne i}H_l(X_l(\cdot\wedge s))$ be a product. By independence the inner expectation factorizes, and for each $l$ the Markov property at the fixed time $s$ gives $\mathbb E[H_l(X_l(\cdot\wedge s))\one\{D_l>s\}G_l(X_l(s+\cdot))]=\mathbb E[H_l(X_l(\cdot\wedge s))\one\{D_l>s\}g_l(X_l(s))]$ ($\one\{D_l>s\}=\one\{X_l(s)\ne0\}$ is a function of the stopped path). Products of bounded functions of the separate stopped paths form a multiplicative class generating the product $\sigma$-field, so by the monotone class theorem the identity holds for all bounded measurable $\Phi_x$. Joint measurability in $(x,\text{paths})$ holds because all maps involved are Borel on the Skorokhod spaces. This proves
+\[
+\mathbb E\Big[\Phi\,\one\{I=i\}\prod_{l\ne i}G_l(X_l(E+\cdot))\Big]=\mathbb E\Big[\Phi\,\one\{I=i\}\prod_{l\ne i}g_l(X_l(E))\Big],
+\]
+which is (iii), since $\prod_lg_l(X_l(E))$ is $\mathcal E$-measurable. For (ii), take $G_l\equiv1$ and $\Phi=\one\{E\in B\}\prod_{l\ne i}\one\{X_l(E)=j'_l\}$; the inner expectation is $\one_B(s)\prod_{l\ne i}\Pr_{j_l}(X_l(s)=j'_l)=\one_B(s)\prod_{l\ne i}P_{f_l}(s)_{j_lj'_l}$ by Lemma~\ref{lem:ph}(a), and $\Pr(D_i\in ds)=(P_{f_i}(s)t_{f_i})_{j_i}ds$.
+(iv) Condition on the initial phases (independent of everything else given themselves), apply (ii)--(iii), and integrate against $\bigotimes_l\eta_l$; linearity in the initial vector gives the stated integrand.
+\end{proof}
+
+\begin{lemma}[Event step, realization, non-explosion]\label{lem:real}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Event step.)} Let $\mathcal H$ be a generic $\sigma$-field satisfying the hypothesis below (in the applications it is phase-informed, $\hH_\ell$; an observed-history field does not satisfy it in general, because it does not determine the phases), and $\hat Y^\ast$ an $\mathcal H$-measurable augmented configuration. Suppose that, conditionally on $\mathcal H$, the remaining phase paths of the clocks running in $\hat Y^\ast$ are independent phase chains of their families started at the phases recorded in $\hat Y^\ast$, and that the not-yet-used innovations (re-indexed tails beyond $\mathcal H$-measurable counters) have their original laws and are independent of each other, of the remaining paths and of $\mathcal H$. Let $E$ be the time to the next observable event (first absorption), $\hat Y^{\ast\ast}$ the augmented configuration right after it, and $\mathcal H'=\mathcal H\vee\mathcal E\vee\sigma(\text{revealed mark},\text{initial phase of a restarted arrival clock})$, with $\mathcal E$ as in Lemma~\ref{lem:race}(iii) for the remaining paths. Then $\Law((E,\hat Y^{\ast\ast})\mid\mathcal H)=\hk(\hat Y^\ast,\cdot)$, and the same hypothesis holds for $(\mathcal H',\hat Y^{\ast\ast})$.
+\item \emph{(Realization.)} For $\hy\in\hY$, the \emph{clock construction from $\hy$} runs independent phase chains from the phases of $\hy$ for its running clocks, together with independent fresh innovations, with no decisions. Its sequence of (inter-event time, augmented configuration after the event) has the law of the $\hk$-chain from $\hy$.
+\item \emph{(Non-explosion.)} For the $\hk$-chain from any $\hy$, $S_i\to\infty$ a.s.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Work under the regular conditional law given $\mathcal H$ (all spaces are standard Borel), where the starting phases are deterministic. By Lemma~\ref{lem:race}(i)--(ii) the first absorption happens a.s., and $(E,I,(X_l(E))_{l\ne I})$ has the law $w_I(\hat Y^\ast,s,j')\,ds$ of Definition~\ref{def:kappa}. If $I=\mathsf A$, the next unused mark is revealed and the next unused interarrival innovation starts the new arrival clock; on each event fixing the counters these are unused innovations, independent of $\mathcal H\vee\mathcal E$ and of the post-$E$ paths, with laws $p_k\nu_k$ and (initial phase) $\alpha_{\mathsf A}$. If $I=o$, the clock is removed. Ages and elapsed times grow by $E$. So $\hat Y^{\ast\ast}$ has conditional law $\hat\Jk_I(\chi(\hat Y^\ast,E,((X_l(E))_{l\ne I},j_I)),\cdot)$ given $\mathcal H\vee\mathcal E$ (the fired clock keeps its old phase $j_I$ in the argument, as in Definition~\ref{def:kappa}, and $\hat\Jk_I$ then resets or removes it), and integrating gives $\hk(\hat Y^\ast,\cdot)$. For the hypothesis at $(\mathcal H',\hat Y^{\ast\ast})$: by Lemma~\ref{lem:race}(iii), conditionally on $\mathcal H\vee\mathcal E$ the post-$E$ paths of the non-fired clocks are independent phase chains from $X_l(E)$, which are the phases in $\hat Y^{\ast\ast}$; adding the independent mark does not change this. A restarted arrival clock follows a fresh path $\Pi^{\mathsf A}$, which given its initial phase is the phase chain from that phase (the law of a chain started from $\alpha$ is the $\alpha$-mixture of the laws started at each phase), independent of the rest. The remaining unused innovations are a sub-family of those before, minus the consumed ones; independence carries over.
+(b) In the clock construction the hypothesis of (a) holds at time $0$ with $\mathcal H$ trivial and $\hat Y^\ast=\hy$. Iterating (a) and using the tower property on cylinder sets, the first $r$ pairs have the law of the first $r$ steps of the $\hk$-chain, for every $r$; the $\pi$--$\lambda$ theorem extends this to the whole sequence.
+(c) By (b) it suffices to check it in the clock construction. With no decisions at most $2$ events are departures and all others are arrivals, at times $\rho_{\mathsf A}+D^{\mathsf A}_1+\dots+D^{\mathsf A}_{l-1}$, with $D^{\mathsf A}_l$ the absorption times of $\Pi^{\mathsf A}_l$, i.i.d.\ $F_{\mathsf A}$ on $(0,\infty)$. There is $\delta>0$ with $\bar F_{\mathsf A}(\delta)>0$, so by the second Borel--Cantelli lemma infinitely many $D^{\mathsf A}_l$ exceed $\delta$ a.s.\ and the sum diverges.
+\end{proof}
+
+\begin{proposition}[Claim (1): the phase-augmented configuration is a Markov state]\label{prop:markov}
+Assume \ref{as:structure}--\ref{as:dec}, \ref{as:init}(a)(b), and fix a phase-informed admissible policy (in particular, any history-only admissible policy). Then:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Phase-level invariant.)} For every $\ell$, conditionally on $\hH_\ell$ the remaining phase paths of the clocks running in $\hat Y^\ast_\ell$ are independent phase chains started at the phases recorded in $\hat Y^\ast_\ell$; the unused innovations (re-indexed tails beyond the $\hH_\ell$-measurable counters of consumed interarrival paths, service paths per family, marks and policy draws) have their original laws and are independent of each other, of the remaining paths and of $\hH_\ell$.
+\item \emph{(Controlled kernel.)} On the event that an $n$-th decision is taken, with augmented configuration $\hx$ and action $a=a_n$,
+\[
+\Law(\text{stopped sequence up to the next decision epoch}\mid\hG^{\mathrm d}_n)=\hat P(\cdot\mid\hx,a)\quad\text{a.s.}
+\]
+\item Every bounded time interval contains finitely many transition points a.s.
+\end{enumerate}
+In words: the law of the future given the entire phase-informed past depends on that past only through the current phase-augmented configuration and the action. Elapsed times are carried in $\hx$; the race weights do not read them, and they are only advanced by the flow (Definition~\ref{def:kappa}).
+\end{proposition}
+\begin{proof}
+\emph{(a), base.} $\hH_0=\hG_0$, $\hat Y^\ast_0=\hat Y_{\mathrm{init}}$. By Assumption~\ref{as:init}(a), for bounded measurable $\phi,\gamma$, $\mathbb E[\phi(X^0)\gamma(\mathcal I)\mid\hG_0]=\mathbb E[\phi(X^0)\mid\hG_0]\,\mathbb E[\gamma(\mathcal I)]$, so by the $\pi$--$\lambda$ theorem the regular conditional law of $(X^0,\mathcal I)$ given $\hG_0$ is $\Law(X^0\mid\hG_0)\otimes\Law(\mathcal I)$; by Assumption~\ref{as:init}(b) the first factor is the product of phase-chain laws from $J^0$, and $\Law(\mathcal I)$ is the product of the original laws.
+
+\emph{(a), decision step.} Transition $\ell+1$ is a decision iff $\Mom(\hat Y^\ast_\ell)$ holds and transition $\ell$ is not a $\noop$ decision; this is $\hH_\ell$-measurable. The action is $a=\hat\pi_n(\hG_\ell,U_n)$ with $U_n$ unused, so conditioning additionally on $U_n$ leaves the conditional law of the remaining paths and of the other unused innovations unchanged. If $a=(c,o)$ with family $f=(o,k_c)$, which is $\hH_\ell\vee\sigma(U_n)$-measurable, the new clock follows $\Pi^f_{s_f+1}$ with the $\hH_\ell$-measurable counter $s_f$; on each $\{s_f=j\}$, $\Pi^f_{j+1}$ is unused, so conditionally on $\hH_\ell\vee\sigma(U_n)$ it is a phase chain from $\alpha_f$, independent of the other remaining paths and unused innovations. Hence $\Law(\hat Y^\ast_{\ell+1}\mid\hH_\ell\vee\sigma(U_n))=\hat\Delta(\hat Y^\ast_\ell,a,\cdot)$. Now $\hH_{\ell+1}=\hH_\ell\vee\sigma(U_n)\vee\sigma(\Pi^f_{s_f+1}(0))$ (no time passes, so only the new phase and the policy draw are added). Conditionally on it, the new path is the phase chain from its revealed initial phase (mixture decomposition of the chain law), and the other conditions are unchanged. If $a=\noop$ only $U_n$ is revealed.
+
+\emph{(a), event step.} Lemma~\ref{lem:real}(a) with $\mathcal H=\hH_\ell$, $\hat Y^\ast=\hat Y^\ast_\ell$. The $\sigma$-field $\mathcal H'$ of that lemma equals $\hH_{\ell+1}$: the new phase-informed information is the slot phase paths on $[t_\ell,t_{\ell+1})$ and the phases in $\hat Y^\ast_{\ell+1}$ (generated by $\mathcal E$ and the new arrival phase), plus the observed event (fired clock $I$, time $E$, mark).
+
+\emph{(c).} Arrivals happen at $\rho^0_{\mathsf A}+D^{\mathsf A}_1+\dots$, so as in Lemma~\ref{lem:real}(c) finitely many occur in a bounded interval a.s. Each service start uses a distinct patient, so finitely many service starts and departures occur there; assignments are at most the number of patients, and $\noop$ decisions at most one per event plus one at time $0$.
+
+\emph{(b).} Let $L_n$ be the transition index of the $n$-th decision; $\{L_n=\ell+1\}\in\hH_\ell$, and on it $\hx=\hat Y^\ast_\ell$. By the decision step, $\Law(\hat Y^\ast_{\ell+1}\mid\hH_\ell\vee\sigma(U_n))=\hat\Delta(\hx,a,\cdot)$. In the immediate case ($a\ne\noop$, $\Mom(\hat Y^\ast_{\ell+1})$, determined by $(\hx,a)$) the next decision is transition $\ell+2$ with $\tau=0$, $R=0$, matching $\hat P$. Otherwise transitions $\ell+2,\ell+3,\dots$ are observable events until the first one after which $\Mom$ holds, and by the event step the conditional law of each next pair given $\hH_{\ell+1+i}$ is $\hk(\hat Y^\ast_{\ell+1+i},\cdot)$ on the event that no decision has intervened. By the tower property and induction on $r$, the conditional law given $\hH_\ell\vee\sigma(U_n)$ of the first $r$ pairs, stopped at the first index where $\Mom$ holds and preceded by $\hat Y^\ast_{\ell+1}$, is that of the evolution after $(\hx,a)$ stopped at $N$; cylinder sets and the $\pi$--$\lambda$ theorem give the law of the stopped sequence, which is $\hat P(\cdot\mid\hx,a)$. The map $(\hx,a)\mapsto\hat P(C\mid\hx,a)$ is measurable (Ionescu--Tulcea gives measurability in the initial law, and $\hat\Delta$ is a kernel), $(\hx,a)$ is $\hG^{\mathrm d}_n$-measurable, and $\hG^{\mathrm d}_n\subseteq\hH_\ell\vee\sigma(U_n)$ on $\{L_n=\ell+1\}$; the tower property gives the same conditional law given $\hG^{\mathrm d}_n$. By (c) every decision has a finite index; take the union over $\ell$. The reward of Assumption~\ref{as:obj} equals $R$ by C-01 Lemma ``R4'', a pathwise Tonelli identity that uses only non-explosion ((c)) and a finite initial population, not the duration laws.
+\end{proof}
+
+\begin{lemma}[Lumpability with random action effects]\label{lem:lump}
+Let $\psi:\hY\to\mathcal Z$ be measurable onto a standard Borel space, $\psi(\dead)=\dead$. Assume:
+\begin{enumerate}[label=(M\arabic*)]
+\item there is a probability kernel $\bar\kappa$ from $\mathcal Z$ to $\Rp\times\mathcal Z$ with $\hk(\hy,\{(s,\hy'):(s,\psi(\hy'))\in C\})=\bar\kappa(\psi(\hy),C)$ for all $\hy$ and Borel $C$;
+\item $\Mom=\bar M\circ\psi$ and $n=\bar n\circ\psi$ for measurable $\bar M,\bar n$;
+\item there is a Borel feasible graph $\Gamma\subseteq\mathcal Z\times\mathcal A$ ($\mathcal A$ a measurable action space containing $\noop$), for each $\hx$ with $\Mom(\hx)$ a map $g_{\hx}$ from $A(\hx)$ onto $\Gamma_{\psi(\hx)}$ with $g_{\hx}(a)=\noop\iff a=\noop$, and a probability kernel $\bar\Delta$ from $\Gamma$ to $\mathcal Z$ with $\hat\Delta(\hx,a,\psi^{-1}(B))=\bar\Delta(\psi(\hx),g_{\hx}(a),B)$ for all Borel $B$;
+\item for every $(z,\bar a)\in\Gamma$, $\bar M$ is $\bar\Delta(z,\bar a,\cdot)$-a.s.\ constant (the post-action decision moment is not random).
+\end{enumerate}
+Fix $\beta\ge0$. Then there is a probability kernel $Q_\beta$ from $\Gamma$ to $(\mathcal Z\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with $\hat P^{\mathrm{tri}}((\psi(\hat X'),\tau,R)\in\cdot\mid\hx,a)=Q_\beta(\cdot\mid\psi(\hx),g_{\hx}(a))$ for all $\hx$ with $\Mom(\hx)$ and $a\in A(\hx)$; the law of the stopped abstract sequence $(\psi(\hat Y_0),E_1,\dots,E_N,\psi(\hat Y_N))$ is likewise a function of $(\psi(\hx),g_{\hx}(a))$.
+\end{lemma}
+\begin{proof}
+This is C-03's Lemma ``lumpability'' with a random initial point. Let $\mathbb H_\mu$ be the law of the $\bar\kappa$-chain with initial law $\mu$ on $\mathcal Z$ (Ionescu--Tulcea; $\mathbb H_\mu=\int\mu(dz)\mathbb H_z$, measurable in $z$). Let $F$ map $(Z_0,E_1,Z_1,\dots)$ to $(Z_N\text{ or }\dead,\ \sum_{i\le N}E_i,\ -\sum_{i<N}\bar n(Z_i)\int_{S_i}^{S_{i+1}}e^{-\beta u}du)$ with $N=\inf\{i\ge1:\bar M(Z_i)\}$, and let $F_0(z)=(z,0,0)$. Define, on $\Gamma$, $Q_\beta(\cdot\mid z,\bar a)=\bar\Delta(z,\bar a,\cdot)\circ F_0^{-1}$ if $\bar a\ne\noop$ and $\bar\Delta(z,\bar a,\{\bar M\})=1$, and $\mathbb H_{\bar\Delta(z,\bar a,\cdot)}\circ F^{-1}$ otherwise. By (M4), $\bar\Delta(z,\bar a,\{\bar M\})\in\{0,1\}$, and by (M2)--(M3) $\Pr(\Mom(\hat Y_0))=\bar\Delta(\psi(\hx),g_{\hx}(a),\{\bar M\})$, so the branch matches the ground immediate case. The branch set is Borel and both branches are kernels. In the immediate case $(\psi(\hat X'),\tau,R)=F_0(\psi(\hat Y_0))$, whose law is $\bar\Delta\circ F_0^{-1}$ by (M3). Otherwise let $\mathcal F_r=\sigma(\hat Y_0,E_1,\dots,\hat Y_r)$ and $V_r=(\psi(\hat Y_0),\dots,E_r,\psi(\hat Y_r))$. $\Law(V_0)=\bar\Delta(\psi(\hx),g_{\hx}(a),\cdot)$ by (M3); by the Markov property and (M1), $\Law((E_{r+1},\psi(\hat Y_{r+1}))\mid\mathcal F_r)=\bar\kappa(\psi(\hat Y_r),\cdot)$, so by the tower property $\Law(V_{r+1})=\Law(V_r)\otimes\bar\kappa$; induction and $\pi$--$\lambda$ on cylinders give $\Law(V_\infty)=\mathbb H_{\bar\Delta(\psi(\hx),g_{\hx}(a),\cdot)}$. By (M2), $N$, $\tau$ and $R$ are the functions in $F$ of $V_\infty$ (when $N=\infty$, Lemma~\ref{lem:real}(c), applied for each value of $\hat Y_0$, ensures the holding intervals cover $[0,\infty)$; the reward series is a monotone limit of non-positive terms). Hence the law of $(\psi(\hat X'),\tau,R)$ is $Q_\beta(\cdot\mid\psi(\hx),g_{\hx}(a))$; the stopped abstract sequence is a measurable function of $V_\infty$.
+\end{proof}
+
+\begin{definition}[R3b and the full Fig.~2 abstraction]\label{def:r3b}
+\begin{itemize}
+\item $\psi_{\mathrm{R3b}}$ deletes the elapsed time of every running clock ($\sigma$ in each $\hat B_o$, and $e$) and keeps everything else, phases and patients' ages included (ages are removed only by R4 in $\varphi_{\mathrm{PH}}$). Its image $\mathcal Z^{\mathrm{R3b}}$ is $\hY$ with the elapsed-time coordinates removed, again a countable union of products of countable sets, copies of $\Xi$ and orthants (the ages), hence standard Borel; $\psi_{\mathrm{R3b}}$ is a coordinate projection. Actions: $g_{\hx}=\mathrm{id}$; $\Gamma^{\mathrm{R3b}}=\{(z,a):\Mom\text{ in }z,\ a\in A(z)\}$, where $A(z)$ reads only waiting labels and idle status.
+\item $\varphi_{\mathrm{PH}}$ (R1, R2 on patients, R3b, R4) maps $\hy$ to $(n_1,n_2,\hat b_{o_1},\hat b_{o_2},j_{\mathsf A})$ with $n_k=W_k(\hy)$, $\hat b_o=\idle$ or $\hat b_o=(k_o,j_o)$. Its image is contained in the countable set $\mathcal Z^{\mathrm{PH}}=\N^2\times\hat{\mathcal B}_{o_1}\times\hat{\mathcal B}_{o_2}\times[m_{\mathsf A}]$, $\hat{\mathcal B}_o=\{\idle\}\cup\{(k,j):k\in\{1,2\},\ j\in[m_{(o,k)}]\}$, and equals it (every element is $\varphi_{\mathrm{PH}}$ of some configuration). Abstract actions $g_{\hx}(c,o)=(k_c,o)$, $g_{\hx}(\noop)=\noop$; $\Gamma^{\mathrm{PH}}=\{(z,(k,o)):n_k\ge1,\ \hat b_o=\idle\}\cup\{(z,\noop):\Mom\text{ in }z\}$ (the latter only if $\noop$ is allowed).
+\end{itemize}
+With all $m_f=1$, $\psi_{\mathrm{R3b}}$ is C-01's $\psi_1$ followed by deletion of elapsed times, and $\varphi_{\mathrm{PH}}$ is C-01's $\varphi=\psi_4$ (the phase coordinates are trivial): R3 is the single-phase case of R3b.
+\end{definition}
+
+\begin{theorem}[Claim (2): R3b is exact on the PH model]\label{thm:r3b}
+Assume \ref{as:structure}--\ref{as:init}(a)(b) and fix $\beta\ge0$. For $\psi\in\{\psi_{\mathrm{R3b}},\varphi_{\mathrm{PH}}\}$ there is a probability kernel $Q^\psi_\beta$ on the corresponding feasible graph such that, for every $\hx$ with $\Mom(\hx)$ and every $a\in A(\hx)$,
+\[
+\hat P^{\mathrm{tri}}\big((\psi(\hat X'),\tau,R)\in\cdot\mid\hx,a\big)=Q^\psi_\beta\big(\cdot\mid\psi(\hx),g_{\hx}(a)\big),
+\]
+and the law of the stopped abstract sequence is a function of $(\psi(\hx),g_{\hx}(a))$. Consequently, under every phase-informed admissible policy (hence also under every history-only admissible policy), almost surely at every decision epoch,
+\[
+\Law\big(\psi(\hat X'),\tau,R\mid\hG^{\mathrm d}_n\big)=Q^\psi_\beta\big(\cdot\mid\psi(\hx),g_{\hx}(a)\big),
+\]
+with $R$ the flow-time reward of Assumption~\ref{as:obj}. That is, on the PH model, merging configurations that differ only in elapsed times while keeping the phase index is a model-irrelevance abstraction of the SMDP (next abstract state, holding time and reward jointly), and so is its combination with R1, R2 and R4.
+\end{theorem}
+\begin{proof}
+The second display follows from the first and Proposition~\ref{prop:markov}(b), since $(\psi(\hat X'),\tau,R)$ is a measurable function of the stopped sequence and the reward equals $R$ (end of the proof of Proposition~\ref{prop:markov}). We check (M1)--(M4) of Lemma~\ref{lem:lump}.
+
+\emph{(M1).} Fix $\hy$. The set of running clocks, their families and their phases are read from busy status, served types and phases, which both maps keep. So each weight $w_i(\hy,s,j')$ is a function $\bar w_i(\psi(\hy),s,j')$, and the index set of $j'$ is a function of $\psi(\hy)$. Next, the images of the post-event configurations:
+\begin{itemize}
+\item $\psi_{\mathrm{R3b}}$: $\psi(\widehat{\mathrm{arr}}(\chi(\hy,s,j'),k,\xi,j))$ is $\psi(\hy)$ with ages shifted by $s$, phases of the non-fired clocks set to $j'$, $(m+1,k,\xi,0)$ appended, $m$ incremented and $j_{\mathsf A}=j$; $\psi(\widehat{\mathrm{dep}}(\chi(\hy,s,j'),o))$ is $\psi(\hy)$ with ages shifted, phases set to $j'$ and $\hat B_o=\idle$. Neither reads a deleted coordinate (the arrival map only resets $e$, which is deleted).
+\item $\varphi_{\mathrm{PH}}$: the arrival image is $(n_k\leftarrow n_k+1$, phases of busy oncologists $\leftarrow j'$, $j_{\mathsf A}\leftarrow j)$, independent of $\xi$, of ages and of labels; the departure image is $(\hat b_o\leftarrow\idle$, other phases $\leftarrow j')$.
+\end{itemize}
+In both cases these are measurable functions $\overline{\mathrm{arr}}(\psi(\hy),s,j',k,\xi,j)$ and $\overline{\mathrm{dep}}(\psi(\hy),s,j',o)$ (for $\varphi_{\mathrm{PH}}$ they do not depend on $s$ or $\xi$). Hence, for Borel $C$ with sections $C_s$,
+\[
+\hk(\hy,\{(s,\hy'):(s,\psi(\hy'))\in C\})=\sum_i\sum_{j'}\int\bar w_i(\psi(\hy),s,j')\,\bar\Jk_i\big(\psi(\hy),s,j',C_s\big)\,ds=:\bar\kappa(\psi(\hy),C),
+\]
+with $\bar\Jk_{\mathsf A}(z,s,j',\cdot)=\sum_kp_k\int\nu_k(d\xi)\sum_j\alpha_{\mathsf A}(j)\delta_{\overline{\mathrm{arr}}(z,s,j',k,\xi,j)}$ and $\bar\Jk_o(z,s,j',\cdot)=\delta_{\overline{\mathrm{dep}}(z,s,j',o)}$. The integral over $\xi$ is where R1's precondition enters: nothing in $\hk$, $\Mom$, $A$, $n$ or $\hat\Delta$ reads $\xi$ except to carry it. The right side is a probability kernel in $z=\psi(\hy)$ because it is a probability measure for $z$ in the image and its integrand is jointly measurable. This is (M1). The substance of R3b is that $w_i$ contains no elapsed time: given the phase, the future of a phase chain does not depend on how long it has run (Lemma~\ref{lem:race}(iii)).
+
+\emph{(M2).} $\Mom$ and $n$ read only $L=W_1+W_2$ and busy status, which both maps keep.
+
+\emph{(M3).} For $\psi_{\mathrm{R3b}}$: $g=\mathrm{id}$ onto $A(\psi(\hx))$, and $\psi(\Delta_j(\hx,(c,o)))$ is $\psi(\hx)$ with $c$ removed and $\hat B_o=(c,k_c,\xi_c,\alpha_c,j)$, so $\bar\Delta(z,(c,o),\cdot)=\sum_j\alpha_{(o,k_c)}(j)\delta_{(\ldots,j)}$, with $k_c$ read from $z$. For $\varphi_{\mathrm{PH}}$: $g_{\hx}(c,o)=(k_c,o)$ maps $A(\hx)$ onto $\Gamma^{\mathrm{PH}}_{\varphi(\hx)}$ (a waiting type-$k$ patient exists iff $n_k\ge1$), and $\varphi(\Delta_j(\hx,(c,o)))=(n_{k_c}\leftarrow n_{k_c}-1,\ \hat b_o\leftarrow(k_c,j))$, so $\bar\Delta(z,(k,o),\cdot)=\sum_j\alpha_{(o,k)}(j)\delta_{(n_k-1,\ \hat b_o=(k,j))}$, which depends on $\hx$ only through $(\varphi(\hx),(k_c,o))$. For $\noop$, $\bar\Delta(z,\noop,\cdot)=\delta_z$.
+
+\emph{(M4).} The only randomness of $\bar\Delta(z,\bar a,\cdot)$ is the new service's initial phase $j$, and $\bar M$ reads only queue counts and idle status, which are the same for every $j$.
+
+Lemma~\ref{lem:lump} gives $Q^\psi_\beta$.
+\end{proof}
+
+\begin{corollary}[State count at $K=5$; D-004, D-010]\label{cor:count}
+Fix $K\in\N$ and let the $K$-truncated PH model be the model of Theorem~\ref{thm:r3b} whose initial configuration has $W_k\le K$ for both $k$ and in which an arrival of type $k$ that finds $W_k\ge K$ is lost (the arrival clock still restarts from $\alpha_{\mathsf A}$). On that model the conclusions of Theorem~\ref{thm:r3b} hold, and the set $\{0,\dots,K\}^2\times\hat{\mathcal B}_{o_1}\times\hat{\mathcal B}_{o_2}\times[m_{\mathsf A}]$ is invariant. It has
+\[
+(K+1)^2\,\Big(1+\textstyle\sum_km_{(o_1,k)}\Big)\Big(1+\sum_km_{(o_2,k)}\Big)\,m_{\mathsf A}
+\]
+elements. For the moment-matched Erlang instance ($m_{\mathsf A}=1$; $m_{(o_1,1)}=27$, $m_{(o_1,2)}=48$, $m_{(o_2,1)}=75$, $m_{(o_2,2)}=108$) at $K=5$ this is $36\cdot76\cdot184=503{,}424$, of which $((K+1)^2-1)(76\cdot184-75\cdot183)=35\cdot259=9{,}065$ satisfy $\Mom$. These are Cartesian counts, not reachability counts.
+\end{corollary}
+\begin{proof}
+Only the arrival map changes: $\widehat{\mathrm{arr}}^K(\hy,k,\xi,j)$ appends the patient iff $W_k<K$, and otherwise only resets $e$, sets $j_{\mathsf A}=j$ and increments $m$. The condition $W_k<K$ is a function of $\psi(\hy)$ for both maps, so (M1) holds with the corresponding truncated $\overline{\mathrm{arr}}$. The clocks, phase chains and weights are unchanged, so Lemmas~\ref{lem:race}--\ref{lem:real} and Proposition~\ref{prop:markov} hold verbatim. Arrivals keep $W_k\le K$ and assignments decrease $W_k$, which gives invariance. Counting: $(K+1)^2$ queue vectors; $|\hat{\mathcal B}_o|=1+\sum_km_{(o,k)}$, i.e.\ $1+27+48=76$ and $1+75+108=184$. $\Mom$ needs $(n_1,n_2)\ne(0,0)$ and at least one idle oncologist; the pairs with both busy number $75\cdot183$.
+\end{proof}
+
+%--------------------------------------------------------------------
+\subsection*{Claim (3): observability and scope}
+
+\begin{proposition}[Phase belief under history-only policies]\label{prop:belief}
+Assume \ref{as:structure}--\ref{as:init} (including (c)) and fix a history-only admissible policy. For every transition point $\ell$, conditionally on $\mathcal H_\ell$:
+\begin{enumerate}[label=(\alph*)]
+\item the phases of the clocks running in $\hat Y^\ast_\ell$ are independent, the phase of clock $i$ having law $b_{f_i}(a_i)$, where $f_i$ and $a_i$ are its family and elapsed time in the observed configuration $\varpi(\hat Y^\ast_\ell)$;
+\item conditionally on $\mathcal H_\ell$ and these phases, the remaining phase paths are independent phase chains from them, and the unused innovations have their original laws and are independent of each other, of the paths and of $\mathcal H_\ell\vee\sigma(\text{phases})$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Induction on $\ell$. \emph{Base.} Assumption~\ref{as:init}(c) gives (a); (b) is Assumption~\ref{as:init}(a)(b) as in the base case of Proposition~\ref{prop:markov}, with $\hG_0=\mathcal G_0\vee\sigma(J^0)$.
+\emph{Decision step.} $a=\pi_n(\mathcal G_\ell,U_n)$ with $U_n$ unused. A new service clock of family $f$ follows an unused path from $\alpha_f=b_f(0)$ with elapsed time $0$; its phase is not added to $\mathcal H_{\ell+1}=\mathcal H_\ell\vee\sigma(U_n)$, so (a) holds with the new factor $b_f(0)$, and (b) holds because the chain from $\alpha_f$ is the $\alpha_f$-mixture of the chains from each phase.
+\emph{Event step.} Work under the regular conditional law given $\mathcal H_\ell$: the running clocks are independent phase chains with random initial phases of laws $\eta_l=b_{f_l}(a_l)$, independent of the unused innovations. By Lemma~\ref{lem:race}(iv),
+\[
+\Pr\big(E\in ds,\ I=i,\ X_l(E)=j'_l\ \forall l\ne i\ \big|\ \mathcal H_\ell\big)=\eta_iP_{f_i}(s)t_{f_i}\prod_{l\ne i}\big(\eta_lP_{f_l}(s)\big)_{j'_l}\,ds .
+\]
+The new observed information is $(E,I)$ and, for an arrival, the mark (independent of everything else). Summing over $j'$, $\Pr(E\in ds,I=i\mid\mathcal H_\ell)=\eta_iP_{f_i}(s)t_{f_i}\prod_{l\ne i}\eta_lP_{f_l}(s)\one\,ds$, and each factor $\eta_lP_{f_l}(s)\one$ is $>0$ (Lemma~\ref{lem:ph}(b)). Dividing (a version of the conditional law; on the null set where the winning density vanishes any version may be taken), the conditional law of $(X_l(E))_{l\ne i}$ given $\mathcal H_\ell$, $E=s$, $I=i$ and the mark is the product of $\eta_lP_{f_l}(s)/(\eta_lP_{f_l}(s)\one)=b_{f_l}(a_l+s)$ (Lemma~\ref{lem:ph}(c)), and $a_l+s$ is the elapsed time of clock $l$ in $\varpi(\hat Y^\ast_{\ell+1})$. A restarted arrival clock has elapsed $0$ and phase law $\alpha_{\mathsf A}=b_{\mathsf A}(0)$, independent of the rest. This is (a) at $\ell+1$, with $\mathcal H_{\ell+1}=\mathcal H_\ell\vee\sigma(E,I,\text{mark})$. For (b): by Lemma~\ref{lem:race}(iii)--(iv) the conditional law of the post-$E$ paths given $\mathcal H_\ell\vee\mathcal E$ is the product of phase-chain laws from $X_l(E)$, a function of the phases only; $\mathcal H_{\ell+1}\vee\sigma((X_l(E))_l)\subseteq\mathcal H_\ell\vee\mathcal E\vee\sigma(\text{mark})$, so the tower property gives the same conditional law given $\mathcal H_{\ell+1}$ and the new phases of the surviving clocks. For an arrival, the restarted arrival clock's initial phase is a fresh innovation with law $\alpha_{\mathsf A}$, independent of all of this, and given it the new path is the phase chain from it (mixture decomposition, as in Lemma~\ref{lem:real}(a)); adding it to the conditioning keeps (b). Unused innovations are handled as in Lemma~\ref{lem:real}(a).
+\end{proof}
+
+\begin{proposition}[Phases are latent; the observable process is C-03's elapsed-time SMDP]\label{prop:obs}
+In the setting of Proposition~\ref{prop:belief}:
+\begin{enumerate}[label=(\alph*)]
+\item For every clock slot $i$ and every $\mathcal H_\ell$-measurable $Z$, on $\{i\text{ running in }\hat Y^\ast_\ell\}$, $\Pr(J_i=Z\mid\mathcal H_\ell)=b_{f_i}(a_i)(\{Z\})\le\max_jb_{f_i}(a_i)_j$. For an Erlang family of order $k\ge2$ and $a_i>0$ the maximum is $<1$ (Lemma~\ref{lem:ph}(d)): the phase is not a function of the information available to a history-only policy.
+\item Conditionally on $\mathcal H_\ell$ the residuals of the running clocks are independent with laws $F_{f_i}^{[a_i]}$, and on the event that an $n$-th decision is taken, with observed configuration $x=\varpi(\hx)$ and action $a$, the conditional law given $\mathcal G^{\mathrm d}_n$ of the observed stopped sequence $(\varpi(\hat Y_0),E_1,\dots,E_N,\varpi(\hat Y_N))$ is C-03's $P_G(\cdot\mid x,a)$ for the non-atomic laws $F_f=\PH(\alpha_f,T_f)$.
+\end{enumerate}
+So, for a history-only policy, the PH model is C-03's elapsed-time SMDP with phase-type laws: the elapsed times are a sufficient statistic for the phase belief, R3 (C-03 Theorem ``r3'') applies to the exponential families only, and by C-03 Lemma ``memorylessness'' the elapsed time of a non-exponential phase-type clock (Erlang of order $\ge2$) cannot be deleted by that theorem.
+\end{proposition}
+\begin{proof}
+(a) Disintegration of the regular conditional law of $J_i$ given $\mathcal H_\ell$ (Proposition~\ref{prop:belief}(a)) applied to $(z,j)\mapsto\one\{j=z\}$.
+(b) Given $\mathcal H_\ell$ and the phases, the residual of clock $i$ is the absorption time of its remaining path, with law $\PH(\delta_{J_i},T_{f_i})$, independently across $i$ (Proposition~\ref{prop:belief}(b)). Integrating over the independent phases gives independent residuals with laws $\PH(b_{f_i}(a_i),T_{f_i})=F_{f_i}^{[a_i]}$ (Lemma~\ref{lem:ph}(c)). The display in the proof of Proposition~\ref{prop:belief}, summed over $j'$, gives $\Pr(E\in ds,I=i\mid\mathcal H_\ell)=G_i(ds)\prod_{l\ne i}\bar G_l(s)$ with $G_l=F_{f_l}^{[a_l]}$ (density $\eta_lP(s)t$, survival $\eta_lP(s)\one$ by Lemma~\ref{lem:ph}(c)); with the mark and the deterministic event maps this is C-03's inter-event kernel $\kappa(\varpi(\hat Y^\ast_\ell),\cdot)$. Proposition~\ref{prop:belief} shows that the hypothesis is restored after every event and decision, with $\Law(\varpi(\hat Y^\ast_{\ell+1})\mid\mathcal H_\ell\vee\sigma(U_n))=\delta_{\Delta(x,a)}$ at a decision (the new phase is not observed). The induction and the $\pi$--$\lambda$ / tower argument of the proof of Proposition~\ref{prop:markov}(b), with $\kappa$ in place of $\hk$ and $\mathcal G^{\mathrm d}_n$ in place of $\hG^{\mathrm d}_n$, give the conclusion. All laws $F_f$ are non-atomic with $\bar F_f>0$ everywhere (Lemma~\ref{lem:ph}(a)(b)), so every configuration is admissible in C-03's sense. The last sentence: an Erlang law of order $k\ge2$ is not exponential (its variance $k/\nu^2$ differs from the squared mean $k^2/\nu^2$), so by C-03 Lemma ``memorylessness'' $F^{[a]}\ne F$ for some $a$.
+\end{proof}
+
+\begin{proposition}[The PH model is not the uniform model]\label{prop:uniform}
+Take Fig.~2 with $F_{\mathsf A}=\Exp(1/10)$. Let $x$ have one waiting type-$1$ patient (label $1$), both oncologists idle, $m=1$, arrival elapsed time $e$, and let $a=(1,o_1)$. Compare the two one-step kernels at $(x,a)$: C-03's $P_G(\cdot\mid x,a)$ with service law U$(2,4)$, and $\hat P(\cdot\mid\hx,a)$ of Definition~\ref{def:step} with service law Erlang$(27,9)$ ($\hx$ is $x$ with the single arrival phase). Let $D$ denote the duration of the new service and $D_{\mathsf A}$ the time to the next arrival. In both kernels the step is not immediate, $\tau=D_{\mathsf A}\sim\Exp(1/10)$ independent of $D$, and $o_1$ is idle in the next state iff $D<D_{\mathsf A}$. Hence
+\[
+\Pr\big(o_1\text{ idle in }X',\ \tau\le2\big)=\int_0^2\Pr(D<t)\,\tfrac1{10}e^{-t/10}\,dt=
+\begin{cases}0,& D\sim\mathrm U(2,4)\ \text{(simpn)},\\ \approx3.749\times10^{-4},& D\sim\text{Erlang}(27,9)\ \text{(PH model)}.\end{cases}
+\]
+So the one-step laws of the two models differ at a feasible pair, although the Erlang law matches the first two moments of U$(2,4)$ exactly.
+\end{proposition}
+\begin{proof}
+After the assignment no patient waits, so $\Mom$ fails and the step is not immediate. A departure of $o_1$ leaves $L=0$, so $\Mom$ still fails; the first arrival creates a waiting patient while $o_2$ is idle (no service starts without a decision), so $\Mom$ holds and $N$ is the index of the first arrival: $\tau=D_{\mathsf A}$. The computation uses only the definitions of the two kernels, not a policy-level result. In both, the chain after $(x,a)$ starts at $y=\Delta(x,a)$ with two running clocks, the arrival clock and the new service, and its first steps are those of a race of independent clocks: in C-03's inter-event kernel $\kappa(y,\cdot)$ the clocks have independent residual laws $F_{\mathsf A}^{[e]}=\Exp(1/10)$ (C-03 Lemma ``memorylessness'') and $F^{[0]}=\mathrm U(2,4)$; in $\hk$ (Lemma~\ref{lem:race}, Lemma~\ref{lem:real}(b)) they are independent phase chains, one of order $1$ with rate $1/10$ and the new service from $\alpha$ of Erlang$(27,9)$. So in both cases $D$ and $D_{\mathsf A}$ are independent with the stated laws, and ties have probability $0$. At $X'$, $o_1$ is idle iff its service completed before $D_{\mathsf A}$. Tonelli gives the integral. For U$(2,4)$, $\Pr(D<t)=0$ for $t\le2$. For Erlang$(27,9)$, $\Pr(D<t)=\Pr(\mathrm{Poisson}(9t)\ge27)>0$ for $t>0$, so the integral is positive; numerically (composite Simpson rule, $2\times10^4$ subintervals, on the exact Poisson-tail expression for the integrand) it is $3.749\times10^{-4}$, which agrees with the closed form $(9/9.1)^{27}\,Q_{27}(18.2)-e^{-0.2}\,Q_{27}(18)$, $Q_k(x):=\Pr(\mathrm{Poisson}(x)\ge k)=1-e^{-x}\sum_{r=0}^{k-1}x^r/r!$, obtained by integrating by parts; and $\Pr(D\le2)=Q_{27}(18)\approx0.0282$. The event is a function of the abstract state in both models ($\hat b_{o_1}=\idle$, resp.\ $b_{o_1}=\idle$), so it is visible after any of the abstractions considered.
+\end{proof}
+
+\begin{remark}[Scope of the R3b guarantee; input to C-26]\label{rem:scope}
+\begin{enumerate}[label=(\roman*)]
+\item \emph{PH model, not the uniform model.} Theorem~\ref{thm:r3b} is a zero-loss statement about the PH model. simpn's Fig.~2 has uniform examination times, which are not phase-type (a phase-type law has a positive density on all of $(0,\infty)$ by Lemma~\ref{lem:ph}(a)(b), while U$(2,4)$ puts no mass on $(0,2)$). Proposition~\ref{prop:uniform} shows that the moment-matched Erlang model has different one-step laws. R3b's guarantee therefore covers ``the PH approximation of Fig.~2'', and the gap between that model and simpn's (fitting error) is not bounded here. Fewer phases shrink the state but change the model further; this is a modeling trade-off, not part of R3b's guarantee.
+\item \emph{Phase-informed, not history-only.} The Markov property and exactness hold with respect to the phase-informed information set and a fixed PH representation. The phases are in general latent for a history-only policy (Proposition~\ref{prop:obs}(a): for Erlang services of order $\ge2$ at every positive elapsed time; not when every $m_f=1$); its decision problem is C-03's elapsed-time SMDP with phase-type laws, equivalently the belief process $b_f(a)$, which is a deterministic function of the elapsed times (Proposition~\ref{prop:belief}). A policy that is optimal for the phase-level model may read phases and then cannot be run. The only comparison that follows without further work is the inclusion of policy classes (Assumption~\ref{as:pol}): for any objective that is a functional of the law of the controlled process, with a common initial condition, the best phase-informed value is at least as good as the best history-only value (as large for the reward $R$, as small for the positive cost $-R$). This is not a comparison between a value conditioned on a realized phase and a value averaged over the belief. Whether the project claims guarantees for the phase-level model only, or evaluates history-only policies (for example through the elapsed-time / belief model), is C-26's decision and is not taken here.
+\item \emph{Representation dependence.} The phase-level model is defined by the representation $(\alpha_f,T_f)$, not only by the law $F_f$. For example $\alpha=(1/2,1/2)$, $T=\begin{pmatrix}-2&1/2\\1&-3/2\end{pmatrix}$ satisfies $\alpha T=-\alpha$, so its absorption law is $\Exp(1)$, yet the phase-conditioned exit rates are $3/2$ and $1/2$: an exponential law with an artificial latent phase. C-03's R3 still applies to it under history-only policies (by C-03 Lemma ``memorylessness'', which concerns the law). The state count of Corollary~\ref{cor:count} depends on the chosen representation (here Erlang).
+\item \emph{Not claimed.} Horizon and discount independence for the PH model (the analogue of C-02; a finite horizon $H=200$ needs the time to horizon in the state, which $503{,}424$ does not count), uniformization of the phase-level model (C-06), minimality of $\varphi_{\mathrm{PH}}$, and any zero-loss statement from the unbounded model to the $K$-truncated one (truncation is R7's job; Corollary~\ref{cor:count} only transfers exactness to the truncated model).
+\end{enumerate}
+\end{remark}
+
+Therefore the claim follows. \hfill$\blacksquare$
+
+%====================================================================
+\section{Corrections or missing assumptions}
+\begin{itemize}
+\item \textbf{R3b wording.} ``Replace elapsed time with the PH phase index'' is not a map on the observable state: the phase is in general not a function of elapsed time and history (Proposition~\ref{prop:obs}(a); for Erlang-2 at elapsed $a>0$ the belief is $(1/(1+\nu a),\nu a/(1+\nu a))$). The precise statement is: on the fixed phase-augmented PH reference model, delete the elapsed times of running clocks while keeping their current phases; this is exact (Theorem~\ref{thm:r3b}), with the zero-loss guarantee relative to that model, its representation and the phase-informed information set. The rule catalog should say so.
+\item \textbf{Initial condition.} The innovation family that must be independent of the initial data includes the policy draws (Assumption~\ref{as:init}(a)); otherwise an action can reveal an initial residual.
+\item \textbf{Epochs.} Phase changes must not create decision epochs (Assumption~\ref{as:dec}); with a postpone action this matters, because $\Mom$ is unchanged by a phase change.
+\item \textbf{Action effect is random} on the phase level (initial phase drawn from $\alpha$), so the lumpability lemma is stated with a kernel $\hat\Delta$ (Lemma~\ref{lem:lump}).
+\item \textbf{Count.} $503{,}424$ is the Cartesian count for the Erlang representation with orders $27,48,75,108$; the orders equal $1/\mathrm{CV}^2$ exactly for these uniform laws, so ``$k\approx1/\mathrm{CV}^2$'' in the rule catalog can read ``$k=1/\mathrm{CV}^2$''.
+\end{itemize}
+
+\section{Open risks}
+\begin{itemize}
+\item The phase-informed information set is a modeling device. Under the paper's latency paragraph read through D-013 (confirmed by the user 2026-11-08), only history-only policies are implementable on Fig.~2; this affects how Theorem~\ref{thm:r3b} may be used, not its truth.
+\item The PH model is not implemented in simpn (bpmnopt @8776bf0); any experiment with it needs a modified model, and the independence structure of Assumption~\ref{as:ph} is then assumed for that implementation (as in C-32 for the uniform model).
+\item The numerical value $3.749\times10^{-4}$ in Proposition~\ref{prop:uniform} is a quadrature value; only its positivity is used, and positivity is proved.
+\item Standard facts on finite-state chains (transition matrix $=$ exponential of the generator; Markov property at a fixed time for path functionals on the Skorokhod space) are used by name.
+\end{itemize}
+
+\end{document}

@@ -27,3 +27,32 @@ _Append-only timeline._
 - `2026-11-07T02:50:33Z` add_claim: added claim:c01-level1-smdp-exactness [status=verified] prov=research/proofs/C-01_level1_exactness/PROOF_AUDIT.md
 - `2026-11-07T07:03:46Z` add_claim: updated claim:level1_horizon_independent [status=verified] prov=research/proofs/C-02_horizon_discount_independence/PROOF_AUDIT.md
 - `2026-11-07T09:26:01Z` add_claim: added claim:c03-r3-elapsed-time-exact [status=verified] prov=research/proofs/C-03_r3_elapsed_time/PROOF_AUDIT.md
+- `2026-11-07T21:04:10Z` ingest_paper: ingested paper:braitling2015_abstractionbased_computation_reward (arxiv:)
+- `2026-11-07T21:04:11Z` ingest_paper: ingested paper:wei2017_finite_approximation_finitehorizon (arxiv:)
+- `2026-11-07T21:04:11Z` ingest_paper: ingested paper:rigter2022_optimal_admission_control (arxiv:2203.08019)
+- `2026-11-07T21:04:12Z` ingest_paper: ingested paper:mamer1986_successive_approximations_finite (arxiv:)
+- `2026-11-07T21:04:12Z` ingest_paper: ingested paper:huang2011_finite_horizon_semimarkov (arxiv:)
+- `2026-11-07T21:04:13Z` ingest_paper: ingested paper:buchholz2011_numerical_analysis_continuous (arxiv:)
+- `2026-11-07T21:04:13Z` ingest_paper: ingested paper:buchholz2017_optimal_decisions_continuous (arxiv:)
+- `2026-11-07T21:04:14Z` ingest_paper: ingested paper:li2026_learning_hand_off (arxiv:2605.19140)
+- `2026-11-07T21:04:15Z` ingest_paper: ingested paper:michel2024_formal_error_bounds (arxiv:2403.07618)
+- `2026-11-07T21:04:15Z` ingest_paper: ingested paper:spork2025_approximate_probabilistic_bisimulation (arxiv:2505.15587)
+- `2026-11-07T21:04:16Z` ingest_paper: ingested paper:michel2025_wasserstein_error_bounds (arxiv:2512.16634)
+- `2026-11-07T21:04:28Z` novelty-check 2026-11-07: continuous-time-horizon abstraction bounds. AIS route 6/10 PROCEED, safe-route time bound 4/10 CAUTION. Ingested 11 neighbor papers; G2 note updated; D-014 (two papers) recorded in research/.
+- `2026-11-07T21:11:49Z` add_claim: added claim:c04-r3b-phase-type-exact [status=verified] prov=research/proofs/C-04_r3b_phase_type/PROOF_AUDIT.md
+- `2026-11-07T21:19:25Z` wiki-enrich: enriched paper:braitling2015_abstractionbased_computation_reward from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:26Z` wiki-enrich: enriched paper:wei2017_finite_approximation_finitehorizon from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:26Z` wiki-enrich: enriched paper:rigter2022_optimal_admission_control from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:26Z` wiki-enrich: enriched paper:mamer1986_successive_approximations_finite from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:27Z` wiki-enrich: enriched paper:huang2011_finite_horizon_semimarkov from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:27Z` wiki-enrich: enriched paper:buchholz2017_optimal_decisions_continuous from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:28Z` wiki-enrich: enriched paper:li2026_learning_hand_off from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:28Z` wiki-enrich: enriched paper:michel2024_formal_error_bounds from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:29Z` wiki-enrich: enriched paper:spork2025_approximate_probabilistic_bisimulation from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:29Z` wiki-enrich: enriched paper:michel2025_wasserstein_error_bounds from local-pdf (filled all TODO sections)
+- `2026-11-07T21:19:29Z` wiki-enrich: enriched paper:buchholz2011_numerical_analysis_continuous from secondary-citation-in-buchholz2017 (filled all TODO sections)
+- `2026-11-08T07:05:49Z` wiki-enrich from proofs 2026-11-08: 11 edges added (c01/c03/c04/level1 -> dijkman2026, li2006, G1; c01 depends_on c03); dated notes appended to claims c01, level1_horizon_independent, c04, paper_abstraction_not_exact, idea language_derived_abstraction_levels, gap G1; Claims lists on paper:dijkman2026 and paper:li2006. No existing text removed.
+- `2026-11-08T07:06:02Z` correction: removed the G1 progress note from gap_map.md again (it pushed G3 out of query_pack's gap budget); progress stays on claim and idea pages
+- `2026-11-08T07:17:09Z` add_claim: updated claim:paper_abstraction_not_exact [status=unproven] prov=research/checklist.md C-33 (no proof folder yet)
+- `2026-11-08T07:20:16Z` C-04 enrichment + D-013 confirmed by user (2026-11-08): claims c03, c04 and idea updated; edges c04->idea (supports), c04->buchholz2017 (extends)
+- `2026-11-08T07:20:40Z` removed edge c04->buchholz2017 (extends): overlap not established, C-18 open

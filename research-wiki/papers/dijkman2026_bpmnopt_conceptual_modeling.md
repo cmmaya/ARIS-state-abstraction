@@ -48,7 +48,12 @@ A BPMN+OPT process is a tuple M = (T, E, G, F, C, R, auth, X, Obj, Con, Mom). Ta
 - How should BPMN+OPT parameters be calibrated from event logs via process/performance mining, and does function approximation make the full process tractable?
 
 ## Claims
-_No claims tracked yet — populate via /proof-checker._
+- claim:paper_abstraction_not_exact (uses)
+- claim:abel_lemma2_vacuous_time_bins (uses)
+- claim:c01-level1-smdp-exactness (uses: Fig. 2 SMDP, Def. 2 in A4)
+- claim:level1_horizon_independent (uses: Fig. 2 objective, H = 200)
+- claim:c03-r3-elapsed-time-exact (uses: quotes Def. 2 and the paragraph after it, p. 8)
+- claim:c04-r3b-phase-type-exact (uses: Fig. 2 with phase-type durations)
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._

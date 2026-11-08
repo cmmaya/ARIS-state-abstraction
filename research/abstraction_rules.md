@@ -71,13 +71,13 @@ Level-wide findings: zero loss, and the optimal policy and tabular Q-learning co
 - Open questions: none. R3 is the single-phase case of R3b.
 
 ### R3b: phase-type durations
-- Level: 1 · Route: safe · Status: Added
-- Syntactic precondition: duration annotated as phase-type (e.g. Erlang-k, CV = 1/√k).
-- Abstraction φ: replace elapsed time with the PH phase index. The merge is exact on the model.
-- Parameters: none (phase count k is a modeling choice) · ε_R: 0 · ε_T: 0 on the model · Guarantee: zero loss on the PH model
-- Check on Fig. 2: moment-matched Erlang (k = 27, 48, 75, 108; k ≈ 1/CV²) gives 503,424 states (queue cap 5).
+- Level: 1 · Route: safe · Status: Corrected (C-04, checked 2026-11-07)
+- Syntactic precondition: duration annotated as phase-type with a fixed representation (α, T) (e.g. Erlang-k, CV = 1/√k), absorption certain from every phase.
+- Abstraction φ: on the phase-augmented PH model (state carries the current phase of every running clock), delete the elapsed times of running clocks and keep their phases. Not "replace elapsed time with the phase index": the phase is not a function of elapsed time and history (Erlang-2 belief at elapsed a > 0: (1/(1+νa), νa/(1+νa))).
+- Parameters: none (phase count k is a modeling choice) · ε_R: 0 · ε_T: 0 on the model · Guarantee: zero loss on the PH model, relative to its representation and to phase-informed information (C-04 thm:r3b; with R1, R2, R4 the state is (n₁, n₂, b̂_{o1}, b̂_{o2}, j_A))
+- Check on Fig. 2: moment-matched Erlang (k, ν) = (27, 9), (48, 12), (75, 15), (108, 18) matches mean and variance exactly (k = 1/CV²) and gives 503,424 Cartesian states, 9,065 decision states (queue cap 5). Not a guarantee for simpn's uniform model: one-step laws differ (P(o₁ idle, τ ≤ 2) = 0 vs 3.749·10⁻⁴ at one waiting P1, both idle, assign to o₁; C-04 prop:uniform).
 - Check on Fig. 1: not done.
-- Open questions: fewer phases shrink the state but add fitting error (measure in simpn). Phases are unobservable, so deployment needs a belief over phases. Decide whether guarantees are claimed on the model only (Check).
+- Open questions: fewer phases shrink the state but add fitting error (measure in simpn; no bound yet). Phases are latent for history-only policies; their belief is b_f(a) = αe^{Ta}/(αe^{Ta}1), a function of elapsed time, so the observed process is C-03's elapsed-time SMDP with PH laws (C-04 prop:obs). Whether guarantees are claimed on the model only is C-26 (Check). The state count depends on the chosen representation.
 
 ### R4: reward as a rate
 - Level: 1 · Route: both · Status: Validated

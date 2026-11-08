@@ -42,6 +42,9 @@ _TODO._
 ## Claims
 - claim:paper_abstraction_not_exact (uses)
 - claim:level1_horizon_independent (uses)
+- claim:c01-level1-smdp-exactness (uses: model-irrelevance type)
+- claim:c03-r3-elapsed-time-exact (uses: model-irrelevance type)
+- claim:c04-r3b-phase-type-exact (uses: model-irrelevance type, on the PH model)
 
 ## Connections
 _Edges are recorded in `graph/edges.jsonl`; summarize here for human readers._

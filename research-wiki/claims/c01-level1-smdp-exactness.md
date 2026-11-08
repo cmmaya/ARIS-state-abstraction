@@ -21,6 +21,8 @@ Under A1-A7 (Fig. 2 structure, unbounded queues; exponential durations with gene
 ## Honest scope
 Fig. 2 only; exponential durations only (not simpn's uniform ones); accrual reward, not lump-sum at completion; rules applied in the order R1->R4; exactness, not minimality; observability A4 is assumed pending C-03; horizon/discount policy preservation is C-02, not this claim; 324 is Cartesian (291 reachable without postpone).
 
+Update 2026-11-08 (from C-03, checklist C-01 note): A4 is now partly discharged. Its residual-exclusion part is the paper's own statement (paragraph after BPMN+OPT Def. 2, p. 8) under D-013 Interpretation I (D-013 confirmed by the user 2026-11-08); claim:c03-r3-elapsed-time-exact proves latency (prop:latent). The "policy sees the whole event history" part is not in the paper and stays an assumption (C-31); by C-03 Corollary info any smaller information set that determines the abstract state and action suffices. Unchecked: whether O_t records which type each oncologist serves. C-01's remark "Paper's abstraction" shows only that its sufficient condition fails for (n_P1, n_P2, I); it does not prove claim:paper_abstraction_not_exact. The minor round-3 fix was not re-reviewed.
+
 ## Evidence chain
 PROOF_AUDIT.json verdict PASS (raw Codex round-3 verdict WARN, one MINOR fixed verbatim); rounds 1-3 via Codex gpt-6-astra (round 1 ultra pre-D-012, rounds 2-3 xhigh); counterexample passes found no counterexample to the final statement; main.tex sha256 1a7df151.
 
