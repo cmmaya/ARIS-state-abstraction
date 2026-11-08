@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,longtable,array}
+\newtcolorbox{before}{colback=red!5,colframe=red!60!black,title=BEFORE}
+\newtcolorbox{after}{colback=green!5,colframe=green!50!black,title=AFTER}
+\newtcolorbox{why}{colback=orange!5,colframe=orange!70!black,title=WHY WRONG}
+\newtcolorbox{insight}{colback=blue!5,colframe=blue!60!black,title=KEY INSIGHT}
+\newtcolorbox{warn}{colback=yellow!8,colframe=yellow!50!black,title=WARNING}
+\title{Proof audit report: C-05 (R2 with identity-bound actions)}
+\author{ARIS /proof-checker, D-012 budget (4 Codex calls, gpt-6-astra, xhigh; round 3 with the user's OK)}
+\date{2026-11-08}
+\begin{document}
+\maketitle
+
+\section{Overview}
+Target: \texttt{research/proofs/C-05\_r2\_identity\_bound\_actions/main.tex}. Round 1: two fresh calls (pass A Groups A+B, thread 01a1ba38; pass B Groups C+D, thread 01a1ba4d), both FAIL. Round 2: one fresh call (thread 01a1ba67), fix re-review and Phase 3.5, \emph{not blind}; all round-1 FATAL/CRITICAL closed, raw verdict FAIL for a new CRITICAL (N1) and a MAJOR (N2), fixed by the executor afterwards. Round 3 (thread 01a1bc4f, user's OK): N1--N5 closed, raw verdict PASS; one new MAJOR (R3-01), verified against simpn's code and fixed afterwards, not re-reviewed. appliedCaps on every call: \texttt{features.multi\_agent forced false}. \textbf{Acceptance gate: PASS}.
+
+\begin{longtable}{>{\raggedright}p{0.9cm}>{\raggedright}p{1.6cm}>{\raggedright}p{2.6cm}>{\raggedright}p{2.9cm}>{\raggedright\arraybackslash}p{6.3cm}}
+\toprule
+Id & Severity & Status/impact & Strategy & Issue (outcome)\\\midrule
+M1 & FATAL & INVALID/GLOBAL & STRENGTHEN (state) & simpn's horizon reads absolute time; counted state had none (closed: $t$ in state)\\
+M2 & FATAL & INVALID/GLOBAL & WEAKEN\_CLAIM & simpn's $10^{-9}$ tolerances (closed: exact-time M1)\\
+M3 & CRITICAL & UNJUSTIFIED/GLOBAL & ADD\_DERIVATION & quantifier mismatch decision vs all configurations (closed: $\mathcal Y_1$)\\
+M4 & CRITICAL & UNJUSTIFIED/GLOBAL & ADD\_DERIVATION & image Borel, section in domain (closed: $\mathcal Z_1$ with capacities)\\
+M5 & CRITICAL & INVALID/LOCAL & STRENGTHEN & thm:sym lacked $\bot$ preservation (closed: (S0))\\
+M6 & CRITICAL & INVALID/LOCAL & ADD\_DERIVATION & pooled mask without $\bot$ (closed)\\
+M7 & CRITICAL & INVALID/LOCAL & ADD\_DERIVATION & stale first-interval count (closed)\\
+M8 & CRITICAL & INVALID/LOCAL & correct witness & prop:neces resource status (closed)\\
+M9 & rejected & --- & --- & clock restore omitted from excerpt (rejection accepted)\\
+M10 & MAJOR & UNJUSTIFIED/LOCAL & WEAKEN\_CLAIM & value-$0$ $\ne$ postpone (closed)\\
+M11--M18 & MINOR & various & wording/derivation & polling, cap, measurability, notation, scope, paper discrepancies (closed; M16 via N4)\\
+N1 & CRITICAL & INVALID/GLOBAL & ADD\_DERIVATION & horizon reward sign (closed, round 3)\\
+N2 & MAJOR & UNCLEAR & ADD\_DERIVATION & resource readiness (closed, round 3)\\
+N3--N5 & MINOR & UNCLEAR/OVERSTATED & reviewer wording & $\dagger$ extension; scope (closed, round 3)\\
+R3-01 & MAJOR & UNJUSTIFIED/LOCAL & STRENGTHEN (labels, Iso) & Observation takes the first idle chair by time-stamp order, a deleted field; F2 false as stated (fixed: lane order, chair rank; not re-reviewed)\\
+\bottomrule
+\end{longtable}
+
+\section{Fixes}
+\subsection*{M1, M2: what ``simpn's Fig.~1'' means}
+\begin{before}F2 described simpn's \texttt{step} literally; the counted state had no time; M1 was read with exact time.\end{before}
+\begin{why}The step stops at \texttt{clock > 480}, which reads absolute time (wb patient at $t=0$ vs $t=479$). simpn's availability test and drain accept $10^{-9}$ tolerance, so a scheduled token with $\delta<10^{-9}$ is assignable and an arrival within $10^{-9}$ fires in the drain.\end{why}
+\begin{after}M1 = simpn under (I1) exact time, (I2) no 200-firing cap, (I3) $t$ in the state, (I4) inert pending assignments dropped. $\varphi_1(y)=(t,\sum_c\delta_{\mathrm{prof}_y(c)})$. Conformance of simpn to M1 is an open risk.\end{after}
+
+\subsection*{M3, M4: the configuration space}
+\begin{after}Definition def:f1conf fixes $\mathcal Y_1$ (single references, no case--case references, admissible elapsed times, no pending assignment, and after N2 readiness of stamps). Lemma f1inv(i): $\varphi_1(\mathcal Y_1)=\mathcal Z_1$, capacities lab $\le1$, Onc $\le2$, Ph $\le6$, Ch $\le20$. Complete invariant and masks hold on all of $\mathcal Y_1$; the canonical section lands in $\mathcal Y_1$.\end{after}
+
+\subsection*{N1: horizon accounting}
+\begin{why}Reviewer: crossing the horizon by an arrival gives cost $1\cdot u+2(480-479-u)<0$; a start at $t=481$ gives cost $-1$.\end{why}
+\begin{after}The first case came from the executor's abridged excerpt: the verbatim \texttt{\_advance\_to\_decision\_epoch\_with\_cost} returns right after the firing that crosses $480$, with that interval charged in full at the pre-firing count (simpn's convention, C-02); the top-of-loop subtraction runs only if the clock exceeds $480$ on entry. The text now states this. The second case is real and excluded: $t\in[0,480]$ in $\mathcal Y_1$, $\mathcal Z_1$; then $R\le0$.\end{after}
+\begin{after}Round 3 re-derived both from the verbatim code: from $t\le480$ the top-of-loop branch is unreachable and every charged term is non-negative; $t=480$ is in $\mathcal Y_1$; $d=0$ gives $\mathsf{wb}$, not $\mathsf{sch}(0)$. Closed.\end{after}
+
+\subsection*{R3-01: the chair lane order}
+\begin{why}simpn's \texttt{event\_bindings} returns the first binding of a breadth-first search over markings sorted by time stamp, so Observation takes the earliest-stamped idle chair. With $c\in\mathsf w(\mathsf{std})$, $o\in\mathsf{wo}$ and $a=\mathrm{as}(\mathrm{Std},c,\mathsf{ch1})$, swapping the stamps of ch1 and ch2 changes $\Pr(\tau=0)$ from $\tfrac12$ to $0$, although $\varphi_1$ deletes the stamps.\end{why}
+\begin{after}Configurations carry the lane order of the idle chairs; isomorphisms preserve it; chair-assignment labels carry the chair's rank $\rho$. $\varphi_1$ is unchanged. Fix made after the last call, not re-reviewed.\end{after}
+
+\begin{insight}No reviewer found a counterexample to the Fig.~2 results (thm:f2: R2 with state-dependent labels on C-03's model for any non-atomic durations; prop:f2pool: pooled oncologists), to prop:con2 or to thm:sym as revised. Every FATAL and CRITICAL issue concerned how faithfully the Fig.~1 model M1 describes simpn's code, or the hypothesis list of the general criterion.\end{insight}
+
+\section{Proof-obligation diff}
+Before: Fig.~1 configuration space undefined; (S2), (S3) discharged only at decision configurations; image of $\varphi_1$ not shown Borel; $\bot$ preservation missing from thm:sym; horizon, tolerances, cap and reward details of simpn not modelled. After: $\mathcal Y_1$, $\mathcal Z_1$ explicit; all combinatorial hypotheses of thm:sym proved on $\mathcal Y_1$; (S0) added; M1's idealizations listed; dynamic content isolated in F1 (closure) and F2 (equivariance), both assumptions supported by inspection.
+
+\section{Summary}
+\textbf{Proven}: Fig.~2, any independent non-atomic durations: counted states $\psi_{12}$ and $\varphi$ with labels $((k,\alpha),o)$, $(k,o)$ are SMDP homomorphisms (one-step and policy-conditioned); pooled oncologists with labels $(k,\mathsf{Onc})$ when laws coincide; Con aggregates to a transportation constraint; the symmetry criterion thm:sym. Fig.~1: masks, decision moment, complete invariant and label transitivity on $\mathcal Y_1$ (prop:f1mask, lem:f1inv); the examination label must carry the drug-branch state (prop:neces).\\
+\textbf{Assumed}: C-03 E1--E6 (Fig.~2); F1, F2 for M1 (Fig.~1).\\
+\textbf{Not re-reviewed}: the R3-01 fix (an optional round 4 needs the user's OK).\\
+\textbf{Open}: formal M1 and the coupling proof; simpn conformance to M1; Markov property of M1 under admissible policies; per-place counting non-exactness (not proved); Fig.~1 state counts.
+\end{document}

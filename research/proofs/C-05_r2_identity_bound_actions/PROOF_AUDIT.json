@@ -1,0 +1,148 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "gate_passed_major_fix_not_rereviewed",
+  "summary": "C-05: round 1 (2 Codex calls, xhigh) FAIL, 2 FATAL + 6 CRITICAL, all fixed; round 2 (1 call) closed them and raised N1 (CRITICAL) and N2 (MAJOR); round 3 (1 call, user's OK) closed N1-N5, raw verdict PASS, and raised R3-01 (MAJOR: Observation takes the first idle chair by deleted timestamp order, so F2 was false on Y_1). R3-01 verified against simpn event_bindings/bfs and fixed after the last call (lane order of idle chairs, chair rank in labels), not re-reviewed. Fig. 2 (thm:f2, prop:f2pool), prop:con2, thm:sym unconditional; Fig. 1 thm:f1 conditional on F1, F2. Acceptance gate PASS.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:9f168ebc5cf1bb658a3565b72287c5b1e3ab38326b223539f83507f296369016 (round 3 input)",
+    "main.tex_final": "sha256:f314f4b6aac5f93ee9980636edf0cf0e73413f394f3beabee7bd93b1ba78f59b"
+  },
+  "trace_path": "research/proofs/C-05_r2_identity_bound_actions/PROOF_AUDIT.md",
+  "thread_id": "01a1bc4f-2a64-7993-96eb-aebc73dd2fc6",
+  "round1_thread_ids": [
+    "01a1ba38-e602-7a82-9c46-f2f51144a10f",
+    "01a1ba4d-8704-7401-b9d3-cf5a424a6ff9"
+  ],
+  "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
+  "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
+  "raw_reviewer_verdict_round2": "FAIL",
+  "phase_3_5": "inside the round-2 and round-3 calls, not blind (D-012); round 3 authorized by the user",
+  "acceptance_gate": "PASS",
+  "generated_at": "2026-11-08T12:00:00Z",
+  "details": {
+    "theorems_audited": 9,
+    "issues": [
+      {
+        "id": "M1",
+        "severity": "FATAL",
+        "category": "reference_mismatch",
+        "location": "main.tex M1, F2, thm:f1",
+        "note": "horizon reads absolute time; time added to the state (I3); closed"
+      },
+      {
+        "id": "M2",
+        "severity": "FATAL",
+        "category": "reference_mismatch",
+        "location": "main.tex M1, prop:f1mask, prop:neces",
+        "note": "simpn 1e-9 tolerances; claim restricted to exact-time M1 (I1); closed"
+      },
+      {
+        "id": "M3",
+        "severity": "CRITICAL",
+        "category": "quantifier",
+        "location": "main.tex F1, lem:f1inv, prop:f1mask",
+        "note": "configuration space def:f1conf; closed"
+      },
+      {
+        "id": "M4",
+        "severity": "CRITICAL",
+        "category": "regularity",
+        "location": "main.tex def:f1lab, thm:f1 (S7)",
+        "note": "Z_1 with capacities; section in domain; closed"
+      },
+      {
+        "id": "M5",
+        "severity": "CRITICAL",
+        "category": "logic",
+        "location": "main.tex thm:sym",
+        "note": "(S0) postpone preservation; closed"
+      },
+      {
+        "id": "M6",
+        "severity": "CRITICAL",
+        "category": "insufficient_assumption",
+        "location": "main.tex def:f2pool",
+        "note": "postpone in pooled mask; closed"
+      },
+      {
+        "id": "M7",
+        "severity": "CRITICAL",
+        "category": "reference_mismatch",
+        "location": "main.tex M1 reward",
+        "note": "stale n_before first interval; closed"
+      },
+      {
+        "id": "M8",
+        "severity": "CRITICAL",
+        "category": "dimension_tracking",
+        "location": "main.tex prop:neces",
+        "note": "r' busy; closed"
+      },
+      {
+        "id": "M9",
+        "severity": "rejected",
+        "category": "excerpt",
+        "location": "main.tex prop:neces",
+        "note": "clock restore omitted from excerpt; reviewer accepted the rejection"
+      },
+      {
+        "id": "M10",
+        "severity": "MAJOR",
+        "category": "reference_mismatch",
+        "location": "main.tex sec. 3",
+        "note": "value-0 not identified with postpone; closed"
+      },
+      {
+        "id": "M11-M18",
+        "severity": "MINOR",
+        "category": "various",
+        "location": "various",
+        "note": "closed (M16 via N4, closed in round 3)"
+      },
+      {
+        "id": "N1",
+        "severity": "CRITICAL",
+        "category": "boundary",
+        "location": "main.tex M1 reward, def:f1conf, F1, F2",
+        "note": "horizon reward sign; (i) abridged excerpt, verbatim code charges the crossing interval in full; (ii) t > 480 excluded; fixed, closed in round 3"
+      },
+      {
+        "id": "N2",
+        "severity": "MAJOR",
+        "category": "definition",
+        "location": "main.tex def:f1conf",
+        "note": "readiness condition (e); fixed, closed in round 3"
+      },
+      {
+        "id": "N3",
+        "severity": "MINOR",
+        "category": "definition",
+        "location": "main.tex def:hom",
+        "note": "dagger extension; reviewer wording; closed in round 3"
+      },
+      {
+        "id": "N4",
+        "severity": "MINOR",
+        "category": "scope",
+        "location": "main.tex rem:simpnlabels",
+        "note": "reviewer wording; closed in round 3"
+      },
+      {
+        "id": "N5",
+        "severity": "MINOR",
+        "category": "scope",
+        "location": "main.tex Corrections",
+        "note": "necessity not claimed; closed in round 3"
+      },
+      {
+        "id": "R3-01",
+        "severity": "MAJOR",
+        "category": "hidden_assumption",
+        "location": "main.tex Remark inspect, F2, def:f1conf, def:f1prof, def:f1lab",
+        "note": "Observation takes first idle chair by timestamp order (deleted); verified against simpn simulator.py event_bindings/bfs; fixed by lane order + chair rank; NOT re-reviewed"
+      }
+    ]
+  },
+  "round2_thread_id": "01a1ba67-3437-79c0-a1a7-0c0a6712e2ee",
+  "raw_reviewer_verdict_round3": "PASS"
+}

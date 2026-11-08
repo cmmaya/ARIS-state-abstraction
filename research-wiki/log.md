@@ -56,3 +56,6 @@ _Append-only timeline._
 - `2026-11-08T07:17:09Z` add_claim: updated claim:paper_abstraction_not_exact [status=unproven] prov=research/checklist.md C-33 (no proof folder yet)
 - `2026-11-08T07:20:16Z` C-04 enrichment + D-013 confirmed by user (2026-11-08): claims c03, c04 and idea updated; edges c04->idea (supports), c04->buchholz2017 (extends)
 - `2026-11-08T07:20:40Z` removed edge c04->buchholz2017 (extends): overlap not established, C-18 open
+- `2026-11-08T09:22:40Z` add_claim: added claim:c05-r2-fig2-identity-bound-actions [status=verified] prov=research/proofs/C-05_r2_identity_bound_actions/PROOF_AUDIT.md
+- `2026-11-08T09:22:40Z` add_claim: added claim:c05-r2-fig1-identity-bound-actions [status=unproven] prov=research/proofs/C-05_r2_identity_bound_actions/PROOF_AUDIT.md
+- `2026-11-08T18:17:09Z` C-05 round 3: gate PASS; Fig. 1 claim updated (R3-01: chair lane order and rank in labels)

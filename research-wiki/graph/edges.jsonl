@@ -35,3 +35,4 @@
 {"from": "claim:c04-r3b-phase-type-exact", "to": "gap:G1", "type": "addresses_gap", "evidence": "C-04: zero-loss guarantee for R3b, relative to the phase-augmented PH model only", "added": "2026-11-08T07:04:54Z"}
 {"from": "claim:level1_horizon_independent", "to": "paper:dijkman2026_bpmnopt_conceptual_modeling", "type": "uses", "evidence": "C-02 main.tex: Fig. 2 flow-time objective, H = 200; simpn bpmnopt horizon convention (cor:simpn)", "added": "2026-11-08T07:04:55Z"}
 {"from": "claim:c04-r3b-phase-type-exact", "to": "idea:language_derived_abstraction_levels", "type": "supports", "evidence": "C-04 proves Level 1 rule R3b (zero loss on the PH model), closing phase A's R3b item", "added": "2026-11-08T07:20:15Z"}
+{"from": "claim:c05-r2-fig2-identity-bound-actions", "to": "claim:c03-r3-elapsed-time-exact", "type": "depends_on", "evidence": "claim c05-r2-fig2-identity-bound-actions depends on claim", "added": "2026-11-08T09:22:40Z"}
