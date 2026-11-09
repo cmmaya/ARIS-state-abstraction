@@ -125,6 +125,13 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   - Review breadth comes from the 2 focused passes instead of 3 parallel `ultra` specialists. Single-pass `xhigh` may miss subtle gaps that `ultra` would catch; not measured.
   - Round 2's check of CRITICAL fixes is not blind; PROOF_AUDIT.md says so.
   - Other ARIS deep-audit skills (research-review, kill-argument, experiment-audit, paper-claim-audit, result-to-claim) also run at `xhigh` through the bridge cap.
+- Amendment (user, 2026-11-08, S10):
+  - Context: in C-03, C-04 and C-05, round 1 always found real problems (C-05: 2 FATAL), but round 2 also raised new issues every time, and their fixes went in without any reviewer seeing them (C-03: 1 MINOR; C-04: 2 MINOR; C-05: 1 MAJOR). Round 2's check of FATAL/CRITICAL fixes is not blind.
+  - Blind round 3, only when round 1 found at least one FATAL: 1 fresh call with the full revised proof and the original FATAL/CRITICAL issues as the reviewer stated them, without the executor's fix notes or round-2 output; the reviewer judges whether each issue is resolved. No user OK needed. Record it as the blind Phase 3.5 in PROOF_AUDIT.md.
+  - Diff-only call, when fixes land after the last Codex call: 1 fresh call whose prompt has, per fix, the issue as stated, the before/after excerpt, and the full text of every statement the fix touches; not the whole proof. No user OK needed; it closes the run's "not re-reviewed" list.
+  - Same settings as above (gpt-6-astra, xhigh, read-only, shell off, Codex sub-agents off, material inline). Max 5 Codex calls per run (2 + 1 + 1 blind + 1 diff-only). New issues from either extra call are fixed and listed as not re-reviewed; any call beyond these needs the user's OK.
+  - Not adopted now: a one-off `ultra` calibration of xhigh (sub-agents still off) on a checked proof, and a non-Codex reviewer family for pass B. Both stay optional and need the user's OK.
+  - Consequences: proofs whose last fixes were never re-reviewed (C-03 N1; C-04 N1, N2; C-05 R3-01) can get a diff-only call; that is a separate run and needs to be requested.
 - Links: C-01; research/proofs/C-01_level1_exactness/PROOF_CHECK_STATE.json
 
 ### D-013 · Reading of "operationally known" (BPMN+OPT, paragraph after Def. 2)
