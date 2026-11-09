@@ -1,8 +1,15 @@
 # STATUS
 <!-- Last 3 sessions only, newest first. Written by /stage-summarizer. Older sessions: research/log/. -->
 
-**Resume:** Check the 3 am run of scheduled task c37-proof-migration (C-37: C-01–C-05 to P1–P4; it must keep research/proofs/macros.tex working for C-33), then C-26: decide whether safe-route guarantees are claimed on the PH model only or with a belief over phases (input: C-04 prop:belief), record a D-id; then C-30 (evaluation objective) before experiments.
+**Resume:** C-26: decide whether safe-route guarantees are claimed on the PH model only or with a belief over phases (input: C-04 c04:prop:belief), record a D-id; then C-30 (evaluation objective) before experiments.
 **Stage:** implementation · **Updated:** 2026-11-08
+
+## S9 · 2026-11-08 · C-37: migrate C-01–C-05 to P1–P4
+- Did: deleted scheduled task c37-proof-migration and ran C-37 interactively. C-01–C-05: 128 labels prefixed cNN:, cross-proof references rewritten as labels (also 43 in C-33), shared macros in macros.tex (+\Xe, \del), each main.tex ends with "Scope and open items" with every open item → C-id, results JSONs, five summary.tex. All six main.tex compile clean, no label in two proofs, statement blocks equal HEAD d668747 modulo prefixes (script), summaries match main.tex. No math change, no Codex call. Applied C-01's R4 and C-05's R2 catalog wordings.
+- Files: research/proofs/C-0{1..5}_*/{main.tex,summary.tex,PROOF_AUDIT.md}, research/proofs/C-33_paper_abstraction_not_exact/{main.tex,summary.tex,PROOF_AUDIT.md}, research/proofs/macros.tex, experiments/results/proofs/{c01_level1_exactness,c03_r3_elapsed_time,c04_r3b_phase_type}.json, paper/results.tex, research/{abstraction_rules,checklist,STATUS}.md, research/log/2026-11-08.md, CLAUDE.md
+- Results: proof values moved to JSON (not experiments): C-01 K = 5 Cartesian 324 / 175, reachable 291 / 142 without ⊥ (experiments/results/proofs/c01_level1_exactness.json); C-03 P(τ ≤ 1) 0 vs 0.0238 (c03_r3_elapsed_time.json); C-04 503,424 / 9,065, prop:uniform 0.0003749 (c04_r3b_phase_type.json)
+- Decided/discarded: —
+- Unfinished: C-38 (new, Level 1 on Fig. 1) open; next C-26, then C-30. paper/stage_one_summary.tex has 3 typed numbers (lint, pre-existing).
 
 ## S8 · 2026-11-08 · C-33 proof: paper's abstraction not exact
 - Did: wrote and checked C-33: on C-01's exponential Fig. 2 SMDP, if some oncologist's rate depends on type, no abstraction keeping only type counts and the idle set or count (covers the paper's I ⊆ {1,2}) is even next-state exact, for any surjective state-dependent action relabelling, with or without ⊥, any β, K ≥ 2 or unbounded; paper-label corollary; on-path under an admissible policy. /proof-checker (D-012, 3 Codex calls, xhigh, appliedCaps "features.multi_agent forced false"): round 1 WARN/WARN (2 MAJOR, 6 MINOR, no counterexample), fixed; round 2 closed all, 1 new MINOR fixed verbatim, not re-reviewed; gate PASS. First proof under P1–P4 (created macros.tex, summary.tex, results JSON). Found that the paper's I is the idle set (p. 13), not the count recorded in the rule catalog. Scheduled C-37 as one-shot task c37-proof-migration at 2026-11-09 03:00 (no Codex, no commits).
@@ -17,10 +24,3 @@
 - Results: — (proof only; 3.749e-4 is a closed-form value in main.tex prop:uniform, not an experiment)
 - Decided/discarded: D-013 confirmed by the user (row and entry updated); D-003, D-004 got C-04 update notes
 - Unfinished: C-26 (model-only vs belief over phases) now has C-04's input and needs a D-id; C-05, C-31, C-32, C-33 remain in phase A; C-30 before experiments. Optional: a round-3 Codex call to re-review C-04's N1/N2 wording fixes needs the user's OK (D-012).
-
-## S5 · 2026-11-07 · C-02 proof: horizon and discount independence
-- Did: wrote the C-02 proof (work done before S4, summarized now). Ground and abstract policies generate the same set of abstract-trajectory laws (projection + lift), so any non-negative trajectory cost keeps its optimum and (ε-)optimal abstract policies lift. This covers clipped flow time for every H, β ≥ 0 (incl. H = 200, β = 0), simpn's horizon convention (read from smdp_env.py @8776bf0: pays up to the first event after H), and K-truncation. /proof-checker under D-012 (3 Codex calls, xhigh): round 1 FAIL (1 CRITICAL wording, 3 MAJOR, 2 MINOR), fixed; round 2 PASS, no new issues (not blind). C-02 ticked, wiki claim level1_horizon_independent → verified (R3b excluded). Committed with S4's C-03 work in two commits.
-- Files: research/proofs/C-02_horizon_discount_independence/{main.tex,PROOF_AUDIT.md,PROOF_AUDIT.json,PROOF_CHECK_STATE.json,PROOF_SKELETON.md,proof_audit_report.tex}, research/{checklist,abstraction_rules,STATUS}.md, research/log/2026-11-07.md, research-wiki/claims/level1_horizon_independent.md (+ edges, index, log, query_pack), CLAUDE.md
-- Results: — (proof only)
-- Decided/discarded: —
-- Unfinished: C-04 (R3b phase-type exactness) is next; C-30 (which objective the experiments report: clipped, simpn's convention, or per-patient average cycle time, which C-02 does not cover; also confirm simpn's Fig. 2 timed events are only arrivals and completions) is open.

@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "proof": "research/proofs/C-03_r3_elapsed_time/main.tex",
+    "commit": "d668747 (C-37 migration uncommitted at write time)",
+    "checklist": "C-03",
+    "date": "2026-11-08",
+    "notes": "c03:prop:counter: P(tau <= 1 | x_sigma, a) = (1 - e^{-1/10}) * max(0, min(1, (sigma-1)/2)) on simpn's Fig. 2 laws (arrivals Exp(1/10), o1 x P1 = U(2,4)); value at sigma = 0 and at sigma = 1.5 (= (1 - e^{-1/10})/4). Closed form, not simulation."
+  },
+  "_precision": 4,
+  "counter": {
+    "p_tau_le_one_sigma_zero": 0.0,
+    "p_tau_le_one_sigma_one_half": 0.02379064549101012
+  }
+}

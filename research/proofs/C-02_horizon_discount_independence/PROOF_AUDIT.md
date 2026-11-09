@@ -42,3 +42,13 @@ All 8 issue ids and both notes CLOSED. **Phase 3.5 was not blind**: under D-012 
 - Assumption delta: none on thm:main; B2 narrowed in wording to "clipped" (it always was clipped); a new corollary for simpn's convention.
 
 **Acceptance gate: MET.** Zero open FATAL/CRITICAL; every result has explicit hypotheses and justified interchanges; no asymptotic statements; counterexample pass executed. Verdict **PASS**.
+
+## Migration 2026-11-08 (C-37: proof-to-paper conventions P1–P4)
+- P1: 23 labels prefixed `c02:`; 93 `\ref`s updated; cross-proof references: 53 `\texttt{…}` references to C-01 labels → `\texttt{c01:…}`. State files and logs keep the old names.
+- P2: `\input{../macros.tex}` after the packages; local copies removed: \N \R \Rp \idle \Mom \Exp \Law \dead \noop \Jk (10); local: \cem \Seg \Tr \Qs \Qz \segend.
+- P3: Corrections tagged; scope section c02:sec:scope: inherited A4/A5 → C-31, C-36; simpn's horizon convention and the evaluation metric → C-30; two non-claims (re-used induction; projection per fixed initial law) stated as not needed by any project result.
+- P4: no number of its own: c02:cor:trunc's 324 is C-01's (`\resProofsCZeroOneLevelOneExactnessCartesianStates`), H = 200 is D-007's.
+- S: summary.tex written (c02:thm:main, c02:cor:flow, c02:cor:simpn, c02:cor:trunc); statement blocks copied verbatim (diff-checked).
+- No mathematical change: every theorem/lemma/proposition/corollary/definition/assumption block equals the block at HEAD d668747 once the `cNN:` prefixes are removed, except cross-proof references that were rewritten as labels (checked by script). Not re-reviewed (README: renaming labels and macros needs no re-check; no Codex call, D-012).
+- Compiles clean (pdflatex twice; no undefined or multiply defined references). No label is shared with another research/proofs/*/main.tex.
+- main.tex sha256 after migration: 55fe887a7c7f2ec942abe1375a1461b69e9f2c10a5a6e8572f95b318dd65d95b.

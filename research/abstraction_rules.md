@@ -50,7 +50,7 @@ Level-wide findings: zero loss, and the optimal policy and tabular Q-learning co
 
 ### R2: exchangeability
 - Level: 1 · Route: both · Status: Validated (chairs: pooled, D-009)
-- Syntactic precondition: cases with identical relevant attributes; resources of the same type with identical cond and ptime.
+- Syntactic precondition: cases with identical relevant attributes; resources of the same type with identical cond and ptime. With parallel branches (Fig. 1's AND-join matches on case.id) the case's joint state over its branches counts as a relevant attribute: cases are counted by joint state, which is sufficient (C-05 thm:f1, under F1, F2); per-place counting is not claimed to fail. Actions naming objects are relabelled by a state-dependent map (C-05; wording from C-05's Corrections, applied 2026-11-08 by C-37).
 - Abstraction φ: replace the objects by counts.
 - Parameters: none · ε_R: 0 · ε_T: 0 · Guarantee: zero loss
 - Check on Fig. 2: oncologists φ₁ and φ₂ differ in ptime, so they are not counted. The exact state needs each oncologist's status in {idle, P1, P2}: 324 states (queue cap 5). The paper's (n_P1, n_P2, I) has 144 states and is not exact even with exponential durations (Corrected; proved in C-33, checked 2026-11-08: if some oncologist's rate depends on type, no abstraction that keeps only the type counts and the idle set or count is even next-state exact, for any surjective action relabelling, with or without ⊥).
@@ -81,7 +81,7 @@ Level-wide findings: zero loss, and the optimal policy and tabular Q-learning co
 
 ### R4: reward as a rate
 - Level: 1 · Route: both · Status: Validated
-- Syntactic precondition: Obj is cumulative flow time.
+- Syntactic precondition: Obj is cumulative flow time, accrued within each epoch (each case pays its time in system inside the epoch, simpn's n × dt). Not exact per epoch for a lump-sum cycle time booked at completion (C-01 rem:lump; wording from C-01's Corrections, applied 2026-11-08 by C-37).
 - Abstraction φ: rewrite Obj as −∫ n(u) du, so c.start need not be stored.
 - Parameters: none · ε_R: 0 · ε_T: 0 · Guarantee: zero loss
 - Check on Fig. 2 / Fig. 1: applies to both (flow-time objective).

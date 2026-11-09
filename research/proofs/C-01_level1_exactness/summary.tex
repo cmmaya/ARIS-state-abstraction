@@ -1,0 +1,36 @@
+% Summary of research/proofs/C-01_level1_exactness/main.tex @ d668747 (labels and macros migrated by C-37 on 2026-11-08, not yet committed; update the hash at commit)
+% Results: c01:thm:main, c01:cor:count
+% Uses: research/proofs/macros.tex (\Mom, \Law, \idle, \noop, \N, \Rp, \Jk). No local macros.
+% Definitions referenced: c01:def:config (ground configurations y=(W,B,e,m): waiting list with labels, types, attributes, ages; oncologist status; elapsed times)
+%   c01:def:step (one SMDP step and the law P^tri_G of (X',tau,R)); c01:def:abstractions (psi_1..psi_4, cumulative R1..R4; phi = psi_4 = (n_1,n_2,b_o1,b_o2))
+%   c01:def:actions (abstract actions, maps g^(j)_x, feasible graphs Gamma_j)
+\begin{theorem}[C-01: exactness of R1--R4 on the Fig.~2 SMDP]\label{c01:thm:main}
+Assume \ref{c01:as:structure}--\ref{c01:as:init} and fix $\beta\ge0$. For each $j\in\{1,2,3,4\}$ there is a probability kernel $Q_{j,\beta}$ on the feasible graph $\Gamma_j$ of Definition~\ref{c01:def:actions} with the following property. For every feasible ground pair $(x,a)$,
+\[
+P^{\mathrm{tri}}_G\big((\psi_j(X'),\tau,R)\in\cdot\mid x,a\big)=Q_{j,\beta}\big(\cdot\mid \psi_j(x),g^{(j)}_x(a)\big),
+\]
+where $R$ is the flow-time reward of Assumption~\ref{c01:as:obj}. Consequently, under every admissible policy, almost surely at every decision epoch with configuration $x$, action $a$ and observed history $\mathcal G_n$,
+\[
+\Law\big(\psi_j(X'),\tau,R\ \big|\ \mathcal G_n\big)=Q_{j,\beta}\big(\cdot\mid \psi_j(x),g^{(j)}_x(a)\big).
+\]
+That is, after R1, after R1--R2, after R1--R3 and after R1--R4 the abstraction is a model-irrelevance abstraction of the SMDP (next abstract state, holding time and reward jointly), with the state-dependent action map $g^{(j)}_x$. In particular this holds for $\varphi=\psi_4$, $\varphi(y)=(n_1,n_2,b_{o_1},b_{o_2})$, with abstract actions $(k,o)$.
+\end{theorem}
+
+\begin{corollary}[324 states at $K=5$; D-010]\label{c01:cor:count}
+Fix $K\in\N$. Let the $K$-truncated model be the Fig.~2 model whose initial configuration has $W_k\le K$ for both $k$, and in which an arrival of type $k$ that finds $W_k\ge K$ waiting is lost (the arrival clock still restarts). On that model the conclusion of Theorem~\ref{c01:thm:main} holds for every $\psi_j$. The set $\{0,\dots,K\}^2\times\{\idle,1,2\}^2$ is invariant: it contains $\varphi$ of the configuration at every time. It has $(K+1)^2\cdot 9$ elements, i.e.\ $324$ at $K=5$. Of these, $((K+1)^2-1)\cdot 5$ satisfy $\Mom$, i.e.\ $175$ at $K=5$. These are Cartesian counts, not reachability counts.
+\end{corollary}
+
+% Assumptions: c01:as:structure (A1): Fig. 2 with one activity, two oncologists, two patient types, unbounded queues (D-010).
+%   c01:as:exp (A2): exponential interarrival and service times with generic rates mu(o,k), independent innovation streams (D-011).
+%   c01:as:r1 (A3): the patient attribute xi is read by no rate, jump law, Mom, Con or reward (R1 precondition).
+%   c01:as:obs (A4): the policy sees the event history and its own actions, never residual times (D-003; residual part proved in C-03).
+%   c01:as:dec (A5): one assignment per epoch, immediate epochs while Mom holds, optional postpone (simpn's smdp_env; C-36).
+%   c01:as:obj (A6): accrual form of discounted flow time, any beta >= 0.
+%   c01:as:init (A7): finitely many initial patients, innovations independent of the initial information, exponential initial residuals.
+% Proof sketch: c01:prop:ground: by the race lemma (c01:lem:race) and an invariant on unused innovations, the conditional law of the next epoch given the
+%     observed history is the controlled kernel P_G(.|x,a); its rates and event weights never read elapsed times or ages (R3's content).
+%   c01:lem:r4: Tonelli turns the per-case flow time into -int e^{-beta u} n(Y(u)) du (R4).
+%   c01:lem:lump: a jump--hold SMDP is lumpable under psi if rates, jump kernel, Mom, n and action effects factor through psi (L0)-(L5).
+%   c01:thm:main checks (L0)-(L5) for psi_1..psi_4 in turn; R1 enters only through int nu_k(dxi) = 1.
+%   c01:cor:count: with arrivals lost at W_k = K the same proof applies; Cartesian count (K+1)^2*9 and ((K+1)^2-1)*5 decision states.
+% Scope: Fig. 2, exponential durations only (not simpn's uniform ones); accrual reward, not lump-sum at completion (c01:rem:lump); rules in the order R1->R4; exactness, not minimality; 324 is Cartesian (291 reachable without postpone, C-36). Numbers: \resProofsCZeroOneLevelOneExactness... (experiments/results/proofs/c01_level1_exactness.json).

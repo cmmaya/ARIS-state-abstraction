@@ -106,3 +106,13 @@ Codex calls in this run: 3 (round 1: 2; round 2: 1). No round 3, no separate bli
 - Assumed: E1–E6; Interpretation I of "operationally known"; simpn satisfies E2/E6 (not verified).
 - Open (outside C-03's done-when): C-01's A4 full-history part stays an assumption; whether O_t determines C-01's φ (which type each oncologist serves) is unchecked.
 - main.tex sha256 (final): e764977f7cc96e17328afd93f783392d7cd679688bdde9c0904b948eb7688a73. Compiles cleanly (pdflatex ×2, 14 pages).
+
+## Migration 2026-11-08 (C-37: proof-to-paper conventions P1–P4)
+- P1: 29 labels prefixed `c03:`; 123 `\ref`s updated; cross-proof references: 8 quoted references (``R4'', ``ground controlled kernel'', ``race'', ``lumpability'') → `\texttt{c01:…}`, plus the Sources line; definition titles "C-01 Definition 2/3" (numbers were off by one) → `\texttt{c01:def:config}`, `\texttt{c01:def:dyn}`. State files and logs keep the old names.
+- P2: `\input{../macros.tex}` after the packages; local copies removed: \N \R \Rp \idle \Mom \Exp \Law \dead \noop \Jk \del \Xe (12; \del and \Xe moved to macros.tex, shared with C-05).
+- P3: Corrections tagged (latency wording: catalog already updated; Interpretation I and Fig. 3 settled by D-013; A4 → C-31); scope section c03:sec:scope: D-013, C-31 (twice), C-36, C-32, C-38 (new).
+- P4: experiments/results/proofs/c03_r3_elapsed_time.json (c03:prop:counter: 0 at σ = 0, 0.0238 at σ = 1.5) → `\resProofsCZeroThreeRThreeElapsedTime…`
+- S: summary.tex written (c03:prop:latent, c03:thm:r3, c03:cor:info, c03:prop:counter, c03:prop:residual); statement blocks copied verbatim (diff-checked).
+- No mathematical change: every theorem/lemma/proposition/corollary/definition/assumption block equals the block at HEAD d668747 once the `cNN:` prefixes are removed, except cross-proof references that were rewritten as labels (checked by script). Not re-reviewed (README: renaming labels and macros needs no re-check; no Codex call, D-012).
+- Compiles clean (pdflatex twice; no undefined or multiply defined references). No label is shared with another research/proofs/*/main.tex.
+- main.tex sha256 after migration: 7f2221dd32e8d6b67b92be018f0039bd7e95a3b9d95524810271b148ab0b2494.

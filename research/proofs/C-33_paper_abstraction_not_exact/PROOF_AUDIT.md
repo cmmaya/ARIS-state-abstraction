@@ -46,3 +46,7 @@ Thread `01a1bcf8-59fa-7b42-baf8-9e4f4b11b5ce`. Raw verdict **WARN**.
 
 ## Effort that ran
 `model_reasoning_effort: xhigh` on all 3 calls; appliedCaps `features.multi_agent forced false`. No round 3, no blind review, no render gate (D-012).
+
+## Post-audit edit 2026-11-08 (C-37 migration of C-01)
+- 43 `\texttt{…}` references to C-01 labels renamed to C-01's new prefixed labels (`\texttt{def:config}` → `\texttt{c01:def:config}`, …), in main.tex and in the c33:cor:paper block of summary.tex. Wording only, no mathematical change, not re-reviewed. Compiles clean with the extended macros.tex.
+- main.tex sha256 now 79633384a14606ead769aaae1efef406c269f1b94429cc871dfc7aa943467ea2.

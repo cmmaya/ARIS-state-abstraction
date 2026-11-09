@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "proof": "research/proofs/C-04_r3b_phase_type/main.tex",
+    "commit": "d668747 (C-37 migration uncommitted at write time)",
+    "checklist": "C-04",
+    "date": "2026-11-08",
+    "notes": "c04:cor:count: Cartesian counts of the K-truncated PH model for the moment-matched Erlang instance (m_A = 1; orders 27, 48, 75, 108 for o1xP1, o1xP2, o2xP1, o2xP2): 36*76*184 states, 35*259 decision states; not reachability counts. c04:prop:uniform: P(o1 idle in X', tau <= 2) under Erlang(27, rate 9) service, a quadrature value (re-computed 2026-11-08 by Simpson's rule, 2e5 intervals: 3.74862e-4); under U(2,4) it is 0. Only positivity is used in the proof. C-20 (RQ1) must reproduce the counts and cite this file instead of a second JSON."
+  },
+  "_format": {"uniform.p_idle_tau_le_two_erlang": ".7f"},
+  "K": 5,
+  "erlang_orders": {"o1_p1": 27, "o1_p2": 48, "o2_p1": 75, "o2_p2": 108},
+  "cartesian": {
+    "states": 503424,
+    "decision_states": 9065
+  },
+  "uniform": {
+    "p_idle_tau_le_two_erlang": 0.00037486226454015557,
+    "p_idle_tau_le_two_uniform": 0
+  }
+}

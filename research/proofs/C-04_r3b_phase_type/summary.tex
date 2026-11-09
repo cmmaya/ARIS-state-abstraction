@@ -1,0 +1,77 @@
+% Summary of research/proofs/C-04_r3b_phase_type/main.tex @ d668747 (labels and macros migrated by C-37 on 2026-11-08, not yet committed; update the hash at commit)
+% Results: c04:prop:markov, c04:thm:r3b, c04:cor:count, c04:prop:belief, c04:prop:obs, c04:prop:uniform
+% Uses: research/proofs/macros.tex (\Mom, \Law, \Exp, \idle, \noop, \dead, \Jk, \N, \R, \Rp); local symbols to define in the paper: \PH (= \mathrm{PH}), \one (= \mathbf 1), \hY (= \hat{\mathcal Y}), \hy, \hx, \hk (= \hat y, \hat x, \hat\kappa), \hG (= \hat{\mathcal G}), \hH (= \hat{\mathcal H}), \Fam (= \mathsf F).
+% Definitions referenced: c04:def:ph (phase-type facts; phase belief b_f(a)), c04:def:config (phase-augmented configurations), c04:def:dyn, c04:def:kappa, c04:def:step (PH model step with random action effect), c04:def:info (phase-informed and history-only information), c04:def:r3b (R3b: delete running-clock elapsed times, keep phases)
+\begin{proposition}[Claim (1): the phase-augmented configuration is a Markov state]\label{c04:prop:markov}
+Assume \ref{c04:as:structure}--\ref{c04:as:dec}, \ref{c04:as:init}(a)(b), and fix a phase-informed admissible policy (in particular, any history-only admissible policy). Then:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Phase-level invariant.)} For every $\ell$, conditionally on $\hH_\ell$ the remaining phase paths of the clocks running in $\hat Y^\ast_\ell$ are independent phase chains started at the phases recorded in $\hat Y^\ast_\ell$; the unused innovations (re-indexed tails beyond the $\hH_\ell$-measurable counters of consumed interarrival paths, service paths per family, marks and policy draws) have their original laws and are independent of each other, of the remaining paths and of $\hH_\ell$.
+\item \emph{(Controlled kernel.)} On the event that an $n$-th decision is taken, with augmented configuration $\hx$ and action $a=a_n$,
+\[
+\Law(\text{stopped sequence up to the next decision epoch}\mid\hG^{\mathrm d}_n)=\hat P(\cdot\mid\hx,a)\quad\text{a.s.}
+\]
+\item Every bounded time interval contains finitely many transition points a.s.
+\end{enumerate}
+In words: the law of the future given the entire phase-informed past depends on that past only through the current phase-augmented configuration and the action. Elapsed times are carried in $\hx$; the race weights do not read them, and they are only advanced by the flow (Definition~\ref{c04:def:kappa}).
+\end{proposition}
+
+\begin{theorem}[Claim (2): R3b is exact on the PH model]\label{c04:thm:r3b}
+Assume \ref{c04:as:structure}--\ref{c04:as:init}(a)(b) and fix $\beta\ge0$. For $\psi\in\{\psi_{\mathrm{R3b}},\varphi_{\mathrm{PH}}\}$ there is a probability kernel $Q^\psi_\beta$ on the corresponding feasible graph such that, for every $\hx$ with $\Mom(\hx)$ and every $a\in A(\hx)$,
+\[
+\hat P^{\mathrm{tri}}\big((\psi(\hat X'),\tau,R)\in\cdot\mid\hx,a\big)=Q^\psi_\beta\big(\cdot\mid\psi(\hx),g_{\hx}(a)\big),
+\]
+and the law of the stopped abstract sequence is a function of $(\psi(\hx),g_{\hx}(a))$. Consequently, under every phase-informed admissible policy (hence also under every history-only admissible policy), almost surely at every decision epoch,
+\[
+\Law\big(\psi(\hat X'),\tau,R\mid\hG^{\mathrm d}_n\big)=Q^\psi_\beta\big(\cdot\mid\psi(\hx),g_{\hx}(a)\big),
+\]
+with $R$ the flow-time reward of Assumption~\ref{c04:as:obj}. That is, on the PH model, merging configurations that differ only in elapsed times while keeping the phase index is a model-irrelevance abstraction of the SMDP (next abstract state, holding time and reward jointly), and so is its combination with R1, R2 and R4.
+\end{theorem}
+
+\begin{corollary}[State count at $K=5$; D-004, D-010]\label{c04:cor:count}
+Fix $K\in\N$ and let the $K$-truncated PH model be the model of Theorem~\ref{c04:thm:r3b} whose initial configuration has $W_k\le K$ for both $k$ and in which an arrival of type $k$ that finds $W_k\ge K$ is lost (the arrival clock still restarts from $\alpha_{\mathsf A}$). On that model the conclusions of Theorem~\ref{c04:thm:r3b} hold, and the set $\{0,\dots,K\}^2\times\hat{\mathcal B}_{o_1}\times\hat{\mathcal B}_{o_2}\times[m_{\mathsf A}]$ is invariant. It has
+\[
+(K+1)^2\,\Big(1+\textstyle\sum_km_{(o_1,k)}\Big)\Big(1+\sum_km_{(o_2,k)}\Big)\,m_{\mathsf A}
+\]
+elements. For the moment-matched Erlang instance ($m_{\mathsf A}=1$; $m_{(o_1,1)}=27$, $m_{(o_1,2)}=48$, $m_{(o_2,1)}=75$, $m_{(o_2,2)}=108$) at $K=5$ this is $36\cdot76\cdot184=503{,}424$, of which $((K+1)^2-1)(76\cdot184-75\cdot183)=35\cdot259=9{,}065$ satisfy $\Mom$. These are Cartesian counts, not reachability counts.
+\end{corollary}
+
+\begin{proposition}[Phase belief under history-only policies]\label{c04:prop:belief}
+Assume \ref{c04:as:structure}--\ref{c04:as:init} (including (c)) and fix a history-only admissible policy. For every transition point $\ell$, conditionally on $\mathcal H_\ell$:
+\begin{enumerate}[label=(\alph*)]
+\item the phases of the clocks running in $\hat Y^\ast_\ell$ are independent, the phase of clock $i$ having law $b_{f_i}(a_i)$, where $f_i$ and $a_i$ are its family and elapsed time in the observed configuration $\varpi(\hat Y^\ast_\ell)$;
+\item conditionally on $\mathcal H_\ell$ and these phases, the remaining phase paths are independent phase chains from them, and the unused innovations have their original laws and are independent of each other, of the paths and of $\mathcal H_\ell\vee\sigma(\text{phases})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Phases are latent; the observable process is C-03's elapsed-time SMDP]\label{c04:prop:obs}
+In the setting of Proposition~\ref{c04:prop:belief}:
+\begin{enumerate}[label=(\alph*)]
+\item For every clock slot $i$ and every $\mathcal H_\ell$-measurable $Z$, on $\{i\text{ running in }\hat Y^\ast_\ell\}$, $\Pr(J_i=Z\mid\mathcal H_\ell)=b_{f_i}(a_i)(\{Z\})\le\max_jb_{f_i}(a_i)_j$. For an Erlang family of order $k\ge2$ and $a_i>0$ the maximum is $<1$ (Lemma~\ref{c04:lem:ph}(d)): the phase is not a function of the information available to a history-only policy.
+\item Conditionally on $\mathcal H_\ell$ the residuals of the running clocks are independent with laws $F_{f_i}^{[a_i]}$, and on the event that an $n$-th decision is taken, with observed configuration $x=\varpi(\hx)$ and action $a$, the conditional law given $\mathcal G^{\mathrm d}_n$ of the observed stopped sequence $(\varpi(\hat Y_0),E_1,\dots,E_N,\varpi(\hat Y_N))$ is C-03's $P_G(\cdot\mid x,a)$ for the non-atomic laws $F_f=\PH(\alpha_f,T_f)$.
+\end{enumerate}
+So, for a history-only policy, the PH model is C-03's elapsed-time SMDP with phase-type laws: the elapsed times are a sufficient statistic for the phase belief, R3 (C-03 Theorem \texttt{c03:thm:r3}) applies to the exponential families only, and by C-03 Lemma \texttt{c03:lem:memo} the elapsed time of a non-exponential phase-type clock (Erlang of order $\ge2$) cannot be deleted by that theorem.
+\end{proposition}
+
+\begin{proposition}[The PH model is not the uniform model]\label{c04:prop:uniform}
+Take Fig.~2 with $F_{\mathsf A}=\Exp(1/10)$. Let $x$ have one waiting type-$1$ patient (label $1$), both oncologists idle, $m=1$, arrival elapsed time $e$, and let $a=(1,o_1)$. Compare the two one-step kernels at $(x,a)$: C-03's $P_G(\cdot\mid x,a)$ with service law U$(2,4)$, and $\hat P(\cdot\mid\hx,a)$ of Definition~\ref{c04:def:step} with service law Erlang$(27,9)$ ($\hx$ is $x$ with the single arrival phase). Let $D$ denote the duration of the new service and $D_{\mathsf A}$ the time to the next arrival. In both kernels the step is not immediate, $\tau=D_{\mathsf A}\sim\Exp(1/10)$ independent of $D$, and $o_1$ is idle in the next state iff $D<D_{\mathsf A}$. Hence
+\[
+\Pr\big(o_1\text{ idle in }X',\ \tau\le2\big)=\int_0^2\Pr(D<t)\,\tfrac1{10}e^{-t/10}\,dt=
+\begin{cases}0,& D\sim\mathrm U(2,4)\ \text{(simpn)},\\ \approx3.749\times10^{-4},& D\sim\text{Erlang}(27,9)\ \text{(PH model)}.\end{cases}
+\]
+So the one-step laws of the two models differ at a feasible pair, although the Erlang law matches the first two moments of U$(2,4)$ exactly.
+\end{proposition}
+
+% Assumptions: c04:as:structure (P1): Fig. 2 structure as in C-01 A1.
+%   c04:as:ph (P2): every duration family f has a phase-type representation (alpha_f, T_f) of order m_f >= 1, driven by independent phase innovations.
+%   c04:as:dec (P3): sequential decisions as C-01 A5; phase changes create no decision epoch.
+%   c04:as:obj (P4): accrual form of flow time, any beta >= 0.
+%   c04:as:init (P5): initial phases and the innovation family (including policy draws) independent as stated in (a)-(c).
+%   c04:as:pol (P6): two policy classes, phase-informed and history-only (information sets in c04:def:info); only history-only policies are implementable under D-013 (c04:sec:scope).
+% Proof sketch: c04:lem:ph (matrix exponentials) and c04:lem:race (race of independent phase chains) give the event step on the phase level.
+%   c04:lem:real and c04:prop:markov: given the phase-informed history, the remaining phase paths are independent chains from the current phases,
+%     so the configuration with phases is Markov (claim 1).
+%   c04:lem:lump (lumpability with random action effects) and c04:thm:r3b: race weights never read elapsed times, so deleting them (with R1, R2, R4) is exact (claim 2);
+%     c04:cor:count gives 503,424 / 9,065 Cartesian states at K = 5 (\resProofsCZeroFourRThreeBPhaseType...).
+%   c04:prop:belief and c04:prop:obs: for history-only policies the phase belief is b_f(a) and the observed process is C-03's elapsed-time SMDP (claim 3).
+%   c04:prop:uniform: one explicit Fig. 2 probability is 0 under U(2,4) and positive (about 3.749e-4) under Erlang(27,9).
+% Scope: Zero loss is relative to the phase-augmented PH reference model, its representation and phase-informed policies; not a guarantee for simpn's uniform model (c04:prop:uniform), no fitting-error bound; phases are latent for history-only policies (C-26); no PH analogue of C-02, no uniformization (C-06), no truncation loss (R7), no minimality.

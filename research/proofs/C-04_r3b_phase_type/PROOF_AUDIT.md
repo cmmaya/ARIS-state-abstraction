@@ -82,3 +82,13 @@ N1: "For every collection of bounded Borel functions G_l on the corresponding ph
 
 ## Post-audit edit (2026-11-08)
 - rem:scope: "D-013 (needs user confirmation)" → "D-013 (confirmed by the user 2026-11-08)". Wording only, no mathematical change, not re-reviewed. Audited main.tex sha256 96e238f1…94ea; current 7c798bae…de0e.
+
+## Migration 2026-11-08 (C-37: proof-to-paper conventions P1–P4)
+- P1: 27 labels prefixed `c04:`; 130 `\ref`s updated; cross-proof references: 12 quoted references to C-01/C-03 results → `\texttt{c01:…}`/`\texttt{c03:…}`, plus the Sources lines. State files and logs keep the old names.
+- P2: `\input{../macros.tex}` after the packages; local copies removed: \N \R \Rp \idle \Mom \Exp \Law \dead \noop \Jk (10); local: \PH \one \hY \hy \hx \hk \hG \hH \Fam.
+- P3: Corrections tagged (R3b wording and k = 1/CV²: catalog already updated); scope section c04:sec:scope: C-26; PH model not in simpn → C-06, C-32; quadrature value → results JSON; standard facts used by name (project convention, not open).
+- P4: experiments/results/proofs/c04_r3b_phase_type.json (K = 5; Erlang orders 27/48/75/108; Cartesian 503,424 / 9,065; c04:prop:uniform 3.749e-4, re-computed 3.74862e-4, vs 0) → `\resProofsCZeroFourRThreeBPhaseType…`
+- S: summary.tex written (c04:prop:markov, c04:thm:r3b, c04:cor:count, c04:prop:belief, c04:prop:obs, c04:prop:uniform); statement blocks copied verbatim (diff-checked).
+- No mathematical change: every theorem/lemma/proposition/corollary/definition/assumption block equals the block at HEAD d668747 once the `cNN:` prefixes are removed, except cross-proof references that were rewritten as labels (checked by script). Not re-reviewed (README: renaming labels and macros needs no re-check; no Codex call, D-012).
+- Compiles clean (pdflatex twice; no undefined or multiply defined references). No label is shared with another research/proofs/*/main.tex.
+- main.tex sha256 after migration: f2b423d4f3dc8b3b24aeb1aeb47294c51ec4b1c17470467d584d9900a3e1e509.

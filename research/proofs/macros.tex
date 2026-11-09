@@ -1,7 +1,8 @@
 % research/proofs/macros.tex -- notation shared by more than one proof (README P2).
 % Loaded by each main.tex with \input{../macros.tex} after its packages.
-% Created 2026-11-08 by C-33 with the symbols C-33 shares with C-01; C-37 extends it
-% while migrating C-01--C-05 (their local duplicates of these macros must be removed then).
+% Created 2026-11-08 by C-33 with the symbols C-33 shares with C-01; extended 2026-11-08 by
+% C-37 (migration of C-01--C-05: their local copies were removed, \del and \Xe added).
+% Users: C-01, C-02, C-03, C-04, C-05, C-33.
 % Do not rename or remove a macro here without updating every main.tex that uses it.
 
 % Number sets
@@ -17,3 +18,7 @@
 \newcommand{\dead}{\dagger}         % cemetery state (no further decision epoch)
 \newcommand{\noop}{\bot}            % postpone action
 \newcommand{\Jk}{J}                 % jump kernel
+
+% Elapsed-time model (C-03; used by C-05)
+\newcommand{\Xe}{\mathfrak X}       % set of exponential duration families (C-03 Assumption E2)
+\newcommand{\del}{\star}            % marker of a deleted elapsed time (R3, C-03 Definition c03:def:r3)

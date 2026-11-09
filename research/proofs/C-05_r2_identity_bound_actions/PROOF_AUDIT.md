@@ -109,3 +109,13 @@ Compile check: clean (18 pages, no errors or undefined references). Final main.t
 Scope of the check: Fig. 2 (thm:f2, prop:f2pool), prop:con2, thm:sym unconditional on C-03's model; Fig. 1 (thm:f1) conditional on F1 and F2, which are supported by code inspection only (C-35).
 
 Counterexamples: found and verified: M1, M2, M4 (literal domain), M5, M7, M12 (round 1), N1 (ii) (round 2), R3-01 (round 3, verified against simpn's binding code); N1 (i) traced to an abridged excerpt. None against thm:f2, prop:f2pool, prop:con2 or thm:sym as revised.
+
+## Migration 2026-11-08 (C-37: proof-to-paper conventions P1–P4)
+- P1: 26 labels prefixed `c05:`; 99 `\ref`s updated; cross-proof references: 26 quoted references to C-01/C-02/C-03 results → `\texttt{c0N:…}`, plus the Sources line and the dependency map. State files and logs keep the old names.
+- P2: `\input{../macros.tex}` after the packages; local copies removed: \N \R \Rp \idle \Mom \Law \dead \noop \del \Exp \Xe (11); local: \Iso \prof \rec \U \Del \BP.
+- P3: Corrections tagged (R2 Fig. 1 catalog wording applied; simpn vs paper Fig. 1 → C-34; Fig. 1 reward → C-30, C-34; value-0 assignments → C-36); scope section c05:sec:scope: F1/F2, conformance and ties → C-35; Markov property of M1 → C-38 (new); Fig. 1 state counts → C-20.
+- P4: no number the paper will quote (supports and laws in statements are model parameters from abstraction_rules.md).
+- S: summary.tex written (c05:thm:f2, c05:prop:f2pool, c05:prop:con2, c05:thm:sym, c05:thm:f1, c05:prop:neces); statement blocks copied verbatim (diff-checked).
+- No mathematical change: every theorem/lemma/proposition/corollary/definition/assumption block equals the block at HEAD d668747 once the `cNN:` prefixes are removed, except cross-proof references that were rewritten as labels (checked by script). Not re-reviewed (README: renaming labels and macros needs no re-check; no Codex call, D-012).
+- Compiles clean (pdflatex twice; no undefined or multiply defined references). No label is shared with another research/proofs/*/main.tex.
+- main.tex sha256 after migration: be059494da109f7e656818dd98e8aafd8a2da59d01441d1669a74a1323b781e7.

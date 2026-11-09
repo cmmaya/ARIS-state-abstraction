@@ -167,3 +167,13 @@ main.tex sha256 after round 3: `1a7df151f4cb26bc2355a9b40a305c6a303622ea459f64af
 **Acceptance gate: MET.** There are zero open FATAL or CRITICAL issues, and no MAJOR. Every theorem has explicit hypotheses discharged in the ledger (PROOF_SKELETON.md, with A7 now carrying the base case). The statement has no O(·)/Θ(·) claims. Counterexample passes ran on every key lemma in rounds 1–3. The final verdict is PASS (`all_proofs_complete`): the raw reviewer verdict was WARN only for R3-N2, which is fixed with the reviewer's own wording. That fix has not been re-reviewed (no further Codex call, D-012).
 
 Residual caveats (not gate issues): A4 observability is assumed pending C-03. The R4 result is for the accrual objective only. The rules are proved in the order R1→R4. 324 is a Cartesian count (291 reachable without ⊥).
+
+## Migration 2026-11-08 (C-37: proof-to-paper conventions P1–P4)
+- P1: 23 labels prefixed `c01:`; 96 `\ref`s updated; cross-proof references: none (C-01 cites no other proof). State files and logs keep the old names.
+- P2: `\input{../macros.tex}` after the packages; local copies removed: \N \R \Rp \idle \Mom \Exp \Law \dead \noop \Jk (10).
+- P3: Corrections items tagged with a status; "Open risks" became `\section{Scope and open items}` (c01:sec:scope): postpone/same-time → C-36; reachable count → C-36, C-20; attributes rewritten at events → C-34; Fig. 1 → C-38 (new), C-16. Observability correction → C-31. R4 catalog wording applied in research/abstraction_rules.md.
+- P4: experiments/results/proofs/c01_level1_exactness.json (K = 5; Cartesian 324 / 175; reachable 324 / 175 with ⊥, 291 / 142 without) → `\resProofsCZeroOneLevelOneExactness…`
+- S: summary.tex written (c01:thm:main, c01:cor:count); statement blocks copied verbatim (diff-checked).
+- No mathematical change: every theorem/lemma/proposition/corollary/definition/assumption block equals the block at HEAD d668747 once the `cNN:` prefixes are removed, except cross-proof references that were rewritten as labels (checked by script). Not re-reviewed (README: renaming labels and macros needs no re-check; no Codex call, D-012).
+- Compiles clean (pdflatex twice; no undefined or multiply defined references). No label is shared with another research/proofs/*/main.tex.
+- main.tex sha256 after migration: 51879551d800785a0189010cf543c51a8c0b1994b7fc605e0c1ebcd60df17938.

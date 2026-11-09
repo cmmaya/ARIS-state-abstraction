@@ -1,0 +1,41 @@
+% Summary of research/proofs/C-02_horizon_discount_independence/main.tex @ d668747 (labels and macros migrated by C-37 on 2026-11-08, not yet committed; update the hash at commit)
+% Results: c02:thm:main, c02:cor:flow, c02:cor:simpn, c02:cor:trunc
+% Uses: research/proofs/macros.tex (\Mom, \Law, \noop, \dead, \Jk, \N, \Rp); local symbols to define in the paper: \cem (= \diamond), \Seg (= \mathcal S), \Tr (= \mathcal T), \Qs (= Q^{\mathrm{seg}}), \Qz (= Q^{\mathrm{ini}}), \segend (= \mathrm{end}).
+% Definitions referenced: c02:def:seg (stopped abstract segment), c02:def:run (ground segments of a run), c02:def:traj (abstract trajectory), c02:def:abs (abstract model and abstract policies, which may depend on abstract history and time)
+\begin{theorem}[C-02: exactness gives policy preservation for every objective of the abstract trajectory]\label{c02:thm:main}
+Assume \ref{c02:as:c01} and fix $j\in\{1,2,3,4\}$ (in particular $\varphi=\psi_4$). Then:
+\begin{enumerate}[label=(\alph*)]
+\item $\{\Law_\pi(\Upsilon):\pi\text{ admissible ground policy}\}=\{\bar P^{\bar\pi}_{\bar\mu_0}:\bar\pi\text{ abstract policy}\}$. More precisely, $\Law_\pi(\Upsilon)=\bar P^{\bar\pi^\pi}_{\bar\mu_0}$ for the projection $\bar\pi^\pi$, and $\Law_{\bar\pi^\uparrow}(\Upsilon)=\bar P^{\bar\pi}_{\bar\mu_0}$ for the lift $\bar\pi^\uparrow$ of any $\bar\pi$.
+\item Let $\mathcal C:\Tr\to[0,\infty]$ be measurable, $V(\pi)=\mathbb E_\pi[\mathcal C(\Upsilon)]$ and $\bar V(\bar\pi)=\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C]$. Then $V(\pi)=\bar V(\bar\pi^\pi)$, $V(\bar\pi^\uparrow)=\bar V(\bar\pi)$, and
+\[
+V^\ast:=\inf_{\pi\text{ admissible}}V(\pi)\;=\;\bar V^\ast:=\inf_{\bar\pi}\bar V(\bar\pi)\quad\text{in }[0,\infty].
+\]
+\item If $\bar V^\ast<\infty$, $\varepsilon\ge0$ and $\bar V(\bar\pi)\le\bar V^\ast+\varepsilon$, then $V(\bar\pi^\uparrow)\le V^\ast+\varepsilon$: the lift of an optimal ($\varepsilon=0$) or $\varepsilon$-optimal abstract policy is optimal or $\varepsilon$-optimal among all admissible ground policies, including those that read attributes, labels, ages, elapsed times and extra time-$0$ information. Conversely, if $V(\pi)\le V^\ast+\varepsilon$ then $\bar V(\bar\pi^\pi)\le\bar V^\ast+\varepsilon$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[C-02 for flow time: $\gamma=1$, $H=200$, and every other $(H,\beta)$]\label{c02:cor:flow}
+Assume \ref{c02:as:c01}, \ref{c02:as:obj}. For every $H\in(0,\infty]$ and $\beta\ge0$, in particular for $H=200$ and $\beta=0$, and for each $j\in\{1,2,3,4\}$:
+\[
+\inf_{\pi\text{ admissible}}J_{H,\beta}(\pi)=\inf_{\bar\pi}\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}],
+\]
+the lift of an optimal (resp.\ $\varepsilon$-optimal) abstract policy for $\mathcal C_{H,\beta}$ is optimal (resp.\ $\varepsilon$-optimal) for $J_{H,\beta}$ among all admissible ground policies, and the projection of an optimal ground policy is optimal for the abstract problem. If $\mathbb E[n(Y_{\mathrm{init}})]<\infty$ and ($H<\infty$ or $\beta>0$), both infima are finite. The same abstraction $\psi_j$ and the same abstract model $(\mathcal Z_j,\bar A_j,\Qs,\bar\mu_0)$ serve all $(H,\beta)$ simultaneously; only the cost functional changes.
+\end{corollary}
+
+\begin{corollary}[simpn's horizon convention]\label{c02:cor:simpn}
+For $\upsilon\in\Tr$ let $T^\ast_H(\upsilon)=\inf\{t_n+S^n_i:\ n\in E(\upsilon),\ 1\le i\le r(\bar\sigma_n),\ t_n+S^n_i>H\}$ ($\inf\emptyset=\infty$), the first event time after $H$, and let $\mathcal C^{\mathrm{sim}}_H$ be $\mathcal C_{H,0}$ of Lemma~\ref{c02:lem:path} with $[0,H)$ replaced by $[0,T^\ast_H(\upsilon))$. Then $\mathcal C^{\mathrm{sim}}_H$ is measurable, and under every admissible policy $\mathcal C^{\mathrm{sim}}_H(\Upsilon)=\int_0^{T^\ast_H}n(Y(u))\,du$ a.s., where $T^\ast_H$ is the first ground event (arrival or service completion) strictly after $H$. Hence the conclusions of Corollary~\ref{c02:cor:flow} hold for $J^{\mathrm{sim}}_H(\pi)=\mathbb E_\pi\int_0^{T^\ast_H}n(Y(u))\,du$, in particular for $H=200$. If $\mathbb E[n(Y_{\mathrm{init}})]<\infty$, then for every admissible $\pi$ and $H<\infty$, $J^{\mathrm{sim}}_H(\pi)\le(\mathbb E[n(Y_{\mathrm{init}})]+\lambda H+1)(H+1/\lambda)<\infty$.
+\end{corollary}
+
+\begin{corollary}[Truncated model, $K=5$; D-010]\label{c02:cor:trunc}
+On the $K$-truncated model of C-01, Corollary \texttt{c01:cor:count} (arrivals of type $k$ that find $W_k\ge K$ are lost), Theorem~\ref{c02:thm:main} and Corollary~\ref{c02:cor:flow} hold verbatim; for $j=4$ the abstract state space is contained in the $(K+1)^2\cdot9$-element set $\{0,\dots,K\}^2\times\{\idle,1,2\}^2$ ($324$ states at $K=5$).
+\end{corollary}
+
+% Assumptions: c02:as:c01 (B1): all of C-01's assumptions A1-A7 for one of the abstractions psi_1..psi_4 of C-01 (c01:def:abstractions).
+%   c02:as:obj (B2): minimize the expected discounted flow time J_{H,beta} over [0,H), H in (0,infty], beta >= 0 (D-007).
+% Proof sketch: No Bellman equation or contraction is used (so beta = 0 and zero-length epochs are allowed).
+%   c02:lem:seg strengthens C-01 to the whole stopped abstract segment, which is beta-free; c02:lem:ini adds the initial segment.
+%   c02:lem:charac: under any admissible ground policy the abstract trajectory is generated by the abstract model with the projected policy.
+%   c02:lem:sel and c02:lem:lift: every abstract policy lifts to an admissible ground policy inducing it (selectors plus randomization).
+%   c02:thm:main: the sets of achievable abstract trajectory laws coincide, so optima and (eps-)optimal policies transfer both ways.
+%   c02:lem:path and c02:lem:finite: flow time over [0,H) is a finite trajectory functional, giving c02:cor:flow; c02:cor:simpn and c02:cor:trunc follow.
+% Scope: Exponential Fig. 2 only, accrual objective (clipped or simpn's convention), not per-patient average cycle time (C-30); abstract policies may use abstract history and time; existence of optimal policies and sufficiency of (z,t)-Markov policies are not claimed; projection per fixed initial law; R3b not covered.

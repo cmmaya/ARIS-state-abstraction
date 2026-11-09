@@ -1,0 +1,54 @@
+% Summary of research/proofs/C-03_r3_elapsed_time/main.tex @ d668747 (labels and macros migrated by C-37 on 2026-11-08, not yet committed; update the hash at commit)
+% Results: c03:prop:latent, c03:thm:r3, c03:cor:info, c03:prop:counter, c03:prop:residual
+% Uses: research/proofs/macros.tex (\Mom, \Law, \Exp, \idle, \noop, \dead, \Jk, \Xe, \del, \N, \Rp). No local macros.
+% Definitions referenced: c03:int:known (Interpretation I = D-013: an event time is operationally known iff fixed by past events or decisions)
+%   c03:def:resid (residual law F^[a]), c03:def:config, c03:def:dyn, c03:def:kappa (inter-event kernel), c03:def:step, c03:def:r3 (R3: delete the elapsed time of every exponential family)
+\begin{proposition}[Part (i): residual times are latent]\label{c03:prop:latent}
+Assume \ref{c03:as:structure}--\ref{c03:as:dec}, \ref{c03:as:init} and fix an admissible policy. At every transition point $\ell$ and for every clock slot $i$ (the arrival clock, or the service clock of $o\in O$), on the $\mathcal G_\ell$-measurable event $\{i\text{ running in }Y^\ast_\ell\}$ let $\rho_i$ be its residual. Then, on that event, $\Law(\rho_i\mid\mathcal G_\ell)=F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$ a.s., a law without atoms, and for every $\mathcal H_\ell$-measurable random variable $Z$ (any quantity computable from the observed history and the policy's randomization),
+\[
+\Pr(i\text{ running in }Y^\ast_\ell,\ \rho_i=Z)=0 .
+\]
+In particular no residual is a function of the information available to the policy, and the residuals are not components of the observable state. If clock $i$ is running and its family is exponential, its conditional law given $\mathcal H_\ell$ is $\Exp(r_{f})$ with $f$ the family; the rate may depend on the history through the observed served type, so this is a conditional law, not independence. For the arrival clock, whose family $\mathsf A$ and rate $r_{\mathsf A}$ are fixed, $\rho_{\mathsf A}$ is independent of $\mathcal H_\ell$ when $\mathsf A\in\Xe$.
+\end{proposition}
+
+\begin{theorem}[C-03: R3 on elapsed time is exact for exponential events]\label{c03:thm:r3}
+Assume \ref{c03:as:structure}--\ref{c03:as:init} and fix $\beta\ge0$. There is a probability kernel $Q_\beta$ on $\Gamma$ such that, for every admissible ground configuration $x$ with $\Mom(x)$ and every $a\in A(x)$,
+\[
+P^{\mathrm{tri}}_G\big((\psi_{\mathrm{R3}}(X'),\tau,R)\in\cdot\mid x,a\big)=Q_\beta\big(\cdot\mid\psi_{\mathrm{R3}}(x),a\big),
+\]
+and the law of the stopped abstract sequence up to the next epoch is a function of $(\psi_{\mathrm{R3}}(x),a)$. Consequently, under every admissible policy, almost surely at every decision epoch with configuration $x$, action $a=a_n$ and observed history $\mathcal G^{\mathrm d}_n$,
+\[
+\Law\big(\psi_{\mathrm{R3}}(X'),\tau,R\mid\mathcal G^{\mathrm d}_n\big)=Q_\beta\big(\cdot\mid\psi_{\mathrm{R3}}(x),a\big).
+\]
+That is, deleting the elapsed time of every exponential event is a model-irrelevance abstraction of the SMDP (next abstract state, holding time and reward jointly), whatever the (non-atomic) laws of the other durations. In particular, for the model with simpn's Fig.~2 laws ($\Xe=\{\mathsf A\}$, uniform examinations) and the independence and initialization structure of Assumptions~\ref{c03:as:dur} and~\ref{c03:as:init}, deleting the time since the last arrival is exact. That simpn's implementation draws its durations and marks with this independence structure is assumed, not verified here (Open risks).
+\end{theorem}
+
+\begin{corollary}[Smaller information sets; what C-03 gives to C-01's A4]\label{c03:cor:info}
+In the setting of Theorem~\ref{c03:thm:r3}, let $\mathcal F$ be any $\sigma$-field with $\mathcal F\subseteq\mathcal G^{\mathrm d}_n$, containing the event that an $n$-th decision is taken, and such that $\psi_{\mathrm{R3}}(x)$ and $a$ are $\mathcal F$-measurable. Then $\Law(\psi_{\mathrm{R3}}(X'),\tau,R\mid\mathcal F)=Q_\beta(\cdot\mid\psi_{\mathrm{R3}}(x),a)$ on that event. The same holds in C-01's setting (its Assumptions A1--A7: all durations exponential) for the identity imported from C-01's main theorem, namely $\Law(\psi_j(X'),\tau,R\mid\mathcal G_n)=Q_{j,\beta}(\cdot\mid\psi_j(x),g^{(j)}_x(a))$ a.s.\ at every decision ($j=1,\dots,4$, cumulative R1$\to$R4, $\mathcal G_n$ the history up to and including $a$), whenever $\psi_j(x)$ and $g^{(j)}_x(a)$ are $\mathcal F$-measurable. The C-01 version does not apply to non-exponential durations.
+\end{corollary}
+
+\begin{proposition}[Deleting the elapsed time of a non-exponential event is not exact on Fig.~2]\label{c03:prop:counter}
+Take simpn's Fig.~2 laws: $F_{\mathsf A}=\Exp(1/10)$, $F_{o_1,1}=\mathrm U(2,4)$, $F_{o_2,1}=\mathrm U(4,6)$. For $\sigma\in[0,2)$ let $x_\sigma$ have one waiting type-1 patient (label $2$), $B_{o_1}=(1,1,\xi,\alpha,\sigma)$, $B_{o_2}=\idle$, $e=0$, $m=2$, and let $a=(2,o_2)$. Then
+\[
+P^{\mathrm{tri}}_G(\tau\le1\mid x_\sigma,a)=(1-e^{-1/10})\cdot\max\Big(0,\min\Big(1,\frac{\sigma-1}{2}\Big)\Big),
+\]
+which is $0$ at $\sigma=0$ and $\tfrac14(1-e^{-1/10})\approx0.0238$ at $\sigma=1.5$. Hence no kernel of $(\psi(x),a)$ reproduces the law of $\tau$ for any abstraction $\psi$ that identifies $x_0$ and $x_{1.5}$, in particular for the deletion of $\sigma_{o_1}$. More generally, if a family $f$ is not exponential, Lemma~\ref{c03:lem:memo} gives an admissible $a$ with $F_f^{[a]}\ne F_f=F_f^{[0]}$, so the hypothesis used in (K1) fails; whether the epoch law then actually differs depends on the model, and the display shows that it does on Fig.~2.
+\end{proposition}
+
+\begin{proposition}[R3 cannot act on residual times; X-008]\label{c03:prop:residual}
+Consider the calendar state of Def.~2, which carries residuals: $\tilde y=(y,\rho)$ with $\rho$ the vector of residuals of the running clocks. From $\tilde y$ the time to the next event is $\min_i\rho_i$, a deterministic function of the state; durations that start later (new services) are drawn when they start. Take $x_{1.5}$ and $a=(2,o_2)$ of Proposition~\ref{c03:prop:counter} ($o_2$ idle, so the pre-action calendar has only the arrival clock and $o_1$'s clock), with pre-action residuals $(\rho_{\mathsf A},\rho_{o_1})=(0.5,\,0.7)$ or $(2,\,0.7)$; $0.7$ lies in the support $(0.5,2.5)$ of $o_1$'s residual at $\sigma=1.5$. The new service of $o_2$ started by $a$ has law $\mathrm U(4,6)$, so it ends after time $4$ a.s. Then $\tau=\max(\rho_{\mathsf A},0.7)$, so $\Pr(\tau\le1)=1$ in the first state and $0$ in the second. The two calendar states differ only in the residual of the \emph{exponential} arrival clock, so deleting that residual is not exact. Memorylessness is a statement about the conditional law of the residual given the elapsed time; it does not make the residual itself irrelevant.
+\end{proposition}
+
+% Assumptions: c03:as:structure (E1): Fig. 2 structure as in C-01 A1 (unbounded queues, D-010).
+%   c03:as:dur (E2): independent non-atomic duration laws F_A, F_{o,k}; X_e is the set of exponential families; innovations indexed by start order.
+%   c03:as:obs (E3): the policy sees the event history and its own actions (as C-01 A4).
+%   c03:as:dec (E4): sequential decisions with immediate epochs, optional postpone (as C-01 A5).
+%   c03:as:obj (E5): accrual form of flow time, any beta >= 0 (as C-01 A6).
+%   c03:as:init (E6): finitely many initial patients; initial information and residuals as in the general form of C-01 A7.
+% Proof sketch: c03:lem:memo: among non-atomic laws, F^[a] = F for all a iff F is exponential. c03:lem:race: the first firing among independent clocks
+%     leaves the others independent with updated residual laws. c03:lem:real and c03:prop:ground propagate this along the observed history:
+%     given what the policy knows, residuals are independent with laws F^[a_i] that depend only on elapsed times.
+%   c03:prop:latent: a quantity with a non-atomic conditional law is not a function of the conditioning information, so residuals are latent.
+%   c03:thm:r3: for exponential families F^[a] = F, so the inter-event kernel does not read their elapsed times; lumpability (c03:lem:lump) gives exactness.
+%   c03:prop:counter and c03:prop:residual: explicit Fig. 2 computations (U(2,4) service; residual-time deletion).
+% Scope: Not claimed: exactness for non-exponential deletions (fails on Fig. 2: 0 vs 0.0238, \resProofsCZeroThreeRThreeElapsedTime...); deletion of residual times (X-008); phase-type R3b (C-04); that simpn satisfies E2/E6 (C-32); the full-history part of C-01 A4 (C-31); Fig. 1 (C-38).

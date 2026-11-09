@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "proof": "research/proofs/C-01_level1_exactness/main.tex",
+    "commit": "d668747 (C-37 migration uncommitted at write time)",
+    "checklist": "C-01",
+    "date": "2026-11-08",
+    "notes": "c01:cor:count (Cartesian counts of the K-truncated abstract space {0..K}^2 x {idle,1,2}^2, proved) and C-01's remark 'Reachable states at K=5' (exhaustive search of the finite abstract graph from the empty system, done during the proof; not a separate script). C-02 c02:cor:trunc quotes the same 324: use these macros. C-20 (RQ1) must reproduce these counts with its enumeration script and cite this file instead of adding a second JSON for them (README P4: one JSON per number). Which reachable count applies to simpn depends on C-36 (postpone action)."
+  },
+  "K": 5,
+  "cartesian": {
+    "states": 324,
+    "decision_states": 175
+  },
+  "reachable": {
+    "with_postpone": {"states": 324, "decision_states": 175},
+    "without_postpone": {"states": 291, "decision_states": 142}
+  }
+}
