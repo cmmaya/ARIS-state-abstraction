@@ -1,8 +1,15 @@
 # STATUS
 <!-- Last 3 sessions only, newest first. Written by /stage-summarizer. Older sessions: research/log/. -->
 
-**Resume:** C-26: decide whether safe-route guarantees are claimed on the PH model only or with a belief over phases (input: C-04 prop:belief), record a D-id; then C-05 (R2 with identity-bound actions) and C-30 (evaluation objective) before experiments.
+**Resume:** Check the 3 am run of scheduled task c37-proof-migration (C-37: C-01–C-05 to P1–P4; it must keep research/proofs/macros.tex working for C-33), then C-26: decide whether safe-route guarantees are claimed on the PH model only or with a belief over phases (input: C-04 prop:belief), record a D-id; then C-30 (evaluation objective) before experiments.
 **Stage:** implementation · **Updated:** 2026-11-08
+
+## S8 · 2026-11-08 · C-33 proof: paper's abstraction not exact
+- Did: wrote and checked C-33: on C-01's exponential Fig. 2 SMDP, if some oncologist's rate depends on type, no abstraction keeping only type counts and the idle set or count (covers the paper's I ⊆ {1,2}) is even next-state exact, for any surjective state-dependent action relabelling, with or without ⊥, any β, K ≥ 2 or unbounded; paper-label corollary; on-path under an admissible policy. /proof-checker (D-012, 3 Codex calls, xhigh, appliedCaps "features.multi_agent forced false"): round 1 WARN/WARN (2 MAJOR, 6 MINOR, no counterexample), fixed; round 2 closed all, 1 new MINOR fixed verbatim, not re-reviewed; gate PASS. First proof under P1–P4 (created macros.tex, summary.tex, results JSON). Found that the paper's I is the idle set (p. 13), not the count recorded in the rule catalog. Scheduled C-37 as one-shot task c37-proof-migration at 2026-11-09 03:00 (no Codex, no commits).
+- Files: research/proofs/C-33_paper_abstraction_not_exact/{main.tex,summary.tex,PROOF_AUDIT.md,PROOF_AUDIT.json,PROOF_CHECK_STATE.json,PROOF_SKELETON.md,proof_audit_report.tex}, research/proofs/macros.tex, experiments/results/proofs/c33_paper_abstraction_not_exact.json, paper/results.tex, research/{checklist,abstraction_rules,STATUS}.md, research/log/2026-11-08.md, research-wiki/{claims/paper_abstraction_not_exact,index,log,query_pack}.md, CLAUDE.md; ~/.claude/scheduled-tasks/c37-proof-migration/SKILL.md
+- Results: closed-form numeric instance (D-011) in experiments/results/proofs/c33_paper_abstraction_not_exact.json: P(one waiting) 0.8421 vs 0.8333 after assigning P1 to o₁; P(both idle) 0.6667 vs 0.6250 under ⊥ (proof values, not experiments)
+- Decided/discarded: — (claim paper_abstraction_not_exact: unproven → verified; H-001 unchanged, value loss still untested)
+- Unfinished: C-37 runs unattended at 3 am; C-20 must report which reading of I simpn implements (144 set vs 108 count); C-26 and C-30 open; S7 (C-05, committed in 8bd8710) has no STATUS entry.
 
 ## S6 · 2026-11-08 · C-04 proof: R3b phase-type exactness; D-013 confirmed
 - Did: wrote the C-04 proof: on the phase-augmented PH model the configuration with phases is Markov; deleting running-clock elapsed times while keeping phases, then R1, R2, R4, is exact; 503,424 / 9,065 states at K = 5; PH ≠ uniform model (prop:uniform); phase belief b_f(a) for history-only policies. /proof-checker under D-012 (3 Codex calls, xhigh): round 1 FAIL (3 CRITICAL, 2 MAJOR, 5 MINOR; no counterexample to thm:r3b), fixed; round 2 closed all, 2 MINOR fixed verbatim, not re-reviewed; gate PASS. C-04 ticked, R3b catalog entry corrected. User confirmed D-013 reading A (only times fixed by past events or decisions are known; a policy can't see simulator-drawn times). Propagated both to brief, D-003/D-004 updates, C-26 input, wiki (claims c03/c04, idea, edge c04→idea), learning K-01–K-04.
@@ -17,10 +24,3 @@
 - Results: — (proof only)
 - Decided/discarded: —
 - Unfinished: C-04 (R3b phase-type exactness) is next; C-30 (which objective the experiments report: clipped, simpn's convention, or per-patient average cycle time, which C-02 does not cover; also confirm simpn's Fig. 2 timed events are only arrivals and completions) is open.
-
-## S4 · 2026-11-07 · C-03 proof: R3 on elapsed time
-- Did: scheduled run c03-proof-run (gate passed: no other run active, C-02 ticked). Quoted BPMN+OPT Def. 2 (p. 8) and wrote the C-03 proof: residuals latent, R3 on elapsed time exact for exponential clocks also with non-exponential other clocks, scope counterexamples. /proof-checker under D-012 (3 Codex calls, xhigh): round 1 FAIL (5 CRITICAL, 3 MAJOR, 4 MINOR), fixed; round 2 closed all, raw WARN for 1 MINOR fixed verbatim; gate PASS. C-03 ticked; C-01 A4 caveat partly discharged. Note: S3 (C-01/C-02 work, 2026-11-06/07) has no STATUS entry; its decisions are in backlog.md as S3. Nothing committed.
-- Files: research/proofs/C-03_r3_elapsed_time/{main.tex,PROOF_AUDIT.md,PROOF_AUDIT.json,PROOF_CHECK_STATE.json,PROOF_SKELETON.md,proof_audit_report.tex}, research/{checklist,backlog,decisions,abstraction_rules,STATUS}.md, research/log/2026-11-07.md, research-wiki/claims/c03-r3-elapsed-time-exact.md (+ index, query_pack), CLAUDE.md
-- Results: — (proof only; P(τ ≤ 1) = 0 vs 0.0238 is a closed-form value in main.tex Prop. counter, not an experiment)
-- Decided/discarded: D-013 (reading of "operationally known"; executor's choice, needs user confirmation)
-- Unfinished: C-04 (R3b phase-type exactness) is next in phase A. New open checks: C-31 (policy information / rest of C-01 A4), C-32 (simpn draws independent). Optional: a round-3 Codex call to re-review C-03's MINOR N1 wording fix needs the user's OK (D-012).

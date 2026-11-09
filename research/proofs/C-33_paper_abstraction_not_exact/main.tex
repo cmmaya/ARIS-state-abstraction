@@ -1,0 +1,236 @@
+% C-id: C-33   Status: checked
+% Links: claim:paper_abstraction_not_exact, H-001, D-011, C-01 (rem. "Paper's abstraction"), R2
+% Assumptions: C-01's exponential Fig. 2 SMDP (C-01 A1, A2, A5; A4 and A7 for the on-path statement), generic rates mu(o,1) != mu(o,2) for some o
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\input{../macros.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% local to C-33
+\newcommand{\Idle}{\mathrm{Idle}}
+\newcommand{\Abar}{\bar{\mathcal A}}
+
+\title{C-33: the paper's abstraction $(n_{P1},n_{P2},I)$ is not an exact abstraction\\ of the exponential Fig.~2 SMDP}
+\author{ARIS project, research/proofs/C-33\_paper\_abstraction\_not\_exact}
+\date{2026-11-08}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+research/checklist.md C-33 (claim, candidate counterexample, requirement that the action map be stated);
+research/decisions.md D-011 (generic exponential rates $\lambda>0$, $p\in(0,1)$, $\mu(o,k)>0$; numeric instance: means $\varphi_1\times$P1 $=3$, $\varphi_1\times$P2 $=4$, $\varphi_2\times$P1 $=5$, $\varphi_2\times$P2 $=6$, arrivals mean $10$, $p=0.5$);
+research/hypotheses.md H-001 (value comparison; not addressed here);
+research/abstraction\_rules.md R2 (``The paper's $(n_{P1},n_{P2},I)$ \dots\ is not exact even with exponential durations (Corrected)'') and the Fig.~2 model parameters;
+research/proofs/C-01\_level1\_exactness/main.tex (Status: checked): the ground model (Definitions \texttt{def:config}, \texttt{def:dyn}, \texttt{def:jh}, \texttt{def:step}), Assumptions A1--A7 (\texttt{as:structure}, \texttt{as:exp}, \texttt{as:r1}, \texttt{as:obs}, \texttt{as:dec}, \texttt{as:obj}, \texttt{as:init}), Proposition \texttt{prop:ground}, Theorem \texttt{thm:main}, Corollary \texttt{cor:count} (the $K$-truncated model) and Remark ``Paper's abstraction'';
+the BPMN+OPT paper, literature/BPMN OPT.pdf, Sect.~4.2 (PDF p.~13), which defines the abstraction used in its Table~1:
+``The abstract state records the number of waiting patients of each type and the idle oncologists, $\tilde s=(n_{P1},n_{P2},I)$, $I\subseteq\{1,2\}$. Actions assign a waiting patient type to an idle oncologist; ties among patients of the same type are broken by longest waiting time.''
+No external theorem is cited by number.
+
+%====================================================================
+\section{Claim}
+
+\noindent\textbf{Informal claim (C-33).} On the exponential Fig.~2 SMDP of C-01 with generic rates, the paper's abstraction $\tilde s=(n_{P1},n_{P2},I)$ is not a model-irrelevance abstraction: no abstract kernel reproduces, for every ground state and action, the law of (next abstract state, holding time, reward). This holds with the paper's action labels (type, oncologist), and also for every relabelling of actions that maps each ground action set onto an abstract action set depending only on the abstract state. It holds with or without the postpone action $\noop$, for every discount rate, on the unbounded model and on the model truncated at $K\ge2$ (so at $K=5$). It even fails for the next abstract state alone.
+
+The precise statement is Theorem~\ref{c33:thm:main}; the version with the paper's labels is Corollary~\ref{c33:cor:paper}; Proposition~\ref{c33:prop:onpath} shows that the failure occurs on the path of an admissible policy from the empty system.
+
+\section{Status}
+\textbf{PROVABLE AS STATED}, with the following normalizations, all made explicit below:
+(i) ``generic rates'' is used in the weakest form needed: $\mu(o,1)\neq\mu(o,2)$ for \emph{some} oncologist $o$ (D-011's numeric instance satisfies it for both);
+(ii) the paper writes $I\subseteq\{1,2\}$ (the \emph{set} of idle oncologists, $4$ values, hence $36\cdot4=144$ states at $K=5$), while research/abstraction\_rules.md records simpn's level-0 abstraction as the \emph{number} of idle oncologists; the theorem covers both readings and everything in between (Definition~\ref{c33:def:paper});
+(iii) ``exact'' is the notion of C-01 Theorem \texttt{thm:main} (first display), with C-01's measurability requirements dropped, which makes the non-existence statement stronger (Definition~\ref{c33:def:exact}).
+
+%====================================================================
+\section{Setting}\label{c33:sec:setting}
+
+We use C-01's ground model verbatim: configurations $y=(W,B,e,m)\in\mathcal Y$ (C-01 Definition \texttt{def:config}), the flow $\theta$, jump kernel $\Jk$, action sets $A(x)$ and effects $\Delta$ (\texttt{def:dyn}), the jump--hold evolution (\texttt{def:jh}), and one SMDP step with its law $P_G(\cdot\mid x,a)$ and image law $P^{\mathrm{tri}}_G(\cdot\mid x,a)$ of $(X',\tau,R)$ (\texttt{def:step}). The assumptions used are C-01 A1 (\texttt{as:structure}: one activity, oncologists $O=\{o_1,o_2\}$, types $k\in\{1,2\}$), A2 (\texttt{as:exp}: arrivals at rate $\lambda$, type $1$ with probability $p$, service of a type-$k$ patient by $o$ is $\Exp(\mu(o,k))$, independent innovations), A5 (\texttt{as:dec}: sequential decisions, $\Mom$ = a waiting patient and an idle oncologist exist, immediate epoch with $\tau=0$, $R=0$ while $\Mom$ persists after an assignment, optional $\noop$ in every action set or in none) and A6 (\texttt{as:obj}, any $\beta\ge0$). A4 (\texttt{as:obs}) and A7 (\texttt{as:init}) enter only Proposition~\ref{c33:prop:onpath}. The $K$-truncated model is that of C-01 Corollary \texttt{cor:count}: an arrival of type $k$ that finds $W_k\ge K$ waiting is lost, and the arrival clock restarts.
+
+For $y\in\mathcal Y$ write $L(y)=W_1(y)+W_2(y)$ (number waiting), $\Idle(y)=\{o\in O: B_o=\idle\}$, and
+\[
+\chi(y)=\big(W_1(y),W_2(y),\Idle(y)\big)\in\N^2\times 2^{O}.
+\]
+Rates: $s_j=\mu(o_1,1)+\mu(o_2,j)$ and $r_j=\mu(o_2,j)$ for $j\in\{1,2\}$.
+
+\begin{definition}[Paper-type abstractions]\label{c33:def:paper}
+A map $\zeta$ on $\mathcal Y$ is a \emph{paper-type abstraction} if $\zeta=h\circ\chi$ for some map $h$, and there are maps $\ell,\iota$ with $L=\ell\circ\zeta$ and $|\Idle|=\iota\circ\zeta$. Set $\zeta(\dead)=\dead$. Examples: the paper's $\tilde s=(n_{P1},n_{P2},I)$ with $I=\Idle(y)$ ($h=\mathrm{id}$), and the count reading $(n_{P1},n_{P2},|\Idle(y)|)$. Since $\Mom(y)\iff L(y)\ge1$ and $|\Idle(y)|\ge1$, $\Mom$ is a function of $\zeta$; we write $\Mom(z)$ for $z$ in the image.
+\end{definition}
+
+Every paper-type abstraction forgets the type served by each busy oncologist, which C-01's exact $\varphi(y)=(n_1,n_2,b_{o_1},b_{o_2})$ keeps.
+
+\begin{definition}[Exactness with action relabelling]\label{c33:def:exact}
+Let $\zeta$ be a map on $\mathcal Y$ with countable image such that $\Mom$ is a function of $\zeta$, and require $\zeta$ to be measurable from the ground configuration measurable space into its discrete image. The abstract state space $\zeta(\mathcal Y)\cup\{\dead\}$, with $\dead$ a distinct cemetery point, carries its \emph{discrete} $\sigma$-algebra (all subsets); laws of $\zeta(X')$ and of $(\zeta(X'),\tau,R)$ are taken on this space and on its product with the Borel sets of $[0,\infty]\times[-\infty,0]$. (A paper-type $\zeta=h\circ\chi$ has countable image because $\chi$ takes values in the countable set $\N^2\times2^O$, and it is measurable, so $\zeta(X')$ is a random variable, because $\chi$ is a coordinate function of the configuration and every map out of a countable discrete set is measurable.) We say $\zeta$ is \emph{exact} if there exist: a set $\mathcal A^\sharp$; for each $z$ in the image of $\zeta$ with $\Mom(z)$, a set $\Abar(z)\subseteq\mathcal A^\sharp$; for each $x$ with $\Mom(x)$, a map $g_x$ from $A(x)$ \emph{onto} $\Abar(\zeta(x))$; and for each such $(z,\bar a)$ with $\bar a\in\Abar(z)$, a probability measure $Q(\cdot\mid z,\bar a)$, such that for every $x$ with $\Mom(x)$ and every $a\in A(x)$
+\[
+P^{\mathrm{tri}}_G\big((\zeta(X'),\tau,R)\in\cdot\mid x,a\big)=Q\big(\cdot\mid\zeta(x),g_x(a)\big).
+\tag{E}
+\]
+$\zeta$ is \emph{next-state exact} if the same holds for the law of $\zeta(X')$ alone in place of the triple.
+\end{definition}
+
+The measurability requirements that are dropped relative to C-01 concern only the dependence of $g_x$ and $Q$ on their parameters $x$ and $(z,\bar a)$; the target spaces of the laws are fixed as above. The maps $g_x$ may depend on $x$ arbitrarily; only surjectivity onto a set that depends on $\zeta(x)$ alone is required. This is the action condition (L5) of C-01 Lemma \texttt{lem:lump} (without its measurability requirements) and the surjectivity of a state-dependent action map in an SMDP homomorphism. Without surjectivity the notion is vacuous (give every pair $(x,a)$ its own label). If $\zeta$ is exact, it is next-state exact (take the first marginal of $Q$).
+
+%====================================================================
+\section{Proof strategy and dependency map}
+
+\textbf{Strategy.} Exactness forces two ground states with the same image to have the same \emph{set} of one-step laws (Lemma~\ref{c33:lem:nec}). Exhibit two such states, $x_1$ and $x_2$, which differ only in the type that $o_2$ serves, compute their one-step laws in closed form (Lemma~\ref{c33:lem:laws}), and show that the sets differ when $\mu(o_2,1)\neq\mu(o_2,2)$ (Theorem~\ref{c33:thm:main}).
+
+\textbf{Dependency map.}
+\begin{enumerate}
+\item Lemma~\ref{c33:lem:nec} (necessary condition): Definition~\ref{c33:def:exact} only.
+\item Lemma~\ref{c33:lem:laws} (one-step laws at $x_j$): C-01 Definitions \texttt{def:dyn}, \texttt{def:jh}, \texttt{def:step}; A1, A2, A5; the truncated arrival map of C-01 \texttt{cor:count}.
+\item Theorem~\ref{c33:thm:main}: Lemmas~\ref{c33:lem:nec} and~\ref{c33:lem:laws}, Definition~\ref{c33:def:paper}.
+\item Corollary~\ref{c33:cor:paper} (paper's labels): Lemma~\ref{c33:lem:laws}.
+\item Proposition~\ref{c33:prop:onpath} (on-path failure): C-01 Proposition \texttt{prop:ground} (hence A4, A7; unbounded model), Lemma~\ref{c33:lem:laws}; for the truncated model, a pathwise coupling with the unbounded model.
+\item Proposition~\ref{c33:prop:num} (numeric instance): Lemma~\ref{c33:lem:laws}, D-011.
+\end{enumerate}
+
+%====================================================================
+\section{Proof}\label{c33:sec:proof}
+
+\begin{lemma}[Exactness equalizes the sets of one-step laws]\label{c33:lem:nec}
+Let $\zeta$ be exact (resp.\ next-state exact). For $x$ with $\Mom(x)$ let $\mathfrak L(x)=\{P^{\mathrm{tri}}_G((\zeta(X'),\tau,R)\in\cdot\mid x,a): a\in A(x)\}$ (resp.\ $\mathfrak M(x)=\{P_G(\zeta(X')\in\cdot\mid x,a): a\in A(x)\}$). If $\Mom(x)$, $\Mom(x')$ and $\zeta(x)=\zeta(x')$, then $\mathfrak L(x)=\mathfrak L(x')$ (resp.\ $\mathfrak M(x)=\mathfrak M(x')$).
+\end{lemma}
+\begin{proof}
+Let $z=\zeta(x)=\zeta(x')$ and take $a\in A(x)$. Then $\bar a=g_x(a)\in\Abar(z)$. Since $g_{x'}$ maps $A(x')$ onto $\Abar(z)$, there is $a'\in A(x')$ with $g_{x'}(a')=\bar a$. By (E) applied at $(x,a)$ and at $(x',a')$, both laws equal $Q(\cdot\mid z,\bar a)$. Hence $\mathfrak L(x)\subseteq\mathfrak L(x')$; exchanging $x$ and $x'$ gives equality. The next-state case is the same argument with the marginal of $Q$.
+\end{proof}
+
+\begin{definition}[The two witness states]\label{c33:def:witness}
+For $j\in\{1,2\}$ let $x_j\in\mathcal Y$ be any configuration with: exactly two waiting patients, both of type $1$ (labels $c,c'$, any attributes and ages); $B_{o_1}=\idle$; $B_{o_2}=(c'',j,\xi'',\alpha'',\sigma'')$, i.e.\ $o_2$ serves a type-$j$ patient (any label, attribute, age, elapsed time); any $e\ge0$ and admissible $m$. On the $K$-truncated model, assume $K\ge2$, so that $W_1(x_j)=2\le K$.
+\end{definition}
+
+Then $\chi(x_1)=\chi(x_2)=(2,0,\{o_1\})$, so $\zeta(x_1)=\zeta(x_2)$ for every paper-type $\zeta$, and $\Mom(x_j)$ holds. By C-01 Definition \texttt{def:dyn}, $A(x_j)=\{(c,o_1),(c',o_1)\}$, plus $\noop$ if $\noop$ is allowed. C-01's exact abstraction separates them: $\varphi(x_j)=(2,0,\idle,j)$.
+
+\begin{lemma}[One-step laws at $x_j$]\label{c33:lem:laws}
+Fix $j\in\{1,2\}$, on the unbounded model or on the $K$-truncated model with $K\ge2$, and any $\beta\ge0$.
+\begin{enumerate}[label=(\alph*)]
+\item For $a\in\{(c,o_1),(c',o_1)\}$: the step is not immediate; $|\Idle(X')|=1$ a.s.;
+\[
+P_G\big(L(X')=1\mid x_j,a\big)=\frac{s_j}{\lambda+s_j};
+\]
+and $\tau\sim\Exp(s_j)$.
+\item For $a=\noop$ (if allowed): $N=1$, $\tau\sim\Exp(\lambda+r_j)$, and
+\[
+P_G\big(|\Idle(X')|=2\mid x_j,\noop\big)=\frac{r_j}{\lambda+r_j}.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{(a)} Let $y=\Delta(x_j,a)$: one waiting type-$1$ patient, $o_1$ serving a type-$1$ patient (elapsed time $0$), $o_2$ serving type $j$. Since $\Idle(y)=\emptyset$, $\Mom(y)$ fails and the step is not immediate (C-01 \texttt{def:step}); run the jump--hold evolution $(Y_i,E_i)$ of C-01 \texttt{def:jh} from $Y_0=y$. Let $D=\inf\{i\ge1: Y_i=\mathrm{dep}(\theta_{E_i}Y_{i-1},o)\text{ for some }o\}$ be the index of the first departure. Arrivals (accepted or, in the truncated model, lost) change neither $B_{o_1}$ nor $B_{o_2}$, and no assignment occurs inside the evolution. Hence for $i<D$ both oncologists are busy with types $1$ and $j$, so $\Mom(Y_i)$ fails and
+\[
+q(Y_i)=\lambda+s_j=:q,\qquad\text{departure weight of }\Jk(\theta_uY_i,\cdot)\ \text{equal to}\ s_j/q\ \text{for every }u\ge0
+\]
+(C-01 \texttt{def:dyn}: $q$ and the event weights read only busy status and served types). At $i=D$ exactly one oncologist becomes idle, and the waiting type-$1$ patient of $y$ is still waiting, so $L(Y_D)\ge1$, $|\Idle(Y_D)|=1$ and $\Mom(Y_D)$ holds. Therefore $N=D$, $X'=Y_D$, $\tau=S_D$ and $|\Idle(X')|=1$ on $\{D<\infty\}$.
+
+By C-01 \texttt{def:jh}, conditionally on $(Y_0,E_1,\dots,Y_{i-1})$ and on $\{D>i-1\}$, $E_i\sim\Exp(q)$, and conditionally also on $E_i$ the event is a departure with probability $s_j/q$, which does not depend on $E_i$. Hence, by induction on $i$, for every $\vartheta\ge0$,
+\[
+\mathbb E\big[e^{-\vartheta S_i}\mathbf 1\{D>i\}\big]=\Big(\frac{\lambda}{q+\vartheta}\Big)^{i},\qquad
+\mathbb E\big[e^{-\vartheta S_i}\mathbf 1\{D=i\}\big]=\Big(\frac{\lambda}{q+\vartheta}\Big)^{i-1}\frac{s_j}{q+\vartheta},
+\]
+by the tower property: on $\{D>i-1\}$, conditionally on $\mathcal F_{i-1}=\sigma(Y_0,E_1,\dots,E_{i-1},Y_{i-1})$, $\mathbb E[e^{-\vartheta E_i}\mathbf 1\{\text{event $i$ is an arrival}\}\mid\mathcal F_{i-1}]=\frac{q}{q+\vartheta}\cdot\frac{\lambda}{q}=\frac{\lambda}{q+\vartheta}$ and likewise $\frac{s_j}{q+\vartheta}$ for a departure, by the conditional independence just stated. With $\vartheta=0$, $\Pr(D>i)=(\lambda/q)^i\to0$, so $\Pr(D=\infty)=\lim_i\Pr(D>i)=0$ by continuity from above. Summing the second identity over $i\ge1$ (monotone convergence for the non-negative series $\sum_i e^{-\vartheta S_i}\mathbf 1\{D=i\}=e^{-\vartheta\tau}$ a.s.; the ratio $\lambda/(q+\vartheta)<1$),
+\[
+\mathbb E\big[e^{-\vartheta\tau}\big]=\frac{s_j}{q+\vartheta}\cdot\frac{1}{1-\lambda/(q+\vartheta)}=\frac{s_j}{s_j+\vartheta},
+\]
+the Laplace transform of $\Exp(s_j)$; Laplace transforms on $[0,\infty)$ determine the law, so $\tau\sim\Exp(s_j)$.
+
+If $D=1$, no arrival occurred and $L(X')=L(y)=1$. If $D>1$, the first event is an arrival. It is accepted: on the unbounded model always, on the truncated model because $W_k(y)\le1<K$ for both $k$. Patients leave the queue only by assignment, which does not occur inside the evolution, so $L(X')\ge2$. Hence $\{L(X')=1\}=\{D=1\}$, which has probability $s_j/q=s_j/(\lambda+s_j)$.
+
+\emph{(b)} $\Delta(x_j,\noop)=x_j$ and the step is not immediate because $a=\noop$. The running clocks are the arrival clock (rate $\lambda$) and $o_2$'s service (rate $r_j$), so $q(x_j)=\lambda+r_j$ and $E_1\sim\Exp(\lambda+r_j)$. If the first event is an arrival (accepted or lost), afterwards $L\ge2$ and $o_1$ is still idle; if it is $o_2$'s departure, $L=2$ and both are idle. In both cases $\Mom(Y_1)$ holds, so $N=1$, $\tau=E_1$ and $X'=Y_1$. $|\Idle(Y_1)|=2$ exactly when the event is $o_2$'s departure, whose weight in $\Jk$ is $r_j/(\lambda+r_j)$.
+\end{proof}
+
+\begin{theorem}[C-33: paper-type abstractions are not exact]\label{c33:thm:main}
+Assume C-01 A1, A2, A5, A6 (any $\beta\ge0$), with or without $\noop$, on the unbounded Fig.~2 model or on the $K$-truncated model with $K\ge2$. If $\mu(o,1)\neq\mu(o,2)$ for some $o\in O$, then no paper-type abstraction $\zeta$ (Definition~\ref{c33:def:paper}) is next-state exact. In particular no paper-type abstraction is exact (Definition~\ref{c33:def:exact}): there is no abstract action set depending only on $\zeta$, no family of state-dependent surjective action maps and no abstract kernel that reproduce, for every ground pair $(x,a)$, the law of $(\zeta(X'),\tau,R)$. This covers the paper's $\tilde s=(n_{P1},n_{P2},I)$, $I\subseteq\{1,2\}$, and the count reading $(n_{P1},n_{P2},|I|)$.
+\end{theorem}
+\begin{proof}
+\emph{Reduction to $o=o_2$.} The assumptions are symmetric in the two oncologists: exchanging the names $o_1\leftrightarrow o_2$ maps the model with rates $\mu$ to the model with rates $\mu'(o_1,\cdot)=\mu(o_2,\cdot)$, $\mu'(o_2,\cdot)=\mu(o_1,\cdot)$, and maps paper-type abstractions to paper-type abstractions (it permutes $\Idle$ and preserves $L$ and $|\Idle|$). So we may assume $\mu(o_2,1)\neq\mu(o_2,2)$, i.e.\ $r_1\neq r_2$, and hence $s_1\neq s_2$.
+
+Suppose $\zeta$ is paper-type and next-state exact. By Definition~\ref{c33:def:witness}, $\zeta(x_1)=\zeta(x_2)$ and $\Mom(x_1)$, $\Mom(x_2)$, so Lemma~\ref{c33:lem:nec} gives $\mathfrak M(x_1)=\mathfrak M(x_2)$. We use only the events $\{\ell(\zeta)=1\}$ and $\{\iota(\zeta)=2\}$ in the space of $\zeta$-values; they are measurable because that space is discrete (Definition~\ref{c33:def:exact}), and well defined because $L=\ell\circ\zeta$ and $|\Idle|=\iota\circ\zeta$, and $\{\zeta(X')\in\{\ell=1\}\}=\{L(X')=1\}$, $\{\zeta(X')\in\{\iota=2\}\}=\{|\Idle(X')|=2\}$. By Lemma~\ref{c33:lem:laws}(a), each of the two assignments at $x_j$ (to $c$ or to $c'$) gives a law in $\mathfrak M(x_j)$ that assigns
+\[
+\{\ell(\zeta)=1\}\ \text{probability}\ \frac{s_j}{\lambda+s_j},\qquad \{\iota(\zeta)=2\}\ \text{probability}\ 0 .
+\]
+\emph{Without $\noop$.} $\mathfrak M(x_1)$ contains a law giving $\{\ell(\zeta)=1\}$ probability $s_1/(\lambda+s_1)$, and every law in $\mathfrak M(x_2)$ gives it $s_2/(\lambda+s_2)$. The map $t\mapsto t/(\lambda+t)$ is strictly increasing on $(0,\infty)$ (derivative $\lambda/(\lambda+t)^2>0$) and $s_1\neq s_2$, so these differ: $\mathfrak M(x_1)\neq\mathfrak M(x_2)$, a contradiction.
+
+\emph{With $\noop$.} Let $\nu^{\noop}_1\in\mathfrak M(x_1)$ be the law under $(x_1,\noop)$. By Lemma~\ref{c33:lem:laws}(b) it gives $\{\iota(\zeta)=2\}$ probability $r_1/(\lambda+r_1)>0$. The laws in $\mathfrak M(x_2)$ from assignments give this event probability $0$, and the law under $(x_2,\noop)$ gives it $r_2/(\lambda+r_2)\neq r_1/(\lambda+r_1)$ (strict monotonicity again, $r_1\neq r_2$). So $\nu^{\noop}_1\notin\mathfrak M(x_2)$, a contradiction.
+
+In both cases $\zeta$ is not next-state exact. If $\zeta$ were exact, it would be next-state exact (Definition~\ref{c33:def:exact}, last sentence). The two named readings are paper-type: for $h=\mathrm{id}$, $L$ and $|\Idle|$ are functions of $(n_{P1},n_{P2},I)$; for the count reading, of $(n_{P1},n_{P2},|I|)$. The reward and $\beta$ were not used.
+\end{proof}
+
+\begin{corollary}[The paper's action labels]\label{c33:cor:paper}
+Give the abstract state $\tilde s=(n_{P1},n_{P2},I)$ the paper's labels: $(k,o)$, feasible iff $n_{Pk}\ge1$ and $o\in I$, meaning ``assign the longest-waiting type-$k$ patient to $o$'', remaining ties broken by the smallest label (and $\noop\mapsto\noop$ if allowed). This is C-01's abstract action map $g^{(4)}_x(c,o)=(k_c,o)$ (C-01 Definition \texttt{def:actions}) restricted to longest-waiting patients. Under the assumptions of Theorem~\ref{c33:thm:main} with $\mu(o_2,1)\neq\mu(o_2,2)$, there is no family of probability measures $Q(\cdot\mid\tilde s,(k,o))$ with $P_G(\tilde s(X')\in\cdot\mid x,a)=Q(\cdot\mid\tilde s(x),(k,o))$ for every $x$ with $\Mom(x)$ and every ground action $a$ carrying label $(k,o)$. Witness: label $(1,o_1)$ at $x_1$ and at $x_2$, where $\tilde s(x_1)=\tilde s(x_2)=(2,0,\{o_1\})$ and $P(L(X')=1)$ is $s_1/(\lambda+s_1)\neq s_2/(\lambda+s_2)$. If $\mu(o_1,1)\neq\mu(o_1,2)$ instead, use the witnesses with $o_1,o_2$ exchanged and label $(1,o_2)$. The feasible label set is a function of $\tilde s$ here, so the failure is in the kernel, not in the feasibility mask. (This last statement uses the set reading of $I$; under the count reading $|I|$, oncologist-named labels are not a function of the abstract state, and Theorem~\ref{c33:thm:main} is the relevant statement.)
+\end{corollary}
+\begin{proof}
+The label $(1,o_1)$ is feasible at $x_1$ and $x_2$ and denotes an assignment of a type-$1$ patient to $o_1$ (whichever of $c,c'$ waited longer; ties: either). Lemma~\ref{c33:lem:laws}(a) gives the two probabilities of the $\tilde s$-measurable event $\{n_{P1}+n_{P2}=1\}=\{L(X')=1\}$, and they differ as in the proof of Theorem~\ref{c33:thm:main}. No surjectivity argument is needed because the label is fixed. Feasibility: $\{(k,o):n_{Pk}\ge1,\ o\in I\}$ depends only on $\tilde s$.
+\end{proof}
+
+\begin{proposition}[The failure is on the path of an admissible policy]\label{c33:prop:onpath}
+Assume in addition C-01 A4 and A7 with the empty start (no patient at time $0$, the first interarrival time drawn at time $0$; C-01 notes that it satisfies A7), on the unbounded model or the $K$-truncated model with $K\ge2$. Let $\pi^\circ$ be the deterministic policy: if both oncologists are idle, assign the longest-waiting patient to $o_2$; otherwise assign the longest-waiting patient to the idle oncologist; never $\noop$; remaining ties in waiting time are broken by the smallest label (a measurable selection from the finite list $W$, so $\pi^\circ$ is admissible under A4). For $j\in\{1,2\}$ let $\mathcal E_j$ be the event that the first five events are, in order: an arrival of type $j$, three arrivals of type $1$, and the departure from $o_1$. Then $\Pr(\mathcal E_j)>0$; on $\mathcal E_j$ the third decision is taken at a configuration $X_3$ of the form of Definition~\ref{c33:def:witness} with this $j$, with action $a_3$ of paper label $(1,o_1)$ and $\tilde s(X_3)=(2,0,\{o_1\})$; and, a.s.\ on $\mathcal E_j$,
+\[
+\Pr\big(L(X_3')=1\mid\mathcal G_3\big)=\frac{s_j}{\lambda+s_j},
+\]
+where $X_3'$ is the configuration at the next decision epoch and $\mathcal G_3$ the observed history up to and including $a_3$. Consequently, when $\mu(o_2,1)\neq\mu(o_2,2)$, no function of $(\tilde s(X_3),\text{label of }a_3)$ equals this conditional probability a.s.\ on $\mathcal E_1\cup\mathcal E_2$.
+\end{proposition}
+\begin{proof}
+\emph{Path.} From the empty start the only running clock is the arrival clock, so the first event is an arrival; its type is $k_1$, which is $j$ with probability $p_j>0$ (A2, A7). At it $\Mom$ holds with both oncologists idle, so decision 1 assigns this patient to $o_2$. Then $L=0$ and $\Mom$ fails; by C-01 Proposition \texttt{prop:ground} the evolution to decision 2 has law $P_G(\cdot\mid X_1,a_1)$, under which the first event is a type-$1$ arrival with probability $\lambda p/(\lambda+\mu(o_2,j))>0$, after which $\Mom$ holds ($o_1$ idle). Decision 2 assigns that patient to $o_1$; both are busy and $L=0$. Under $P_G(\cdot\mid X_2,a_2)$ (Proposition \texttt{prop:ground} again), with $q_j=\lambda+\mu(o_1,1)+\mu(o_2,j)$, the next three events are two type-$1$ arrivals (accepted: $W_1\in\{0,1\}<K$ before each) and then $o_1$'s departure with probability $(\lambda p/q_j)^2\,\mu(o_1,1)/q_j>0$; $\Mom$ fails after each arrival (no idle oncologist) and holds after the departure ($L=2$, $o_1$ idle). By the tower property, $\Pr(\mathcal E_j)=p_j\cdot\frac{\lambda p}{\lambda+\mu(o_2,j)}\cdot\big(\frac{\lambda p}{q_j}\big)^2\frac{\mu(o_1,1)}{q_j}>0$.
+On $\mathcal E_j$ the configuration $X_3$ at decision 3 has two waiting type-$1$ patients, $o_1$ idle and $o_2$ serving the type-$j$ patient of the first arrival: the form of Definition~\ref{c33:def:witness}. $\pi^\circ$ assigns the longest-waiting one to $o_1$, label $(1,o_1)$.
+
+\emph{Conditional law.} By C-01 Proposition \texttt{prop:ground}, a.s.\ on the event that a third decision is taken, $\Law(\text{evolution to the next epoch}\mid\mathcal G_3)=P_G(\cdot\mid X_3,a_3)$. $\mathcal E_j$ is $\mathcal G_3$-measurable (it is determined by the observed events before decision 3). On $\mathcal E_j$, Lemma~\ref{c33:lem:laws}(a) gives $P_G(L(X')=1\mid X_3,a_3)=s_j/(\lambda+s_j)$.
+
+\emph{Consequence.} On $\mathcal E_1\cup\mathcal E_2$, $(\tilde s(X_3),\text{label})=((2,0,\{o_1\}),(1,o_1))$ is constant, while the conditional probability takes the two values $s_1/(\lambda+s_1)\neq s_2/(\lambda+s_2)$ on events of positive probability.
+
+\emph{The $K$-truncated model ($K\ge2$).} C-01 Proposition \texttt{prop:ground} is stated for unbounded queues (A1), so the steps above are justified for the unbounded model only. For the truncated model we use a pathwise coupling instead. Build both models on one probability space from the same innovations of A2 (interarrival times $\epsilon_i/\lambda$, marks $(k_i,\xi_i)$, service innovations $\eta_s$; $\pi^\circ$ uses no randomization) and run $\pi^\circ$ in both. The two controlled processes coincide path by path up to the first arrival that the truncated model loses: until then they have the same configurations, so they make the same decisions, start the same services with the same innovations and see the same events. Let $F$ be the event that the first six events are the five events of $\mathcal E_j$ followed by a departure. Define $\mathcal E_j$ and $\{L(X_3')=1\}$ in each model; we claim
+\[
+\mathcal E_j^{\mathrm{trunc}}=\mathcal E_j^{\mathrm{unb}},\qquad \mathcal E_j^{\mathrm{trunc}}\cap\{L(X_3')=1\}^{\mathrm{trunc}}=\mathcal E_j^{\mathrm{unb}}\cap\{L(X_3')=1\}^{\mathrm{unb}}=F\ \text{(as events on the common space)},
+\]
+and that the observed histories $H_3$ up to and including $a_3$ coincide on $\mathcal E_j$. Indeed, on either version of $\mathcal E_j$ no arrival among the first five events is lost (the type-$1$ waiting count is $0$ or $1<K$ before each arrival that joins the queue, and the first two arrivals are assigned at once), so the paths coincide through decision 3. After $a_3$ the configuration has one waiting patient and both oncologists busy; by the proof of Lemma~\ref{c33:lem:laws}(a), $L(X_3')=1$ iff the next event is a departure, and in that case no arrival is lost before it either. Hence, for every measurable set $C$ of histories, writing $\Pr$ for the common probability,
+\[
+\Pr\big(\mathcal E_j\cap\{H_3\in C\}\cap\{L(X_3')=1\}\big)^{\mathrm{trunc}}=\Pr\big(\mathcal E_j\cap\{H_3\in C\}\cap\{L(X_3')=1\}\big)^{\mathrm{unb}}=\frac{s_j}{\lambda+s_j}\Pr\big(\mathcal E_j\cap\{H_3\in C\}\big),
+\]
+the second equality by the unbounded case. This is the claimed conditional identity in the truncated model (with $\mathcal G_3=\sigma(H_3)$), and $\Pr(\mathcal E_j)$ is the same positive number in both models.
+\end{proof}
+
+\begin{proposition}[Numeric instance, D-011]\label{c33:prop:num}
+With $\lambda=1/10$, $\mu(o_1,1)=1/3$, $\mu(o_1,2)=1/4$, $\mu(o_2,1)=1/5$, $\mu(o_2,2)=1/6$ (both oncologists satisfy $\mu(o,1)\neq\mu(o,2)$):
+$s_1=8/15$, $s_2=1/2$;
+$P(L(X')=1)$ after assigning to $o_1$ is $16/19\approx0.8421$ at $x_1$ and $5/6\approx0.8333$ at $x_2$, with $\mathbb E\tau=15/8=1.875$ and $2$;
+under $\noop$, $P(|\Idle(X')|=2)$ is $2/3\approx0.6667$ at $x_1$ and $5/8=0.625$ at $x_2$, with $\mathbb E\tau=10/3\approx3.333$ and $15/4=3.75$.
+\end{proposition}
+\begin{proof}
+$s_1=\tfrac13+\tfrac15=\tfrac8{15}$, $s_2=\tfrac13+\tfrac16=\tfrac12$. $\frac{8/15}{1/10+8/15}=\frac{8/15}{19/30}=\frac{16}{19}$; $\frac{1/2}{3/5}=\frac56$; $\mathbb E\tau=1/s_j$. Under $\noop$: $\frac{1/5}{3/10}=\frac23$, $\frac{1/6}{4/15}=\frac58$, $\mathbb E\tau=1/(\lambda+r_j)=\frac{10}{3},\frac{15}{4}$. All by Lemma~\ref{c33:lem:laws}.
+\end{proof}
+
+Therefore the claim follows. \hfill$\blacksquare$
+
+%====================================================================
+\section{Remarks}
+
+\begin{remark}[Relation to C-01]\label{c33:rem:c01}
+Every paper-type $\zeta$ is a function of C-01's exact $\varphi=(n_1,n_2,b_{o_1},b_{o_2})$: $\Idle$ is $\{o:b_o=\idle\}$. C-01 Theorem \texttt{thm:main} shows $\varphi$ is exact; Theorem~\ref{c33:thm:main} shows that forgetting the served types $b_o\in\{1,2\}$ destroys exactness as soon as one oncologist's rate depends on the type. This turns C-01's remark ``Paper's abstraction'' (a failed sufficient condition) into a proof.
+\end{remark}
+
+\begin{remark}[Choice of witnesses]\label{c33:rem:witness}
+The checklist's candidate used one waiting P1 patient. With $\noop$ it works by the same computation as Lemma~\ref{c33:lem:laws}(b) ($\tau\sim\Exp(\lambda+\mu(o_2,j))$). Without $\noop$, assigning the only waiting patient empties the queue, and the epoch then ends only after an arrival and a departure in some order, whose law is a mixture that is harder to compare. With two waiting patients the assignment leaves one waiting, so the epoch ends at the first departure, and both variants have closed forms.
+\end{remark}
+
+\begin{remark}[What is not used]\label{c33:rem:notused}
+The proof uses only the next-abstract-state marginal, so the failure holds for the embedded decision-epoch chain, independently of the holding time, the reward and $\beta$. The holding times alone also separate the witnesses: the sets of holding-time rates at $x_j$ are $\{s_j\}$ without $\noop$ and $\{s_j,\lambda+r_j\}$ with it, whose minima differ when $r_1\neq r_2$ (since $s_j-r_j=\mu(o_1,1)$ does not depend on $j$). R1 (A3) is used nowhere; A4 and A7 are used only in Proposition~\ref{c33:prop:onpath}.
+\end{remark}
+
+%====================================================================
+\section{Scope and open items}\label{c33:sec:scope}
+\begin{itemize}
+\item \textbf{Not claimed: value loss.} Non-exactness does not imply that the optimal policy on $\tilde s$ is worse; that is H-001, tested by experiment in C-22 (RQ3) on simpn.
+\item \textbf{Not claimed: uniform durations.} The theorem is for C-01's exponential model (D-011). simpn's Fig.~2 has uniform service times; no non-exactness statement is made for it here, and none is needed by H-001, which is evaluated in simpn.
+\item \textbf{Not claimed: degenerate rates.} If $\mu(o,1)=\mu(o,2)$ for both $o$, the theorem says nothing (C-01's remark ``Exactness, not minimality'', case (b)); D-011 fixes generic rates, so no project result depends on this case.
+\item \textbf{Open: reading of $I$ in simpn (C-20).} The paper defines $I\subseteq\{1,2\}$ ($144$ states at $K=5$); research/abstraction\_rules.md records simpn's level-0 abstraction as the number of idle oncologists ($36\cdot3=108$). The theorem covers both; the state count that RQ1 reports must say which one simpn implements (C-20).
+\item \textbf{Postpone action (C-36).} Whether simpn's Fig.~2 offers $\noop$ is open; the theorem holds either way.
+\end{itemize}
+
+\end{document}

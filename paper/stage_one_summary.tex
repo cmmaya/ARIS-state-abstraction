@@ -1,0 +1,288 @@
+% paper/stage_one_summary.tex -- Stage one (Level 1) methodology summary.
+% Written 2026-11-08 from the checked proofs at commit 1d69270:
+%   research/proofs/C-01_level1_exactness/main.tex             (Status: checked)
+%   research/proofs/C-02_horizon_discount_independence/main.tex (Status: checked)
+%   research/proofs/C-03_r3_elapsed_time/main.tex               (Status: checked)
+%   research/proofs/C-04_r3b_phase_type/main.tex                (Status: checked)
+%   research/proofs/C-05_r2_identity_bound_actions/main.tex     (Status: checked)
+% plus research/{backlog,checklist,abstraction_rules,hypotheses}.md and RESEARCH_BRIEF.md.
+% The results below are paraphrases ("Result 1"..."Result 5"); the exact statements are the
+% labels quoted next to each result. C-33 is a draft proof and is listed only as an open item.
+% Numbers: these come from the proofs and are typed as literals because the proof results
+% JSONs (README P4, checklist C-37/C-23) do not exist yet. Before any of this text moves into
+% paper/main.tex, replace them with \res... macros.
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{result}{Result}
+\theoremstyle{remark}
+\newtheorem*{scope}{Scope}
+
+\newcommand{\idle}{\mathsf{idle}}
+\newcommand{\noop}{\bot}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\src}[1]{\par\smallskip\noindent{\footnotesize\textit{Source:} \texttt{#1}}}
+
+\title{Exact State Abstractions Derived from Process Annotations:\\
+Stage One (Level~1) Methodology Summary}
+\author{Camilo Monsalve Maya}
+\date{Draft, 8 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Business process models can now carry an optimization layer: BPMN+OPT adds stochastic durations, decision moments, constraints and an objective to a BPMN model, and its execution semantics is a semi-Markov decision process (SMDP). To solve such a model in practice, the state must be compressed. Today the compression is chosen by hand, and nobody states what it preserves. We propose to derive the compression from the model's own annotations, and to attach a guarantee to every rule we use. This document summarizes the first stage of that program: a set of exact rules (Level~1). We prove that four syntactic rules (drop unread attributes, count interchangeable objects, forget the elapsed time of memoryless durations, write the flow-time objective as a rate) give an abstraction that loses nothing. The abstract model reproduces the joint law of the next abstract state, the time to the next decision and the reward. Hence an optimal policy of the small model is optimal for the original process, for every planning horizon and every discount rate, including the undiscounted 200-time-unit objective used by BPMN+OPT. On an exponential version of the paper's oncology example, with at most five waiting patients per type, this gives an exact model with 324 states. We also show where exactness stops: non-exponential elapsed times, residual event times, and phase-type approximations of non-exponential durations.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+
+Process-aware decision making asks questions such as ``which waiting patient should this oncologist see next?''. BPMN+OPT~\cite{dijkman2026} makes such questions part of the process model. Its annotations say which attributes exist, how long activities take, when a decision must be made and what is optimized. The semantics turns the annotated model into an SMDP. That SMDP can, in principle, be solved by dynamic programming or reinforcement learning.
+
+The obstacle is the state. The ground state of a BPMN+OPT model holds every case and resource with its identity, attributes and timing information. Even a two-oncologist fragment has an infinite state space. The BPMN+OPT paper therefore solves its example with a hand-made abstraction (the number of waiting patients of each type and the set of idle oncologists). It does not say whether that abstraction keeps the optimal policy.
+
+State abstraction theory gives the vocabulary for that question. Li, Walsh and Littman~\cite{li2006} order exact abstractions by what they preserve. Abel, Hershkowitz and Littman~\cite{abel2016} give loss bounds for approximate ones. Both start from an abstraction that \emph{someone supplies}. Our idea is to \emph{derive} the abstraction from the process annotations, with rules that can be checked syntactically, and to attach a guarantee to each rule: zero loss, a computed bound, or an estimate after the fact. We organize the rules in four levels (Table~\ref{tab:levels}).
+
+\paragraph{What this stage delivers.} Stage one covers Level~1, the exact rules. Its results are:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{An exactness theorem at the SMDP level.} Four rules (R1--R4) give an abstraction that preserves the joint law of (next abstract state, holding time, reward) for every action. This is stronger than exactness of the embedded jump chain, and it is what an SMDP needs (Result~\ref{res:c01}).
+\item \textbf{Zero loss for every horizon and discount.} Exactness transfers optimal and $\varepsilon$-optimal policies in both directions, for any cost of the abstract trajectory. That includes the undiscounted horizon $H=200$ of BPMN+OPT and simpn's own horizon convention (Result~\ref{res:c02}).
+\item \textbf{The right notion of time.} Rules act on elapsed time, which a policy observes, and never on residual event times, which BPMN+OPT keeps latent. Forgetting the elapsed time of an exponential clock is exact even when the other durations are not exponential (Result~\ref{res:c03}).
+\item \textbf{Phase-type durations, with an honest scope.} Phase-type durations keep exactness on the phase-augmented model. That model differs from the original one, and its phases are not observable (Result~\ref{res:c04}).
+\item \textbf{Well-defined abstract actions.} BPMN+OPT actions name objects (``assign patient $c_1$ to oncologist $o_1$''). After counting, ``assign \emph{a} type-$k$ patient to $o$'' is a well-defined action, and the feasibility constraints aggregate correctly (Result~\ref{res:c05}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l Y Y l@{}}
+\toprule
+Level & Abstraction type~\cite{li2006} & Rules & Guarantee & Stage \\
+\midrule
+1 & model-irrelevance, exact & R1--R4, R3b, derived fully from syntax & zero loss & \textbf{this stage} \\
+2 & model-irrelevance, $\varepsilon$ & R6 (merge near-identical objects), R7 (queue cap $K$); user picks $\delta,K$ & computed bound (safe route) & next \\
+3 & $Q^\ast$- / $a^\ast$-irrelevance & proposed by static analysis, validated by Monte Carlo & estimated a posteriori & later \\
+4 & $\pi^\ast$-irrelevance & --- & none & out of scope \\
+\bottomrule
+\end{tabularx}
+\caption{The four levels. Only Level~1 is covered here. FIFO and SPT appear only as baselines.}
+\label{tab:levels}
+\end{table}
+
+%======================================================================
+\section{Setting}\label{sec:setting}
+
+\paragraph{Running example.} We use Fig.~2 of BPMN+OPT~\cite{dijkman2026}, as implemented in simpn (branch \texttt{bpmnopt}). Patients of type P1 or P2 (probability $1/2$ each) arrive with exponential interarrival times of mean $10$. Two oncologists $o_1,o_2$ examine them. Examination times depend on the oncologist and the patient type: $\U(2,4)$, $\U(3,5)$ for $o_1$ and $\U(4,6)$, $\U(5,7)$ for $o_2$. A decision is taken whenever a patient waits and an oncologist is idle: one (patient, oncologist) pair per decision. The objective is total time in system over $H=200$, without discounting. Fig.~1 of the paper (a chemotherapy clinic with several activities, chairs and pharmacists) is treated only for the action-mapping result.
+
+\paragraph{The SMDP.} A ground configuration $y$ lists the waiting patients (identity, type, attributes, age) and, for each oncologist, idle or (patient, elapsed service time), plus the time since the last arrival. A decision epoch ends at the next configuration where a decision is due. It produces three things: the next configuration $X'$, the holding time $\tau$, and the reward $R$.
+
+\paragraph{What the policy may see (D-013).} BPMN+OPT's execution state contains an event calendar with the sampled times of future events. The paper states that such times are not known operationally. We read this as: a policy may use only what has already happened (event times, identities, types, its own actions) and deterministic annotations. Residual times of running clocks are therefore \emph{latent}. A deployable policy cannot use simulator-drawn future times. The full-calendar reading would let the policy see the future, so it is at most a perfect-information benchmark. This reading was confirmed by the author (D-013).
+
+\paragraph{Objective in accrual form.} With $n(u)$ the number of patients in the system at time $u$ and discount rate $\beta\ge 0$,
+\begin{equation}\label{eq:obj}
+J_{H,\beta}(\pi)=\mathbb{E}_\pi\Big[\int_0^H e^{-\beta u}\,n(u)\,du\Big],\qquad H\in(0,\infty],\ \beta\ge 0 .
+\end{equation}
+The paper's case is $H=200$, $\beta=0$. Per epoch, each patient accrues its time in system inside the epoch. This is what simpn pays ($n_{\text{in system}}\times dt$).
+
+\begin{definition}[Exact abstraction of an SMDP]\label{def:exact}
+An abstraction is a map $\varphi$ on configurations together with, for every decision configuration $x$, a map $g_x$ from the ground actions at $x$ onto abstract actions that depend only on $\varphi(x)$. It is \emph{exact} if there is an abstract kernel $Q$ such that, for every decision configuration $x$ and every feasible action $a$,
+\[
+\Law\big(\varphi(X'),\ \tau,\ R \,\big|\, x,a\big)=Q\big(\cdot \,\big|\, \varphi(x),\, g_x(a)\big).
+\]
+\end{definition}
+The joint law matters. In an SMDP, two states may lead to the same next abstract state with the same probabilities but at different times. Then their discounted or horizon-truncated values differ. Exactness of the embedded jump chain alone would miss this.
+
+%======================================================================
+\section{Methodology: Level~1 rules}\label{sec:rules}
+
+Each rule has a syntactic precondition, a deletion or counting step, and a guarantee. The preconditions read only the annotations: which attributes are read by conditions, durations, constraints (Con), decision moments (Mom) and the objective (Obj); which objects share the same duration laws; which durations are exponential.
+
+\begin{description}[leftmargin=*,style=nextline]
+\item[R1 · Relevance slicing.] If no condition, duration, Con, Mom or Obj reads an attribute, directly or through a behavior that writes something read, delete it. On Fig.~1 this deletes \texttt{complications}. It also flags \texttt{measurements}, which is never read; this is either intended or a missing constraint, so R1 doubles as a model-validation check.
+\item[R2 · Exchangeability.] Replace objects that agree on every remaining relevant attribute by counts. Resources are counted only if their duration laws coincide. On Fig.~2, $o_1$ and $o_2$ have different laws, so they stay separate, and each oncologist's status records the type it serves.
+\item[R3 · Memoryless durations.] For an exponential duration, delete its \emph{elapsed} time. Never act on residual times.
+\item[R3b · Phase-type durations.] On the model where each running phase-type clock carries its current phase, delete elapsed times and keep the phases.
+\item[R4 · Reward as a rate.] Write cumulative flow time as $\int n(u)\,du$, so arrival times of cases need not be stored.
+\end{description}
+
+Applied in the order R1$\to$R2$\to$R3$\to$R4 to the exponential version of Fig.~2, the rules give
+\begin{equation}\label{eq:phi}
+\varphi(y)=(n_1,\,n_2,\,b_{o_1},\,b_{o_2}),\qquad n_k=\#\{\text{waiting type-}k\},\quad b_o\in\{\idle,1,2\},
+\end{equation}
+with abstract actions $(k,o)$, ``assign a waiting type-$k$ patient to idle oncologist $o$'', and optionally the postpone action $\noop$. The paper's hand-made abstraction $(n_{P1},n_{P2},I)$ is coarser: it forgets which type each busy oncologist serves, although the completion rate depends on it.
+
+\paragraph{Proof technique.} All exactness results go through one lumpability lemma for jump--hold SMDPs. If the total event rate, the event weights, the flow of time, the decision moment, the number in system and the action effects all factor through $\varphi$, then the stopped abstract sequence up to the next decision has a law that depends only on $(\varphi(x),g_x(a))$. Each rule is then a check of these hypotheses. A second ingredient, needed once, shows that the conditional law of the future given everything the policy has observed is the controlled kernel of the configuration. This is where memorylessness and the latency of residuals enter.
+
+%======================================================================
+\section{Stage one results}\label{sec:results}
+
+Results~\ref{res:c01}--\ref{res:c05} are stated informally. The exact statements, with all hypotheses, are the labelled theorems in \texttt{research/proofs/}. Each passed the project's proof check: cross-model review rounds and an acceptance gate.
+
+\begin{result}[Level~1 is exact on the exponential model]\label{res:c01}
+Take Fig.~2 with exponential durations and generic rates $\lambda,\mu(o,k)>0$, unbounded queues, and any discount rate $\beta\ge 0$. After each prefix R1, R1--R2, R1--R3, R1--R4 of the rule chain, the abstraction is exact in the sense of Definition~\ref{def:exact}. This holds for every feasible action, with or without $\noop$. The identity also holds conditionally on the full observed history, under every admissible policy. In particular $\varphi$ of~\eqref{eq:phi} is exact.
+
+\emph{Counts.} Truncating each queue at $K$ (arrivals that find $K$ waiting are lost; D-010), the abstract state space is $\{0,\dots,K\}^2\times\{\idle,1,2\}^2$: $(K+1)^2\cdot 9=324$ states at $K=5$, of which $175$ are decision states. These are Cartesian counts. Reachable from the empty system: $324/175$ if postponing is allowed, $291/142$ otherwise. The paper's abstraction has $144$ states.
+\src{C-01 thm:main, cor:count; rem.\ ``Reachable states''}
+\end{result}
+
+\begin{result}[Zero loss for every horizon and discount]\label{res:c02}
+Under the assumptions of Result~\ref{res:c01}, ground policies and abstract (history-dependent) policies generate exactly the same set of laws of the abstract trajectory. Hence, for every non-negative measurable cost $\mathcal C$ of the abstract trajectory:
+\[
+\inf_{\pi\ \text{ground}} \mathbb{E}_\pi[\mathcal C]\;=\;\inf_{\bar\pi\ \text{abstract}} \bar{\mathbb{E}}^{\bar\pi}[\mathcal C],
+\]
+and the lift of an $\varepsilon$-optimal abstract policy is $\varepsilon$-optimal among \emph{all} admissible ground policies, including those that read identities, attributes, ages and elapsed times ($\varepsilon=0$: optimal). Conversely, the projection of an $\varepsilon$-optimal ground policy is $\varepsilon$-optimal for the abstract problem. This covers $J_{H,\beta}$ of~\eqref{eq:obj} for every $H\in(0,\infty]$ and $\beta\ge0$, in particular $H=200$, $\beta=0$. It also covers simpn's horizon convention, which pays until the first event after $H$, and the $K$-truncated model. One abstract model serves all $(H,\beta)$ at once; only the cost functional changes. No contraction argument is used, so zero-length epochs (several decisions at the same instant) are harmless at Level~1.
+\src{C-02 thm:main, cor:flow, cor:simpn, cor:trunc}
+\end{result}
+
+\begin{result}[R3 acts on elapsed time; residuals are latent]\label{res:c03}
+Let the durations be independent with arbitrary non-atomic laws. Then:
+(i) given the observed history, the residuals of running clocks are independent, with laws that depend only on their elapsed times. No quantity computable from the history equals a residual, so residuals are latent.
+(ii) The elapsed-time configuration is an exact SMDP state.
+(iii) Deleting the elapsed time of every \emph{exponential} clock is exact, whatever the laws of the other clocks. So on simpn's Fig.~2, with uniform examination times, the time since the last arrival can be dropped exactly.
+The rule cannot be pushed further. Deleting the elapsed time of a $\U(2,4)$ service is not exact: $\Pr(\tau\le 1)=0$ at elapsed time $0$ versus $\approx 0.0238$ at $1.5$. Deleting a \emph{residual} is not exact even for the exponential arrival clock: memorylessness concerns the residual's conditional law, not the residual itself.
+\src{C-03 prop:latent, prop:ground, thm:r3, prop:counter, prop:residual}
+\end{result}
+
+\begin{result}[R3b is exact on the phase-type model]\label{res:c04}
+Let every duration be phase-type with a fixed representation (Erlang, for example), and let each running clock carry its current phase. Then the phase-augmented configuration is Markov. Deleting the elapsed times while keeping the phases, and then applying R1, R2, R4, is exact, jointly for $(\varphi(X'),\tau,R)$. With moment-matched Erlang orders $27,48,75,108$ (the orders equal $1/\mathrm{CV}^2$ of the four uniform laws exactly) the exact state has $503{,}424$ Cartesian states, $9{,}065$ of them decision states, at $K=5$.
+\begin{scope}
+The guarantee is relative to the phase-type model, not to simpn's uniform model. The two differ at a feasible pair: $\Pr(o_1\text{ idle},\tau\le 2)$ is $0$ under $\U(2,4)$ and $\approx 3.749\cdot10^{-4}$ under Erlang$(27)$, although the first two moments match. No fitting-error bound is given. Phases are latent for an implementable policy. Its belief over phases is a function of elapsed time, $b_f(a)=\alpha e^{Ta}/(\alpha e^{Ta}\mathbf 1)$, so it sees the elapsed-time SMDP of Result~\ref{res:c03} with phase-type laws. Whether guarantees are claimed on the model only is still to be decided (C-26).
+\end{scope}
+\src{C-04 prop:markov, thm:r3b, cor:count, prop:uniform, prop:belief, prop:obs}
+\end{result}
+
+\begin{result}[Counting keeps actions well-defined]\label{res:c05}
+On Fig.~2, with any independent non-atomic durations, counting patients is an SMDP homomorphism~\cite{ravindran2003}. The counted state keeps the elapsed time of every non-exponential clock, and the abstract action is $(k,o)$. Two ground actions that assign different type-$k$ patients to the same $o$ have the same abstract one-step law. The paper's constraint Con (at most one assignment per patient and per oncologist) aggregates to a transportation constraint that depends only on the abstract state. If both oncologists had the same laws, they could be pooled as well. On Fig.~1 (simpn's version, chairs pooled per D-009), cases must be counted by their \emph{joint} state over parallel branches. The examination label must carry the state of the drug branch, and a label of the form (activity, pool) alone is provably not enough. The Fig.~1 result is conditional on two modelling facts about simpn's step function that were checked by code inspection only (closure and relabelling equivariance; C-35).
+\src{C-05 thm:f2, prop:f2pool, prop:con2, thm:f1, prop:neces}
+\end{result}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l Y l l@{}}
+\toprule
+Result & Rules & Model on which it holds & Guarantee & States ($K=5$) \\
+\midrule
+1 (C-01) & R1--R4 & Fig.~2, exponential, generic rates & exact (joint law) & 324 / 175 \\
+2 (C-02) & R1--R4 & as Result 1; any $H$, any $\beta\ge0$ & zero loss, $\varepsilon$-optimal lifts & same \\
+3 (C-03) & R3 & Fig.~2, any independent non-atomic laws (incl.\ simpn) & exact for exponential clocks & --- \\
+4 (C-04) & R3b + R1, R2, R4 & phase-type model (not simpn's uniform model) & exact on that model & 503{,}424 / 9{,}065 \\
+5 (C-05) & R2 & Fig.~2 any laws; Fig.~1 under F1, F2 & SMDP homomorphism & --- \\
+\bottomrule
+\end{tabularx}
+\caption{Level~1 at a glance. State counts are Cartesian (total / decision states).}
+\label{tab:results}
+\end{table}
+
+\paragraph{What the guarantee is, in one sentence.} At Level~1 the value loss is \emph{exactly zero}: an optimal (respectively $\varepsilon$-optimal) policy computed on the abstract model is optimal (respectively $\varepsilon$-optimal) for the original process, for every horizon $H$, every discount rate $\beta\ge0$, and every admissible competitor, including competitors that see the full ground configuration. Equivalently, the approximate-abstraction bounds of Abel et al.~\cite{abel2016} are $0$ at $\varepsilon=0$. Unlike those bounds, our statement needs no discount factor below $1$.
+
+%======================================================================
+\section{Scope: assumptions and decisions}\label{sec:scope}
+
+\subsection{Assumptions behind the theorems}
+\begin{enumerate}[label=A\arabic*,leftmargin=*]
+\item \textbf{Structure.} Fig.~2: one activity, two oncologists, two patient types, unbounded queues. The count 324 is a corollary for the model truncated at $K=5$ (D-010).
+\item \textbf{Durations.} Results~\ref{res:c01}--\ref{res:c02}: all exponential, with generic rates (D-011). Result~\ref{res:c03} and the Fig.~2 part of Result~\ref{res:c05}: any independent non-atomic laws. Result~\ref{res:c04}: phase-type. All draws come from mutually independent innovation streams.
+\item \textbf{R1 precondition.} Unread attributes are read by no rate, jump law, decision moment, feasibility set or reward.
+\item \textbf{Observability.} The policy sees the event history and its own actions, nothing else; residuals are latent (D-013). The ``full history'' part is our assumption. It can be weakened to any information that determines the abstract state and action (C-03 cor:info).
+\item \textbf{Decisions.} Sequential, one pair per epoch; immediate epochs ($\tau=0$, reward $0$) while a decision is still due; an optional postpone action. Taken from simpn.
+\item \textbf{Objective.} Flow time in accrual form~\eqref{eq:obj}. R4 is \emph{not} exact per epoch for a lump-sum reward that books each case's cycle time at completion; the two forms differ by boundary terms.
+\item \textbf{Initialization.} Initial information and residuals are independent of all later innovations. The empty start used in simpn satisfies this.
+\end{enumerate}
+
+\subsection{Decisions that shape the scope}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+ID & Decision and its effect on stage one \\
+\midrule
+D-002 & Derive abstractions from annotations, organized as four levels on Li's hierarchy. \\
+D-003 & Level~1 = R1--R4 and R3b, acting on elapsed (observable) time. \\
+D-007 & Evaluate on the undiscounted $H=200$ flow time in simpn. Level~1 is unaffected because it is exact (Result~\ref{res:c02}). \\
+D-009 & Fig.~1 chairs follow simpn: pooled, so the idle-chair count is exact. \\
+D-010 & Theorems on the unbounded model; 324 is a corollary at $K=5$. Truncation itself is Level~2 (R7). \\
+D-011 & Generic exponential rates in the proofs; numeric instance keeps the uniform means. \\
+D-013 & ``Operationally known'' = fixed by past events or deterministic annotations; residuals are latent. \\
+D-014 & This paper is the BPM contribution; the general-duration (AIS) route is a separate paper. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What is not claimed}
+\begin{itemize}[leftmargin=*]
+\item \emph{Minimality.} $\varphi$ is exact, not necessarily the coarsest exact abstraction. With degenerate rates (equal oncologists, or type-independent rates) coarser ones exist.
+\item \emph{Other rule orders} than R1$\to$R2$\to$R3$\to$R4.
+\item \emph{Existence} of optimal policies, or sufficiency of Markov policies in $(z,t)$ for finite $H$; only the transfer of (near-)optimality is proved.
+\item \emph{Per-patient average cycle time}, the metric in simpn's results file (C-30).
+\item \emph{A guarantee for simpn's uniform model from R3b}: the phase-type model is a different model.
+\item \emph{Fig.~1 state counts}: with uniform durations the counted state still carries elapsed times.
+\item \emph{Novelty of SMDP discounting} $\mathbb{E}[e^{-\beta\tau}]$ or of discrete-step finite-horizon bounds: both are known (X-006, X-007).
+\end{itemize}
+
+%======================================================================
+\section{Why this matters}\label{sec:value}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{First stated guarantee for BPMN+OPT abstractions.} Every abstraction the method outputs carries a proof of what it preserves. The hand-made abstraction in the BPMN+OPT paper carries none.
+\item \textbf{Derived, not designed.} The rules read annotations that a modeller writes anyway. No value function, simulation or expert insight is needed to obtain the exact model, so the step can be automated inside the model-to-SMDP pipeline.
+\item \textbf{Exact where it counts.} Exactness holds for the joint law of next state, holding time and reward. Therefore one abstract model is valid for every horizon and discount, including the undiscounted finite horizon that BPMN+OPT actually optimizes. Standard approximate-abstraction bounds diverge there.
+\item \textbf{Clear boundaries.} The negative results say precisely what cannot be dropped: non-exponential elapsed times, residual times, phases of an approximating model. These boundaries tell the modeller when Level~2, with a computed bound, must take over.
+\item \textbf{A diagnostic for models and abstractions.} R1 detects attributes that are never read, a possible modelling error. R2 shows what an exact state must contain, here which patient type each oncologist serves, which the paper's abstraction omits.
+\end{itemize}
+
+%======================================================================
+\section{Open items before the paper}\label{sec:open}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{C-33} --- proof (drafted, not yet checked) that the paper's $(n_{P1},n_{P2},I)$ is not exact on the exponential Fig.~2. Until it is checked, this is not a claim of this document. Whether it also loses value is H-001, to be tested in simpn (C-22).
+\item \textbf{C-26} --- phase-type deployment caveat: model-only guarantee or belief over phases.
+\item \textbf{C-30} --- which objective the experiments report (clipped, simpn's convention, or per-patient average).
+\item \textbf{C-31, C-32} --- what simpn's observation contains; independence of simpn's random draws.
+\item \textbf{C-35} --- formalize simpn's Fig.~1 step function to remove the two assumptions of Result~\ref{res:c05} on Fig.~1.
+\item \textbf{C-36} --- does simpn's Fig.~2 offer postponement? This decides the reachable count (324/175 versus 291/142).
+\item \textbf{C-37} --- migrate the five proofs to the paper conventions (shared labels and macros, results JSONs for the numbers above).
+\end{itemize}
+
+\paragraph{Next stage.} Level~2 follows the safe route (D-004): exponential or phase-type durations, uniformization, then the bound of Abel et al.~\cite[Lemma~2]{abel2016} for merges of near-identical objects (R6) and queue truncation (R7). Time binning (R5) is not used there, because that bound is vacuous on Fig.~2 (X-004).
+
+%======================================================================
+\begin{thebibliography}{9}
+\bibitem{dijkman2026}
+R.~Dijkman, A.~Senderovich, S.~Rinderle-Ma.
+\newblock BPMN+OPT: A conceptual modeling language for business process optimization.
+\newblock Manuscript, 2026.
+
+\bibitem{li2006}
+L.~Li, T.~J.~Walsh, M.~L.~Littman.
+\newblock Towards a unified theory of state abstraction for MDPs.
+\newblock In \emph{ISAIM}, 2006.
+
+\bibitem{abel2016}
+D.~Abel, D.~E.~Hershkowitz, M.~L.~Littman.
+\newblock Near optimal behavior via approximate state abstraction.
+\newblock In \emph{ICML}, 2016.
+
+\bibitem{ravindran2003}
+B.~Ravindran, A.~G.~Barto.
+\newblock SMDP homomorphisms: An algebraic approach to abstraction in semi-Markov decision processes.
+\newblock In \emph{IJCAI}, 2003.
+\end{thebibliography}
+
+\end{document}

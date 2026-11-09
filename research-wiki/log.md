@@ -59,3 +59,5 @@ _Append-only timeline._
 - `2026-11-08T09:22:40Z` add_claim: added claim:c05-r2-fig2-identity-bound-actions [status=verified] prov=research/proofs/C-05_r2_identity_bound_actions/PROOF_AUDIT.md
 - `2026-11-08T09:22:40Z` add_claim: added claim:c05-r2-fig1-identity-bound-actions [status=unproven] prov=research/proofs/C-05_r2_identity_bound_actions/PROOF_AUDIT.md
 - `2026-11-08T18:17:09Z` C-05 round 3: gate PASS; Fig. 1 claim updated (R3-01: chair lane order and rank in labels)
+- `2026-11-08T21:12:13Z` add_claim: updated claim:paper_abstraction_not_exact [status=verified] prov=research/proofs/C-33_paper_abstraction_not_exact/ (main.tex Status: checked, PROOF_AUDIT.md)
+- `2026-11-08T21:12:14Z` C-33 checked: claim paper_abstraction_not_exact unproven -> verified (research/proofs/C-33_paper_abstraction_not_exact/)

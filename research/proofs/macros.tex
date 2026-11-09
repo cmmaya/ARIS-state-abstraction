@@ -1,0 +1,19 @@
+% research/proofs/macros.tex -- notation shared by more than one proof (README P2).
+% Loaded by each main.tex with \input{../macros.tex} after its packages.
+% Created 2026-11-08 by C-33 with the symbols C-33 shares with C-01; C-37 extends it
+% while migrating C-01--C-05 (their local duplicates of these macros must be removed then).
+% Do not rename or remove a macro here without updating every main.tex that uses it.
+
+% Number sets
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rp}{\mathbb{R}_{\ge 0}}
+
+% Fig. 2 model (C-01 Definitions def:config, def:dyn, def:step)
+\newcommand{\idle}{\mathsf{idle}}   % status of an idle oncologist
+\newcommand{\Mom}{\mathrm{Mom}}     % decision-moment predicate
+\newcommand{\Exp}{\mathrm{Exp}}     % exponential law, parametrized by its rate
+\newcommand{\Law}{\mathcal{L}}      % law / conditional law
+\newcommand{\dead}{\dagger}         % cemetery state (no further decision epoch)
+\newcommand{\noop}{\bot}            % postpone action
+\newcommand{\Jk}{J}                 % jump kernel

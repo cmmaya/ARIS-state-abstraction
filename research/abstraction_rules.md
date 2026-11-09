@@ -31,7 +31,7 @@ Fig. 2 (`fig2_problem.json`, `final_model_fig2.md`; C-14, checked 2026-11-06):
 - No queue cap in the model. K = 5 in our state counts is our truncation (R7), not a model feature (C-29).
 - Routing and tie-breaking are not in the model; they live in the policies. FIFO picks the longest-waiting patient, ties broken by the lower resource id (`solvers.assign_fifo`). SPT picks the pair with the shortest expected ptime.
 - Objective: minimize total cycle time over H = 200 with discount 1.0. The env pays `n_in_system × dt` per step. Horizon convention (`_advance_to_decision_epoch_with_cost`, read 2026-11-07): it pays each inter-event interval in full and stops at the first event after H, so the interval that crosses H is not clipped. C-02 covers this convention and the clipped one (→ C-30).
-- Env abstraction level 0 = (type counts, number of idle oncologists) = the paper's s̃ (n_P1, n_P2, I). Level 1 = type counts plus idle oncologist ids.
+- Env abstraction level 0 = (type counts, number of idle oncologists), recorded as the paper's s̃ (n_P1, n_P2, I). The paper's I is the set of idle oncologists, I ⊆ {1,2} (Sect. 4.2, p. 13; 144 states at K = 5), not their number (108); which one simpn implements is open (C-20). Level 1 = type counts plus idle oncologist ids.
 - simpn's own `code/output/fig2_results.md` (100 eval episodes, avg cycle time): FIFO 82.88, SPT 82.73, Random 94.55, Q-learning 85.47, VI 85.48. These differ from the paper's Table 1 values used as targets in C-22.
 
 Fig. 1 (`fig1_problem.json`): interarrival exp(mean 6). 2 lab staff (senior U(2,8), junior U(10,20)), 2 oncologists U(5,15), 6 pharmacists U(20,40), 20 chairs. Standard infusion U(25,35), intensive U(70,110), observation U(30,40), uncontrolled. Scheduling offsets {0, 5, 10, 15, 20}. Chair semantics: see R2.
@@ -53,7 +53,7 @@ Level-wide findings: zero loss, and the optimal policy and tabular Q-learning co
 - Syntactic precondition: cases with identical relevant attributes; resources of the same type with identical cond and ptime.
 - Abstraction φ: replace the objects by counts.
 - Parameters: none · ε_R: 0 · ε_T: 0 · Guarantee: zero loss
-- Check on Fig. 2: oncologists φ₁ and φ₂ differ in ptime, so they are not counted. The exact state needs each oncologist's status in {idle, P1, P2}: 324 states (queue cap 5). The paper's (n_P1, n_P2, I) has 144 states and is not exact even with exponential durations (Corrected).
+- Check on Fig. 2: oncologists φ₁ and φ₂ differ in ptime, so they are not counted. The exact state needs each oncologist's status in {idle, P1, P2}: 324 states (queue cap 5). The paper's (n_P1, n_P2, I) has 144 states and is not exact even with exponential durations (Corrected; proved in C-33, checked 2026-11-08: if some oncologist's rate depends on type, no abstraction that keeps only the type counts and the idle set or count is even next-state exact, for any surjective action relabelling, with or without ⊥).
 - Check on Fig. 1: the paper's guard `chair == patient.chair` is not implemented in simpn (bpmnopt @8776bf0). Infusion returns the chair to `idle_chair` on completion. Observation has no `resource_constraint`, so it takes any idle chair. `bind_chair` writes `chair_id`, which nothing reads. Trace: 2,095 patients over 30 FIFO episodes, none observed in their infusion chair (experiments/results/c15_chair_trace_fig1.json). So, by semantics:
   - simpn as implemented: chairs are pooled, and the idle-chair count is exact.
   - paper guard + release: R2 needs reserved-chair counts.

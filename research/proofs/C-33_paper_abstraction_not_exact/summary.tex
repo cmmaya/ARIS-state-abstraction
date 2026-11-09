@@ -1,0 +1,21 @@
+% Summary of research/proofs/C-33_paper_abstraction_not_exact/main.tex @ 1d69270 (main.tex checked 2026-11-08, not yet committed; update the hash at commit)
+% Results: c33:thm:main, c33:cor:paper
+% Uses: research/proofs/macros.tex (\noop); local symbol to define in the paper: \Idle (= \mathrm{Idle}).
+% Definitions referenced: c33:def:paper (paper-type abstraction: a function of (W_1, W_2, Idle) from which the number waiting L and |Idle| can be read),
+%   c33:def:exact (exactness with state-dependent surjective action maps onto Abar(zeta(x)); discrete abstract state space; zeta measurable).
+\begin{theorem}[C-33: paper-type abstractions are not exact]\label{c33:thm:main}
+Assume C-01 A1, A2, A5, A6 (any $\beta\ge0$), with or without $\noop$, on the unbounded Fig.~2 model or on the $K$-truncated model with $K\ge2$. If $\mu(o,1)\neq\mu(o,2)$ for some $o\in O$, then no paper-type abstraction $\zeta$ (Definition~\ref{c33:def:paper}) is next-state exact. In particular no paper-type abstraction is exact (Definition~\ref{c33:def:exact}): there is no abstract action set depending only on $\zeta$, no family of state-dependent surjective action maps and no abstract kernel that reproduce, for every ground pair $(x,a)$, the law of $(\zeta(X'),\tau,R)$. This covers the paper's $\tilde s=(n_{P1},n_{P2},I)$, $I\subseteq\{1,2\}$, and the count reading $(n_{P1},n_{P2},|I|)$.
+\end{theorem}
+
+\begin{corollary}[The paper's action labels]\label{c33:cor:paper}
+Give the abstract state $\tilde s=(n_{P1},n_{P2},I)$ the paper's labels: $(k,o)$, feasible iff $n_{Pk}\ge1$ and $o\in I$, meaning ``assign the longest-waiting type-$k$ patient to $o$'', remaining ties broken by the smallest label (and $\noop\mapsto\noop$ if allowed). This is C-01's abstract action map $g^{(4)}_x(c,o)=(k_c,o)$ (C-01 Definition \texttt{def:actions}) restricted to longest-waiting patients. Under the assumptions of Theorem~\ref{c33:thm:main} with $\mu(o_2,1)\neq\mu(o_2,2)$, there is no family of probability measures $Q(\cdot\mid\tilde s,(k,o))$ with $P_G(\tilde s(X')\in\cdot\mid x,a)=Q(\cdot\mid\tilde s(x),(k,o))$ for every $x$ with $\Mom(x)$ and every ground action $a$ carrying label $(k,o)$. Witness: label $(1,o_1)$ at $x_1$ and at $x_2$, where $\tilde s(x_1)=\tilde s(x_2)=(2,0,\{o_1\})$ and $P(L(X')=1)$ is $s_1/(\lambda+s_1)\neq s_2/(\lambda+s_2)$. If $\mu(o_1,1)\neq\mu(o_1,2)$ instead, use the witnesses with $o_1,o_2$ exchanged and label $(1,o_2)$. The feasible label set is a function of $\tilde s$ here, so the failure is in the kernel, not in the feasibility mask. (This last statement uses the set reading of $I$; under the count reading $|I|$, oncologist-named labels are not a function of the abstract state, and Theorem~\ref{c33:thm:main} is the relevant statement.)
+\end{corollary}
+
+% Assumptions: C-01's exponential Fig. 2 SMDP: A1 (structure), A2 (exponential durations with generic rates, independent innovations; D-011), A5 (sequential decisions, immediate epochs, optional postpone), A6 (flow-time reward, any beta >= 0; not used by the argument). A4 and A7 enter only c33:prop:onpath.
+% Proof sketch: exactness with surjective action maps forces two ground states with the same abstract image to have the same set of one-step laws (c33:lem:nec).
+%   Witnesses x_1, x_2: two waiting P1 patients, o_1 idle, o_2 serving a P1 (x_1) or P2 (x_2) patient; same image (2,0,{o_1}) (c33:def:witness).
+%   After assigning a P1 patient to o_1 the epoch ends at the first departure, so P(L(X')=1) = s_j/(lambda+s_j) with s_j = mu(o_1,1)+mu(o_2,j);
+%   under postpone, P(|Idle(X')|=2) = r_j/(lambda+r_j) with r_j = mu(o_2,j) (c33:lem:laws). Both differ when mu(o_2,1) != mu(o_2,2);
+%   a postpone law cannot match an assignment law (two idle oncologists has probability 0 after an assignment). Swap o_1, o_2 for the other case.
+%   c33:prop:onpath: the witnesses are reached with positive probability from the empty start under an admissible policy, so the failure is on-path.
+% Scope: model-exactness on the exponential Fig. 2 model only; no value loss is claimed (H-001, tested in C-22), nothing about simpn's uniform model, nothing for type-independent rates at both oncologists.

@@ -1,0 +1,53 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,longtable,array}
+\newtcolorbox{before}{colback=red!5,colframe=red!60!black,title=BEFORE}
+\newtcolorbox{after}{colback=green!5,colframe=green!50!black,title=AFTER}
+\newtcolorbox{why}{colback=orange!5,colframe=orange!70!black,title=WHY WRONG}
+\newtcolorbox{insight}{colback=blue!5,colframe=blue!60!black,title=KEY INSIGHT}
+\newtcolorbox{warn}{colback=yellow!8,colframe=yellow!50!black,title=WARNING}
+\title{Proof audit report: C-33 (the paper's abstraction is not exact)}
+\author{ARIS /proof-checker, D-012 budget (3 Codex calls, gpt-6-astra, xhigh)}
+\date{2026-11-08}
+\begin{document}
+\maketitle
+
+\section{Overview}
+Target: \texttt{research/proofs/C-33\_paper\_abstraction\_not\_exact/main.tex}. Round 1: two fresh calls (pass A Groups A+B, thread 01a1bce1; pass B Groups C+D, thread 01a1bceb), both WARN, no counterexample to any stated result. Round 2: one fresh call (thread 01a1bcf8), fix re-review and Phase 3.5, \emph{not blind}; all round-1 issues closed (R1-6 partially: a checklist wording fix outside \texttt{main.tex}); raw verdict WARN for one new MINOR issue (R2-01), fixed with the reviewer's wording and not re-reviewed. appliedCaps on every call: \texttt{features.multi\_agent forced false}. \textbf{Acceptance gate: PASS.}
+
+\begin{longtable}{>{\raggedright}p{1.0cm}>{\raggedright}p{1.5cm}>{\raggedright}p{2.6cm}>{\raggedright}p{2.8cm}>{\raggedright\arraybackslash}p{6.4cm}}
+\toprule
+Id & Severity & Status/impact & Strategy & Issue (outcome)\\\midrule
+R1-1 & MAJOR & UNCLEAR/GLOBAL & ADD\_DERIVATION & Abstract $\sigma$-algebra unspecified (closed)\\
+R1-2 & MAJOR & UNJUSTIFIED/LOCAL & ADD\_DERIVATION & \texttt{prop:ground} applied to the truncated model (closed by coupling)\\
+R1-3--R1-5 & MINOR & UNCLEAR & wording & tie-break; $g^{(4)}$; Laplace tools (closed)\\
+R1-6 & MINOR & checklist & wording & service vs holding-time means (fixed in checklist)\\
+R1-7, R1-8 & MINOR & UNCLEAR & wording & set reading for masks; A3 unused (closed)\\
+R2-01 & MINOR & UNCLEAR/LOCAL & wording & require $\zeta$ measurable (fixed, not re-reviewed)\\
+\bottomrule
+\end{longtable}
+
+\section{Fixes}
+\subsection*{R1-1: measurable structure of the abstract state}
+\begin{before}Definition \texttt{c33:def:exact}: ``C-01's measurability requirements dropped'', no $\sigma$-algebra on abstract states.\end{before}
+\begin{why}With the indiscrete $\sigma$-algebra every next-state law coincides, so a singleton action set makes any $\zeta$ next-state exact; the distinguishing events $\{\ell=1\}$, $\{\iota=2\}$ must be measurable.\end{why}
+\begin{after}$\zeta(\mathcal Y)\cup\{\dagger\}$ is countable and discrete; only parameter-measurability of $g_x$ and $Q$ is dropped. After round 2 (R2-01): $\zeta$ itself is required to be measurable into its discrete image.\end{after}
+
+\subsection*{R1-2: the truncated model in Proposition \texttt{c33:prop:onpath}}
+\begin{before}C-01 \texttt{prop:ground} (stated for unbounded queues) applied to the $K$-truncated model.\end{before}
+\begin{after}Both models are built from the same innovations and run under $\pi^\circ$; they coincide until the first lost arrival. On $\mathcal E_j$ no arrival is lost through decision~3, nor before the sixth event when it is a departure. Hence for every measurable history set $C$,
+$\Pr(\mathcal E_j\cap\{H_3\in C\}\cap\{L(X_3')=1\})$ is the same in both models and equals $\frac{s_j}{\lambda+s_j}\Pr(\mathcal E_j\cap\{H_3\in C\})$.\end{after}
+
+\begin{insight}The obstruction is in the next-state marginal: at the witnesses $x_1,x_2$ (two waiting P1, $o_1$ idle, $o_2$ serving type $j$), assigning to $o_1$ gives $\Pr(L(X')=1)=s_j/(\lambda+s_j)$, and postponing gives $\Pr(|\mathrm{Idle}(X')|=2)=r_j/(\lambda+r_j)$. Surjectivity forces equal sets of laws, and these differ whenever $\mu(o_2,1)\neq\mu(o_2,2)$.\end{insight}
+
+\section{Proof-obligation diff}
+Before: the truncated case of \texttt{prop:onpath} rested on an undischarged hypothesis (A1), and the measurable target of the laws was unspecified. After: both discharged (round 2). Unchanged and verified in round 1: \texttt{lem:nec}, \texttt{lem:laws}, \texttt{thm:main}, \texttt{cor:paper}, \texttt{prop:num}.
+
+\section{Summary}
+\textbf{Proven:} no paper-type abstraction (covering $I\subseteq\{1,2\}$ and $|I|$) is next-state exact, hence not SMDP-exact, for any action relabelling with state-dependent surjective maps, with or without $\perp$, any $\beta\ge0$, unbounded or $K\ge2$, whenever some oncologist's rate depends on the type; the failure occurs on the path of an admissible policy from the empty start.
+\textbf{Assumed:} C-01 A1, A2, A5, A6 (A4, A7 for the on-path statement).
+\textbf{Not claimed:} value loss (H-001, C-22), the uniform model, degenerate rates.
+\begin{warn}R2-01's wording fix was not re-reviewed (a round-3 call needs the user's OK under D-012).\end{warn}
+\end{document}

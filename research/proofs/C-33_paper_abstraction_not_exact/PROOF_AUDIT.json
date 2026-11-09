@@ -1,0 +1,34 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "all_proofs_complete",
+  "summary": "C-33: round 1 (2 Codex calls, xhigh) WARN/WARN, no counterexample, 2 MAJOR (abstract sigma-algebra unspecified; prop:ground applied to the truncated model) + 6 MINOR, all fixed; round 2 (1 call, not blind) closed all (R1-6 partially: checklist wording outside main.tex); raw verdict WARN for one new MINOR (R2-01, require zeta measurable), fixed with the reviewer's wording, not re-reviewed. Acceptance gate PASS.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:a4659e23fb38ea87900293655bf80f802fbcea05ea6ac4cec12b8bad633140c9",
+    "../macros.tex": "sha256:5feba27406eff7b11f37ef1f3441af8573b489a70206da20e2e35832107d942a"
+  },
+  "audited_input_hashes_note": "main.tex hash is of the final file (after the R2-01 wording fix and Status: checked)",
+  "trace_path": "research/proofs/C-33_paper_abstraction_not_exact/PROOF_AUDIT.md",
+  "thread_id": "01a1bcf8-59fa-7b42-baf8-9e4f4b11b5ce",
+  "round1_thread_ids": ["01a1bce1-574b-7de1-95d6-19302c6da2b4", "01a1bceb-4e2f-72f0-a0f2-6a70bfaa744f"],
+  "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
+  "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
+  "raw_reviewer_verdict_round1": ["WARN", "WARN"],
+  "raw_reviewer_verdict_round2": "WARN",
+  "phase_3_5": "inside the round-2 call, not blind (D-012); no FATAL/CRITICAL fixes",
+  "generated_at": "2026-11-08T21:12:00Z",
+  "details": {
+    "theorems_audited": 6,
+    "issues": [
+      {"id": "R1-1", "severity": "MAJOR", "category": "measurability", "location": "main.tex def:exact, thm:main proof", "note": "abstract sigma-algebra unspecified; fixed (discrete); closed in round 2"},
+      {"id": "R1-2", "severity": "MAJOR", "category": "hypothesis_discharge", "location": "main.tex prop:onpath (K-truncated)", "note": "prop:ground assumes unbounded queues; fixed by pathwise coupling; closed in round 2"},
+      {"id": "R1-3", "severity": "MINOR", "category": "definition", "location": "cor:paper, pi-circ", "note": "tie-break by smallest label; closed"},
+      {"id": "R1-4", "severity": "MINOR", "category": "dependency", "location": "cor:paper", "note": "g^(4) defined; closed"},
+      {"id": "R1-5", "severity": "MINOR", "category": "interchange", "location": "lem:laws(a)", "note": "tools named; closed"},
+      {"id": "R1-6", "severity": "MINOR", "category": "arithmetic", "location": "research/checklist.md C-33", "note": "service means vs holding-time means; fixed in checklist; partially closed (outside pasted material)"},
+      {"id": "R1-7", "severity": "MINOR", "category": "scope", "location": "cor:paper", "note": "feasibility-mask remark only for the set reading; closed"},
+      {"id": "R1-8", "severity": "MINOR", "category": "scope", "location": "rem:notused", "note": "A3 unused; holding-time backup; closed"},
+      {"id": "R2-01", "severity": "MINOR", "category": "measurability", "location": "def:exact", "note": "require zeta measurable; fixed with reviewer's wording; not re-reviewed"}
+    ]
+  }
+}

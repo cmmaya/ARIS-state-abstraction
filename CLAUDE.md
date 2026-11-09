@@ -13,7 +13,7 @@ baseline: "BPMN+OPT hand-made abstraction (n_P1, n_P2, I); FIFO/SPT policies"
 training_status: idle
 language: en
 active_tasks: ["Formalize Level 1 on Fig. 2, exponential durations (324 states)", "Verify chair release semantics in simpn (H-002)", "Abel bound for R6/R7 on uniformized safe-route model (H-003)"]
-next: "C-26: decide whether safe-route guarantees are claimed on the PH model only or with a belief over phases (input: C-04 prop:belief), record a D-id; then C-05 (R2 with identity-bound actions) and C-30 (evaluation objective) before experiments."
+next: "Check the 3 am run of scheduled task c37-proof-migration (C-37: C-01–C-05 to P1–P4; it must keep research/proofs/macros.tex working for C-33), then C-26: decide whether safe-route guarantees are claimed on the PH model only or with a belief over phases (input: C-04 prop:belief), record a D-id; then C-30 (evaluation objective) before experiments."
 last_updated: "2026-11-08"
 ```
 
