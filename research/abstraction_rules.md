@@ -92,15 +92,15 @@ Level-wide findings: zero loss. On finite discounted MDPs, φ_model preserves th
 ## Level 2: approximate (φ_model,ε)
 Merge condition (Abel et al. 2016): |R(s₁,a) − R(s₂,a)| ≤ ε_R and |Σ_{g′∈G(s̃′)} [T(s₁,a,g′) − T(s₂,a,g′)]| ≤ ε_T.
 Bound (Abel 2016, Lemma 2, rewards in [0,1]; Validated): V^{π*_G}_G(s) − V^{π_GA}_G(s) ≤ (2ε + 2γε(|S_G|−1))/(1−γ)³. Split through the proof's intermediate step: loss ≤ 2ε_R/(1−γ)² + 2γ|S_A|ε_T/(1−γ)³.
-Vacuity (Corrected): finite |S_A| is not enough. On Fig. 2 with Δ = 0.5, K = 5: |S_A| = 36 × 19 × 27 = 18,468 and |S_A|·ε_T ≈ 923 > 1/(1−γ) for every γ. Finer bins make it worse (ε_T ∝ Δ, |S_A| ∝ 1/Δ²). Cause: the proof bounds the sum of per-cluster errors by |S_A| × max error.
+Vacuity (Corrected; ε_T corrected 2026-11-10, C-43): finite |S_A| is not enough. On Fig. 2 with Δ = 0.5, K = 5: |S_A| = 36 × 19 × 27 = 18,468 and R5's ε_T ≥ 0.488 (not Δ/10, see R5), so |S_A|·ε_T ≥ 9,007 and Lemma 2's transition term 2γ|S_A|ε_T/(1−γ)³ is ≥ 1/(1−γ), the whole value range, for every γ ≥ 5.6·10⁻⁵. Finer bins make it worse: ε_T does not shrink (it tends to 1/2 as Δ → 0) while |S_A| ∝ 1/Δ². Cause: the proof bounds the sum of per-cluster errors by |S_A| × max error. The earlier wording "|S_A|·ε_T ≈ 923 > 1/(1−γ) for every γ" used ε_T = Δ/10 and is literally true only for γ < 0.99892. Numbers: experiments/results/c23_level2_numbers_fig2.json.
 
 ### R5: time discretization
 - Level: 2 · Route: rigorous only · Status: Validated (rule); guarantee Corrected (vacuous via Abel)
 - Syntactic precondition: non-memoryless durations or appointment slots.
 - Abstraction φ: bin elapsed times and appointment slots with width Δ.
-- Parameters: Δ · ε_R: 0 on Fig. 2 · ε_T: ≤ Δ/10 against exp(10) arrivals (P(finish first | r) = e^{−r/10})
+- Parameters: Δ · ε_R: 0 on Fig. 2 · ε_T: ≥ (5/Δ)(1 − e^{−Δ/10}) on Fig. 2 (0.488 at Δ = 0.5, → 1/2 as Δ → 0; valid for Δ ≤ 1 with 6/Δ an integer; C-43), so no bound that shrinks with Δ. Δ/10 bounds only the race probability P(finish before the next arrival | residual r) = e^{−r/10}, not the abstract next-state kernel, which also records elapsed-time bins.
 - Guarantee: computed bound, but vacuous under Abel Lemma 2. Needs an AIS-style bound (B-003).
-- Check on Fig. 2: Δ = 0.5, r = 1.0 vs 1.4 gives 0.905 vs 0.869, a gap of 0.035. With e < 2 on uniform(2,4), shifting e by Δ shifts the residual law by Δ, so the same bound holds.
+- Check on Fig. 2: race probability only: Δ = 0.5, r = 1.0 vs 1.4 gives 0.905 vs 0.869, a gap of 0.035 (≤ Δ/10). Kernel (C-43; closed forms, checked by a ground-model Monte Carlo): (A) o1 serving P1 at elapsed 1.0 vs 1.4, o2 idle, two P1 waiting, assign P1 to o2: P(next state = one P1 waiting, o1 idle, o2's elapsed in [0.5, 1)) = 0 vs 0.185; (B) o2 serving P1 at elapsed 5.0 vs just below 5.5, o1 idle, two P1 waiting, assign P1 to o1: P(one P1 waiting, o1's elapsed in [0, 0.5), o2 idle) = 0.488 vs 0.975. Shifting e within a bin shifts the residual law, and the residual becomes the next state's elapsed time of the other oncologist, so the bin it lands in changes; near the end of the support the residual law is also compressed (pair B). Numbers: experiments/results/c23_level2_numbers_fig2.json.
 - Check on Fig. 1: not done.
 - Open questions: rigorous route only (AIS audit G2, G4).
 

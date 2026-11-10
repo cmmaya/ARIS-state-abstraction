@@ -67,3 +67,4 @@ _Append-only timeline._
 - `2026-11-10T17:57:23Z` wiki-enrich: enriched paper:ravindran2003_smdp_homomorphisms_algebraic from local-pdf literature/ravindran_b_IJCAI03.pdf (filled 7/7 TODO sections; one-line thesis and Relevance rewritten after source check C-17: definition = Section 3 Eqs. (1)-(2); SMDP policy lifting not proved in this paper)
 - `2026-11-10T18:05:19Z` ingest_paper: skipped existing paper li2006_towards_unified_theory.md (slug dedup)
 - `2026-11-10T18:06:08Z` wiki-enrich: enriched paper:li2006_towards_unified_theory from local-pdf literature/Li Walsh & Littman 2006.pdf (filled 7/7 TODO sections; one-line thesis and Relevance rewritten after source check C-17: ladder = Thm 2, planning = Thm 3, Q-learning = Thm 4, model-based = Thm 5, coarsest = Thm 6)
+- `2026-11-10T18:20:40Z` add_claim: updated claim:abel_lemma2_vacuous_time_bins [status=verified]

@@ -25,12 +25,12 @@ We derive abstractions from the model's annotations and attach a guarantee to ea
 - **Sub-area**: state abstraction for SMDPs; model-derived abstractions.
 - **Key papers**: Dijkman et al. (BPMN+OPT); Li et al. 2006; Abel et al. 2016; Subramanian et al. 2022 (AIS); Puterman 1994 Ch. 11 (uniformization); Ravindran & Barto 2003; Buchholz et al. 2017 (CTMDP aggregation with phase-type sojourns); Braitling et al. 2015 (abstraction of Markov automata, time-bounded rewards); Wei 2017, Buchholz et al. 2011/2017 C&OR (finite-horizon CTMDPs); Rigter et al. 2022 (queue state abstraction).
 - **What was already done**: the proposal (2026-10-24) and a validation pass. Abel 2016, Li et al. 2006 and Ravindran & Barto 2003 were re-read against the source; verify theorem numbers of the other references before citing them.
-- **What didn't work**: Abel Lemma 2 with time binning (R5) on Figure 2. With Δ = 0.5 and K = 5, |S_A| = 18,468 and |S_A|·ε_T ≈ 923, so the bound exceeds 1/(1−γ) for every γ. Finer bins make it worse, because ε_T falls like Δ while |S_A| grows like 1/Δ².
+- **What didn't work**: Abel Lemma 2 with time binning (R5) on Figure 2. With Δ = 0.5 and K = 5, |S_A| = 18,468 and R5's ε_T ≥ 0.488, so |S_A|·ε_T ≥ 9,007 and the bound's transition term is at least the value range 1/(1−γ) for every γ ≥ 5.6·10⁻⁵. Finer bins make it worse: ε_T does not shrink with Δ (it tends to 1/2) while |S_A| grows like 1/Δ² (C-43).
 
 ## Existing Results (computed, not yet in experiments/results/)
 - The paper's (n_P1, n_P2, I) is not exact even with exponential durations, because completion rates depend on the patient type in service. The exact Level-1 state needs each oncologist's status in {idle, P1, P2}: 324 states (queue cap 5) vs 144 for the paper's abstraction.
 - State counts on Figure 2 (queue cap 5): exponential exact 324; elapsed time binned (Δ = 0.5) 18,468; moment-matched Erlang (k = 27, 48, 75, 108) exact 503,424.
-- Abel bound split: loss ≤ 2ε_R/(1−γ)² + 2γ|S_A|ε_T/(1−γ)³. Example: ε_T ≤ Δ/10 against exp(10) arrivals; gap 0.035 at Δ = 0.5. d_TV(U(2,4), U(3,5)) = 0.5, so P1/P2 stay separate on φ₁.
+- Abel bound split: loss ≤ 2ε_R/(1−γ)² + 2γ|S_A|ε_T/(1−γ)³. R5's ε_T is not Δ/10: Δ/10 bounds only the race probability against exp(10) arrivals (gap 0.035 at Δ = 0.5), while the abstract next-state kernel differs by at least 0.488 within one bin (C-43). d_TV(U(2,4), U(3,5)) = 0.5, so P1/P2 stay separate on φ₁.
 
 ## Constraints
 - **Compute**: tabular methods on small fragments; simulation via simpn (github.com/bpogroup/simpn, branch bpmnopt). Budget not yet stated.

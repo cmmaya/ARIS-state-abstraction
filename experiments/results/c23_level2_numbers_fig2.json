@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "commit": "b9b1c2f (working tree uncommitted)",
+    "commit": "8348132 (working tree uncommitted)",
     "date": "2026-11-10",
     "checklist": "C-23",
     "hypothesis": "H-003",
@@ -8,39 +8,71 @@
     "script": "scripts/level2_numbers_fig2.py",
     "K": 5,
     "objective": "none (model constants and bound arithmetic)",
-    "notes": "|S_A| = 18,468 is cited from rq1_state_counts_fig2.json (r5_bins.formula_states), not repeated here as a macro. Gap 0.035 traced to abstraction_rules.md R5 'Check on Fig. 2' and research/checklist.md 'Verified arithmetic on 2026-11-06' (r = 1.0 vs 1.4, two residuals in one Delta = 0.5 bin). 'race_bound' = Delta/10 bounds only the scalar race probability e^{-r/10}; it is NOT a valid eps_T for R5's abstract kernel: 'kernel_counterexample_gap' (0.1846, C-42) is a pair of states in one bin whose probabilities of one abstract next state differ by that much, so eps_T >= 0.1846 at Delta = 0.5. Vacuity: computed with eps_T = Delta/10, which is below the true eps_T, so the conclusion holds a fortiori. The brief's literal 'S_A eps_T ~ 923 > 1/(1-gamma) for every gamma' holds only for gamma < gamma_literal; the claim that holds is that Lemma 2's transition term 2 gamma S_A eps_T/(1-gamma)^3 is >= 1/(1-gamma) for every gamma >= gamma_vacuous_from (equality at gamma_vacuous_from, strict above).",
+    "notes": "|S_A| = 18,468 is cited from rq1_state_counts_fig2.json (r5_bins.formula_states), not repeated here as a macro. Gap 0.035 traced to abstraction_rules.md R5 'Check on Fig. 2' and research/checklist.md 'Verified arithmetic on 2026-11-06' (r = 1.0 vs 1.4, two residuals in one Delta = 0.5 bin). 'race_bound' = Delta/10 bounds only the scalar race probability e^{-r/10}; it is NOT a valid eps_T for R5's abstract kernel: 'kernel_counterexample_gap' (0.1846, C-43) is a pair of states in one bin whose probabilities of one abstract next state differ by that much (pair A). 'eps_T_lower_bound' (pair B, C-43): o2 serving P1 (U(4,6)) with elapsed 6-2D vs 6-D-eta (one bin), o1 idle, two P1 waiting, assign P1 to o1; P(next state = one P1 waiting, o1 serving P1 in bin [0, D), o2 idle) = (5/D)(1-e^{-D/10}) vs (10/D)(1-e^{-D/10}) as eta -> 0, so sup eps_T >= (5/D)(1-e^{-D/10}) (0.488 at D = 0.5; -> 1/2 as D -> 0; valid for D <= 1 with 6/D integer). eps_T does not shrink with D. Both pairs checked by ground Monte Carlo (mc_check). Vacuity: 'gamma_vacuous_from' = smallest gamma with 2 gamma S_A eps_T >= (1-gamma)^2 using the valid lower bound (the Lemma 2 transition term is >= 1/(1-gamma) from there on, equality at the threshold); '..._race_bound' entries use the invalid D/10 and are kept for traceability. The brief's literal 'S_A eps_T ~ 923 > 1/(1-gamma) for every gamma' holds only for gamma < gamma_literal.",
     "S_A_source": "experiments/results/rq1_state_counts_fig2.json: r5_bins.formula_states",
     "delta_sweep": [
       {
         "delta": 1.0,
         "S_A": 5040,
-        "eps_T": 0.1,
-        "S_A_times_eps_T": 504.0
+        "race_bound": 0.1,
+        "S_A_times_race_bound": 504.0,
+        "eps_T_lower_bound": 0.4758129098202024,
+        "S_A_times_eps_T_lower_bound": 2398.09706549382
       },
       {
         "delta": 0.5,
         "S_A": 18468,
-        "eps_T": 0.05,
-        "S_A_times_eps_T": 923.4
+        "race_bound": 0.05,
+        "S_A_times_race_bound": 923.4,
+        "eps_T_lower_bound": 0.48770575499285984,
+        "S_A_times_eps_T_lower_bound": 9006.949883208135
       },
       {
         "delta": 0.25,
         "S_A": 70596,
-        "eps_T": 0.025,
-        "S_A_times_eps_T": 1764.9
+        "race_bound": 0.025,
+        "S_A_times_race_bound": 1764.9,
+        "eps_T_lower_bound": 0.4938017594333477,
+        "S_A_times_eps_T_lower_bound": 34860.42900895661
       },
       {
         "delta": 0.1,
         "S_A": 429156,
-        "eps_T": 0.01,
-        "S_A_times_eps_T": 4291.56
+        "race_bound": 0.01,
+        "S_A_times_race_bound": 4291.56,
+        "eps_T_lower_bound": 0.49750831254159467,
+        "S_A_times_eps_T_lower_bound": 213508.6773771006
       }
-    ]
+    ],
+    "mc_check": {
+      "pair_A": {
+        "p_elapsed_1_0": 0.0,
+        "p_elapsed_1_4": 0.182895,
+        "se": 0.0008644200916655049,
+        "analytic_gap": 0.184635577741446
+      },
+      "pair_B": {
+        "elapsed_low": 5.0,
+        "elapsed_high": 5.499999999,
+        "p_low": 0.488475,
+        "se_low": 0.0011177369421626001,
+        "p_high": 0.97604,
+        "se_high": 0.0003419496922063243,
+        "analytic_low": 0.48770575499285984,
+        "analytic_high": 0.9754115099857197
+      },
+      "N_per_state": 200000,
+      "seed": 43
+    }
   },
   "_precision": 4,
   "_format": {
     "vacuity.gamma_vacuous_from": ".2e",
-    "vacuity.S_A_times_eps_T": ".1f",
+    "vacuity.gamma_vacuous_from_race_bound": ".2e",
+    "vacuity.S_A_times_race_bound": ".1f",
+    "vacuity.S_A_times_eps_T_lower_bound": ",.0f",
+    "r5_eps_T.eps_T_lower_bound": ".3f",
+    "r5_eps_T.eps_T_lower_bound_limit": ".1f",
     "vacuity.gamma_literal": ".5f",
     "r5_eps_T.example_gap": ".3f",
     "r5_eps_T.kernel_counterexample_gap": ".3f",
@@ -58,11 +90,15 @@
     "example_p_low": 0.9048374180359595,
     "example_p_high": 0.8693582353988059,
     "example_gap": 0.03547918263715366,
-    "kernel_counterexample_gap": 0.184635577741446
+    "kernel_counterexample_gap": 0.184635577741446,
+    "eps_T_lower_bound": 0.48770575499285984,
+    "eps_T_lower_bound_limit": 0.5
   },
   "vacuity": {
-    "S_A_times_eps_T": 923.4000000000001,
-    "gamma_vacuous_from": 0.0005408915471889486,
-    "gamma_literal": 0.9989170457006714
+    "S_A_times_race_bound": 923.4000000000001,
+    "gamma_vacuous_from_race_bound": 0.0005408915471889486,
+    "gamma_literal": 0.9989170457006714,
+    "S_A_times_eps_T_lower_bound": 9006.949883208135,
+    "gamma_vacuous_from": 5.5506525313830934e-05
   }
 }
