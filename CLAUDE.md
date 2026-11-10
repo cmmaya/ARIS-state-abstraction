@@ -13,8 +13,8 @@ baseline: "BPMN+OPT hand-made abstraction (n_P1, n_P2, I); FIFO/SPT policies"
 training_status: idle
 language: en
 active_tasks: ["Formalize Level 1 on Fig. 2, exponential durations (324 states)", "Verify chair release semantics in simpn (H-002)", "Abel bound for R6/R7 on uniformized safe-route model (H-003)"]
-next: "C-26: decide whether safe-route guarantees are claimed on the PH model only or with a belief over phases (input: C-04 c04:prop:belief), record a D-id; then C-30 (evaluation objective) before experiments."
-last_updated: "2026-11-08"
+next: "Commit S9–S13, then C-32 (simpn draws vs C-03 E2/E6, Fig. 2 timed events, C-31 wrapper rule); then C-20 + C-23 state-count script with our own phi adapter (closes C-36)."
+last_updated: "2026-11-09"
 ```
 
 ## Rules

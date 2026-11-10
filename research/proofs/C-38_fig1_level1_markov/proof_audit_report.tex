@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,longtable,array}
+\newtcolorbox{before}{colback=red!5,colframe=red!60!black,title=BEFORE}
+\newtcolorbox{after}{colback=green!5,colframe=green!50!black,title=AFTER}
+\newtcolorbox{why}{colback=orange!5,colframe=orange!70!black,title=WHY WRONG}
+\newtcolorbox{insight}{colback=blue!5,colframe=blue!60!black,title=KEY INSIGHT}
+\newtcolorbox{warn}{colback=yellow!8,colframe=yellow!50!black,title=WARNING}
+\title{Proof audit report: C-38 (Level~1 on Fig.~1, model M1)}
+\author{ARIS /proof-checker, D-012 budget with the 2026-11-08 amendment (5 Codex calls, gpt-6-astra, xhigh)}
+\date{2026-11-08}
+\begin{document}
+\maketitle
+
+\section{Overview}
+Target: \texttt{research/proofs/C-38\_fig1\_level1\_markov/main.tex}. Round 1: two fresh calls (pass A Groups A+B, thread 01a1be43; pass B Groups C+D, thread 01a1be59), both FAIL, the same FATAL found by both. Round 2: one fresh call (thread 01a1be76), fix re-review and the non-blind Phase 3.5; raw FAIL for a new CRITICAL (R2-01) and two MINOR, fixed. Round 3: blind Phase 3.5 (thread 01a1be8a; required because round 1 had a FATAL): all six FATAL/CRITICAL issues resolved, no FATAL/CRITICAL/MAJOR in an independent audit, raw WARN (two MINOR), fixed. Diff-only call (thread 01a1be98): both fixes closed, one MINOR clause fixed with the reviewer's wording, not re-reviewed. appliedCaps on every call: \texttt{features.multi\_agent forced false}. \textbf{Acceptance gate: PASS.}
+
+\begin{longtable}{>{\raggedright}p{1.1cm}>{\raggedright}p{1.6cm}>{\raggedright}p{2.8cm}>{\raggedright\arraybackslash}p{9.5cm}}
+\toprule
+Id & Severity & Strategy & Issue (outcome)\\\midrule
+R1-01 & FATAL & STRENGTHEN + DERIVATION & idle resources and pending assignments not tied to the current time; an action need not start the drain (closed: constraints (d), (e); every action makes $Y_0$ urgent)\\
+R1-02 & CRITICAL & DERIVATION & flow leaves $\mathcal Y$ (closed: ambient spaces; kernel carried by $\mathcal Y$)\\
+R1-04 & CRITICAL & WEAKEN & per-case decision bound false (closed: aggregate $7\mathcal K_u$)\\
+R1-06 & CRITICAL & STRENGTHEN & $\mathsf{sa}$ outside C-05's domain (closed: $\mathfrak D_0$, G3)\\
+R1-08 & CRITICAL & WEAKEN & token reward is not a path integral (closed: R4 only for $R^{\mathrm{case}}$)\\
+R1-09 & CRITICAL & STRENGTHEN & initial configuration not $\mathcal G_0$-measurable (closed)\\
+R2-01 & CRITICAL & STRENGTHEN & constraint (e) not invariant via E1 (fixed before the blind round; no objection there)\\
+R1-03, 05, 10, 15 & MAJOR & DERIVATION / WEAKEN & i.i.d.\ arrivals via fresh tail; $N<\infty$; $\beta=0$ scope of G4; no transfer of C-03's counterexample (closed)\\
+others & MINOR & wording & conventions, sign, $f_c$, appointment remark, busy stamps, two route events, (L0)--(L5), time origin, ambient urgency and drop, G1 scope, $\bar\Phi^\ast$ domain (closed; the last not re-reviewed)\\
+\bottomrule
+\end{longtable}
+
+\section{Key fix}
+\begin{before}
+Idle resources were ``unreferenced'' only; a pending assignment could name a token that becomes available later.
+\end{before}
+\begin{why}
+At $t=0$ with idle labs stamped $100$, $\mathrm{as}(\mathrm{Bloodwork},c,\mathsf{lab1})$ was feasible but enabled no start; the first ``drain'' firing was a timed arrival, and the immediate branch then reported $\tau=0$ after time had passed.
+\end{why}
+\begin{after}
+Constraint (d): idle resources have stamp $\le t$. Constraint (e): a pending assignment names no future-stamped token and no case in $\mathsf{sa}(A)$ with $A>t$. Every action enables an immediate event ($D\ge1$), and the flow cannot create urgency.
+\end{after}
+\begin{insight}
+In simpn's Fig.~1, appointment times are not events: the scheduled patient's Bloodwork decision is offered only at a later firing (Remark \texttt{c38:rem:appt}; C-34).
+\end{insight}
+
+\section{Proven, assumed, open}
+Proven on M1: the Markov property of the elapsed-time configuration under admissible policies (\texttt{c38:thm:ground}); exactness of R1, R3, R4 for both rewards and every $\beta\ge0$ (\texttt{c38:thm:r134}). Assumed: idealized draws (G1), observability (G2), initialization (G3); for R2, C-05's kernel identity at $\beta=0$ (G4). Open: simpn's conformance to M1 and F1, F2 (C-35); the choice of Fig.~1 model (C-34); objective (C-30); policy information (C-31); batch decisions (C-36); state counts (C-20); \texttt{measurements} (C-16).
+\begin{warn}
+The final one-clause domain fix after the diff-only call was not re-reviewed (5 of 5 calls used).
+\end{warn}
+\end{document}

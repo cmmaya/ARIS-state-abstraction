@@ -28,10 +28,11 @@ Fig. 2 (`fig2_problem.json`, `final_model_fig2.md`; C-14, checked 2026-11-06):
 - Resources: φ₁ (`phi1`), φ₂ (`phi2`). Examination ptime: φ₁ × P1 = U(2,4), φ₁ × P2 = U(3,5), φ₂ × P1 = U(4,6), φ₂ × P2 = U(5,7). This confirms the inferred φ₂ values.
 - Lifecycle: patient and oncologist are both busy during ptime, then the oncologist returns to `idle_oncologist`. Examination has no behavior.
 - Decisions: sequential, one (patient, oncologist) pair per epoch. Mom = an unassigned waiting patient and an unassigned idle oncologist both exist. Con = at most one per patient and per oncologist. Same-time epochs return reward 0 (`smdp_env.step`, `same_time=True`), so zero-length epochs exist in the simulator (C-07).
+- Postpone and batching (C-36, read 2026-11-09; D-016): no postpone action ⊥. `get_all_feasible_actions` returns only schedule/route/assign actions, `apply_action` raises on any other type, and `_advance_to_decision_epoch_with_cost` stops at every state with a feasible action, so the policy must assign (non-idling). Same-time decisions are sequential, not batched. BPMN+OPT agrees on sequential: "primitive sequential decision semantics" (p. 10), same-time assignments "are made one by one" (p. 12), native batching out of scope; on ⊥ it is ambiguous (A(s) admits value 0, but its example lists only value-1 actions, and value 0 leaves Mom true, so it is not a postpone). Reachable at K = 5 from empty: 291 configurations / 142 decision states (324 / 175 are Cartesian).
 - No queue cap in the model. K = 5 in our state counts is our truncation (R7), not a model feature (C-29).
 - Routing and tie-breaking are not in the model; they live in the policies. FIFO picks the longest-waiting patient, ties broken by the lower resource id (`solvers.assign_fifo`). SPT picks the pair with the shortest expected ptime.
 - Objective: minimize total cycle time over H = 200 with discount 1.0. The env pays `n_in_system × dt` per step. Horizon convention (`_advance_to_decision_epoch_with_cost`, read 2026-11-07): it pays each inter-event interval in full and stops at the first event after H, so the interval that crosses H is not clipped. C-02 covers this convention and the clipped one (→ C-30).
-- Env abstraction level 0 = (type counts, number of idle oncologists), recorded as the paper's s̃ (n_P1, n_P2, I). The paper's I is the set of idle oncologists, I ⊆ {1,2} (Sect. 4.2, p. 13; 144 states at K = 5), not their number (108); which one simpn implements is open (C-20). Level 1 = type counts plus idle oncologist ids.
+- Env abstraction level 0 = (type counts, number of idle oncologists), recorded as the paper's s̃ (n_P1, n_P2, I). The paper's I is the set of idle oncologists, I ⊆ {1,2} (Sect. 4.2, p. 13; 144 states at K = 5), not their number (108); simpn implements the number: `_abstract_state_simple` returns `len(avail_lane)` at level 0 (read 2026-11-09), so simpn's level 0 has 108 states at K = 5, not the paper's 144 (C-20). Level 1 = type counts plus idle oncologist ids.
 - simpn's own `code/output/fig2_results.md` (100 eval episodes, avg cycle time): FIFO 82.88, SPT 82.73, Random 94.55, Q-learning 85.47, VI 85.48. These differ from the paper's Table 1 values used as targets in C-22.
 
 Fig. 1 (`fig1_problem.json`): interarrival exp(mean 6). 2 lab staff (senior U(2,8), junior U(10,20)), 2 oncologists U(5,15), 6 pharmacists U(20,40), 20 chairs. Standard infusion U(25,35), intensive U(70,110), observation U(30,40), uncontrolled. Scheduling offsets {0, 5, 10, 15, 20}. Chair semantics: see R2.
@@ -45,7 +46,7 @@ Level-wide findings: zero loss, and the optimal policy and tabular Q-learning co
 - Abstraction φ: drop the attribute.
 - Parameters: none · ε_R: 0 · ε_T: 0 · Guarantee: zero loss
 - Check on Fig. 2: —
-- Check on Fig. 1: `complications` is written but never read, so it is dropped. `measurements` is never read either (Check).
+- Check on Fig. 1: `complications` is written but never read, so it is dropped. `measurements` is never read either (Check). On simpn's model M1 (no `complications`), C-38 (checked 2026-11-08, thm:r134) proves R1 exact for `measurements`, `chair_id`, the appointment attribute after the scheduling wait (while a case waits for the scheduling wait, its appointment is read and kept) and `complete` (never in the state), jointly with R3 and R4, conditionally on the history (thm:ground). `measurements` stays subject to C-16.
 - Open questions: is ignoring `measurements` in routing intended, or is a constraint missing? Confirm with the BPMN+OPT authors. R1 doubles as a model-validation check.
 
 ### R2: exchangeability
@@ -67,7 +68,7 @@ Level-wide findings: zero loss, and the optimal policy and tabular Q-learning co
 - Abstraction φ: drop the elapsed time of the exponential event. It must act on elapsed time (observable), not residual time, because sampled but unrevealed event times are latent in BPMN+OPT (paragraph after Def. 2, p. 8; reading of "operationally known" = D-013).
 - Parameters: none · ε_R: 0 · ε_T: 0 · Guarantee: zero loss (C-03, checked 2026-11-07; holds even when the other durations are non-exponential)
 - Check on Fig. 2: exp(10) arrival timing dropped; exact also on simpn's uniform-service model (C-03 Thm r3, assuming independent draws, C-32). Dropping a U(2,4) elapsed time is not exact (P(τ ≤ 1) = 0 vs 0.0238), and dropping a residual is not exact (X-008).
-- Check on Fig. 1: arrival timing dropped. simpn's fig1_problem.json uses interarrival exp(mean 6), not exp(10). Check against the paper's Fig. 1.
+- Check on Fig. 1: arrival timing dropped; exact on simpn's model M1 with uniform tasks, immediate firings and appointment offsets (C-38 thm:r134, checked 2026-11-08; idealized draws, C-35). simpn's fig1_problem.json uses interarrival exp(mean 6), not exp(10). Check against the paper's Fig. 1 (C-34).
 - Open questions: none. R3 is the single-phase case of R3b.
 
 ### R3b: phase-type durations
@@ -77,14 +78,14 @@ Level-wide findings: zero loss, and the optimal policy and tabular Q-learning co
 - Parameters: none (phase count k is a modeling choice) · ε_R: 0 · ε_T: 0 on the model · Guarantee: zero loss on the PH model, relative to its representation and to phase-informed information (C-04 thm:r3b; with R1, R2, R4 the state is (n₁, n₂, b̂_{o1}, b̂_{o2}, j_A))
 - Check on Fig. 2: moment-matched Erlang (k, ν) = (27, 9), (48, 12), (75, 15), (108, 18) matches mean and variance exactly (k = 1/CV²) and gives 503,424 Cartesian states, 9,065 decision states (queue cap 5). Not a guarantee for simpn's uniform model: one-step laws differ (P(o₁ idle, τ ≤ 2) = 0 vs 3.749·10⁻⁴ at one waiting P1, both idle, assign to o₁; C-04 prop:uniform).
 - Check on Fig. 1: not done.
-- Open questions: fewer phases shrink the state but add fitting error (measure in simpn; no bound yet). Phases are latent for history-only policies; their belief is b_f(a) = αe^{Ta}/(αe^{Ta}1), a function of elapsed time, so the observed process is C-03's elapsed-time SMDP with PH laws (C-04 prop:obs). Whether guarantees are claimed on the model only is C-26 (Check). The state count depends on the chosen representation.
+- Open questions: fewer phases shrink the state but add fitting error (measure in simpn; no bound yet). Phases are latent for history-only policies; their belief is b_f(a) = αe^{Ta}/(αe^{Ta}1), a function of elapsed time, so the observed process is C-03's elapsed-time SMDP with PH laws (C-04 prop:obs). Scope decided by D-017 (C-26): the guarantee is claimed on the PH model for phase-informed policies, with a remark that implementable (history-only) policies face the elapsed-time SMDP and that the phase-informed optimum is an optimistic reference for them (a-posteriori gap: C-40); exponential durations are the main safe-route case. The state count depends on the chosen representation.
 
 ### R4: reward as a rate
 - Level: 1 · Route: both · Status: Validated
 - Syntactic precondition: Obj is cumulative flow time, accrued within each epoch (each case pays its time in system inside the epoch, simpn's n × dt). Not exact per epoch for a lump-sum cycle time booked at completion (C-01 rem:lump; wording from C-01's Corrections, applied 2026-11-08 by C-37).
 - Abstraction φ: rewrite Obj as −∫ n(u) du, so c.start need not be stored.
 - Parameters: none · ε_R: 0 · ε_T: 0 · Guarantee: zero loss
-- Check on Fig. 2 / Fig. 1: applies to both (flow-time objective).
+- Check on Fig. 2 / Fig. 1: applies to both (flow-time objective). On Fig. 1 (C-38 lem:r4, thm:r134) the rate form holds for the case-count flow time; simpn's Fig. 1 reward counts tokens (2 per case in the parallel section) and charges the first interval at the pre-action count, so it is not a path integral of a count, but it reads no start either, and deleting start is exact for it too (C-30 for which reward Fig. 1 uses).
 - Open questions: none.
 
 ## Level 2: approximate (φ_model,ε)

@@ -31,9 +31,26 @@
 | K | Concept | Lvl | My one-liner | Area |
 |---|---------|-----|--------------|------|
 | K-01 | Elapsed vs residual time | 1 | elapsed is observable; residual (time until firing) is hidden | bpmn-opt |
-| K-02 | Latent state component | 2 | in the true state, but the policy can't see it | mdp |
+| K-02 | Latent state component | 1 | in the true state, but the policy can't see it | mdp |
 | K-03 | Operationally known (D-013) | 2 | policy can't see the future; only past events and decisions | bpmn-opt |
 | K-04 | Perfect-information benchmark | 1 | policy that sees the future: upper bound, not deployable | mdp |
+| K-05 | Belief over a latent component | 1 | probabilities for the hidden value, from what the policy sees | mdp |
+| K-06 | Memorylessness | 1 | exponential clock: belief never changes, hiding it costs nothing | probability |
+| K-07 | Proof review protocol (D-012) | 2 | two passes, non-blind check, diff-only call, blind round after FATAL | proofs |
+| K-08 | Accrual vs lump-sum flow-time cost | 1 | charge n × time as it passes vs whole cycle time at exit | mdp |
+| K-09 | Horizon conventions; optimal for which objective | 1 | clipped at 200 vs simpn's first event after 200 | mdp |
+| K-10 | Immediate epoch | 1 | another decision at the same instant: τ = 0, reward 0 | mdp |
+| K-11 | Postpone action ⊥ | 1 | not relevant for the proof, only for the experiments | bpmn-opt |
+| K-12 | Reachable vs Cartesian count | 1 | grid of all combinations vs states actually reachable from empty | abstraction |
+| K-13 | Non-idling policy | 1 | must assign whenever possible; can't wait on purpose | mdp |
+| K-14 | Phase-informed vs history-only policies | 2 | we cannot see phase, only elapsed times | mdp |
+| K-15 | Relaxed optimum as after-the-fact bound | 1 | phase-seeing optimum bounds the loss of implementable policies | mdp |
+| K-16 | Information set of a policy | 1 | what the policy may use; exactness needs only enough for φ | mdp |
 
 ## Open confusions
 <!-- K-id: what is still shaky. /explain targets these first. -->
+- K-09: optimality is relative to the chosen objective, not absolute
+- K-11: ⊥ also fixes reported counts (142 vs 175) and model statement A5
+- K-13: optimal on Fig. 2 = optimal among non-idling policies
+- K-14: phases are never visible in practice; phase-seeing policy is a benchmark
+- K-16: full-history assumption was ours, not the paper's; simpn enforces none

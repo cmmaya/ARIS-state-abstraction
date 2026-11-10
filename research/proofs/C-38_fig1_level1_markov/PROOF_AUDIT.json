@@ -1,0 +1,222 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "all_proofs_complete",
+  "summary": "C-38: round 1 (2 Codex calls, xhigh) FAIL/FAIL, the same FATAL from both (idle resources and pending assignments not tied to current time) plus 4 CRITICAL, 4 MAJOR, 8 MINOR; no counterexample to the Markov argument; all fixed. Round 2 (1 call, not blind): 15 closed, 2 partially; new CRITICAL R2-01 (constraint (e) not invariant via E1) and 2 MINOR, fixed. Blind round 3 (round 1 had a FATAL): all six FATAL/CRITICAL resolved, independent audit found no FATAL/CRITICAL/MAJOR, raw WARN for 2 MINOR, fixed. Diff-only call: both closed, one MINOR domain clause fixed with the reviewer's wording, not re-reviewed. Acceptance gate PASS.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:b7cf322ad089974e42c0d03b1b89bba9c94ca61d76ec2792fd4ef04596932973",
+    "../macros.tex": "sha256:31d0c4e1f971e4b210c4c7b4e00a510507402bc88dfbf72f5c14aaebb7b3f885"
+  },
+  "audited_input_hashes_note": "main.tex hash is of the final file (after the post-diff-only wording fix and Status: checked)",
+  "trace_path": "research/proofs/C-38_fig1_level1_markov/PROOF_AUDIT.md",
+  "thread_id": "01a1be98-a7b6-76f2-b8de-2f20f3a1a5fe",
+  "round1_thread_ids": [
+    "01a1be43-e800-7dc1-966a-99954c6b07bd",
+    "01a1be59-fadf-7db2-906e-7417cf47e6c2"
+  ],
+  "round2_thread_id": "01a1be76-f709-71e0-80af-6e09e35e856d",
+  "round3_blind_thread_id": "01a1be8a-c977-7c92-8256-a90dd42ea4cc",
+  "diff_only_thread_id": "01a1be98-a7b6-76f2-b8de-2f20f3a1a5fe",
+  "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
+  "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
+  "raw_reviewer_verdict_round1": [
+    "FAIL",
+    "FAIL"
+  ],
+  "raw_reviewer_verdict_round2": "FAIL",
+  "raw_reviewer_verdict_round3_blind": "WARN",
+  "raw_reviewer_verdict_diff_only": "WARN",
+  "phase_3_5": "non-blind check inside round 2; blind round 3 on the full revised proof with the original FATAL/CRITICAL issues only (D-012 amendment): all resolved",
+  "codex_calls": 5,
+  "generated_at": "2026-11-08T23:30:00Z",
+  "details": {
+    "theorems_audited": 9,
+    "issues": [
+      {
+        "id": "R1-01",
+        "severity": "FATAL",
+        "category": "state_space",
+        "location": "def:conf constraints, def:step, lem:struct(c)",
+        "note": "future-stamped idle resources / pending tokens; fixed by constraints (d),(e); resolved in blind round 3"
+      },
+      {
+        "id": "R1-02",
+        "severity": "CRITICAL",
+        "category": "domain",
+        "location": "def:prim flow, def:step kappa",
+        "note": "flow leaves Y; ambient spaces; resolved in blind round 3"
+      },
+      {
+        "id": "R1-03",
+        "severity": "MAJOR",
+        "category": "independence",
+        "location": "lem:fin",
+        "note": "arrival durations via fresh tail at pre-read stopping time; closed round 2"
+      },
+      {
+        "id": "R1-04",
+        "severity": "CRITICAL",
+        "category": "counting",
+        "location": "lem:fin",
+        "note": "per-case decision bound false; aggregate bound; resolved in blind round 3"
+      },
+      {
+        "id": "R1-05",
+        "severity": "MAJOR",
+        "category": "stopping_times",
+        "location": "def:step, lem:fin(c)",
+        "note": "N finite surely; closed round 2"
+      },
+      {
+        "id": "R1-06",
+        "severity": "CRITICAL",
+        "category": "domain_interface",
+        "location": "R2 subsection, G3, G4",
+        "note": "sa excluded; D_0; resolved in blind round 3"
+      },
+      {
+        "id": "R1-07",
+        "severity": "MINOR",
+        "category": "conventions",
+        "location": "G2",
+        "note": "absorption; closed"
+      },
+      {
+        "id": "R1-08",
+        "severity": "CRITICAL",
+        "category": "reward",
+        "location": "def:step text, thm:r134 text, corrections",
+        "note": "R^tok not a path integral; resolved in blind round 3"
+      },
+      {
+        "id": "R1-09",
+        "severity": "CRITICAL",
+        "category": "initial_information",
+        "location": "G2, G3",
+        "note": "Y_init G_0-measurable; resolved in blind round 3"
+      },
+      {
+        "id": "R1-10",
+        "severity": "MAJOR",
+        "category": "scope",
+        "location": "G4, cor:r2",
+        "note": "beta = 0 only; closed"
+      },
+      {
+        "id": "R1-11",
+        "severity": "MINOR",
+        "category": "sign",
+        "location": "thm:r134",
+        "note": "closed"
+      },
+      {
+        "id": "R1-12",
+        "severity": "MINOR",
+        "category": "definition",
+        "location": "lem:r4",
+        "note": "f_c = infinity; closed"
+      },
+      {
+        "id": "R1-13",
+        "severity": "MINOR",
+        "category": "overstatement",
+        "location": "rem:appt",
+        "note": "closed"
+      },
+      {
+        "id": "R1-14",
+        "severity": "MINOR",
+        "category": "observability",
+        "location": "def:conf",
+        "note": "busy stamps excluded; closed"
+      },
+      {
+        "id": "R1-15",
+        "severity": "MAJOR",
+        "category": "reference",
+        "location": "after thm:r134",
+        "note": "narrowed; closed"
+      },
+      {
+        "id": "R1-16",
+        "severity": "MINOR",
+        "category": "enumeration",
+        "location": "def:prim",
+        "note": "two route events; closed"
+      },
+      {
+        "id": "R1-17",
+        "severity": "MINOR",
+        "category": "reference",
+        "location": "after lem:lump",
+        "note": "L0-L5 replaced; closed"
+      },
+      {
+        "id": "R2-01",
+        "severity": "CRITICAL",
+        "category": "invariance",
+        "location": "def:conf (e), lem:struct(a)",
+        "note": "pending assignment on sa(A), A>t; fixed before blind round 3, no objection there"
+      },
+      {
+        "id": "R2-02",
+        "severity": "MINOR",
+        "category": "domain",
+        "location": "thm:ground firing step, thm:r134 (M1)",
+        "note": "w-minus, psi^amb; fixed before round 3"
+      },
+      {
+        "id": "R2-03",
+        "severity": "MINOR",
+        "category": "time_origin",
+        "location": "lem:fin(b), lem:r4",
+        "note": "t_0; fixed before round 3"
+      },
+      {
+        "id": "N-1",
+        "severity": "MINOR",
+        "category": "domain",
+        "location": "thm:r134 (M1)",
+        "note": "ambient urgency and drop; closed in diff-only call"
+      },
+      {
+        "id": "N-2",
+        "severity": "MINOR",
+        "category": "assumption_scope",
+        "location": "G1",
+        "note": "initialization randomness; closed in diff-only call"
+      },
+      {
+        "id": "D-1",
+        "severity": "MINOR",
+        "category": "overstatement",
+        "location": "thm:r134 (M1)",
+        "note": "domain of Phi-bar-star for immediate trigger; fixed with reviewer's wording; not re-reviewed"
+      }
+    ]
+  },
+  "diff_only_thread_id_c39": "01a1bead-4351-7fd0-a222-33de566cd119",
+  "diff_only_verdict_c39": "PASS",
+  "diff_only_c39": {
+    "tool": "mcp__codex__codex (1 fresh call)",
+    "model": "gpt-6-astra",
+    "model_reasoning_effort": "xhigh",
+    "sandbox": "read-only",
+    "shell_tool": false,
+    "material": "inline: issue as stated, before/after excerpt, full touched statements (not the whole proof)",
+    "appliedCaps": "features.multi_agent forced false",
+    "reviewer_model_reported": "unavailable",
+    "date": "2026-11-08",
+    "checklist": "C-39 (D-012 amendment)",
+    "thread_id": "01a1bead-4351-7fd0-a222-33de566cd119",
+    "raw_verdict": "PASS",
+    "fixes_reviewed": [
+      "D-1 (domain clause of bar Phi^* in proof of c38:thm:r134)"
+    ],
+    "before_text": "exact pre-fix file sha256:9e0f2a5e14ec300a353453c9de3810d962c021f86e6b02cc3eaf2e5963f43eb5 (local edit history)",
+    "new_issues": [],
+    "main_tex_reviewed": "sha256:b7cf322ad089974e42c0d03b1b89bba9c94ca61d76ec2792fd4ef04596932973 (unchanged by C-39)"
+  },
+  "codex_calls_c39": 1,
+  "generated_at_c39": "2026-11-08"
+}

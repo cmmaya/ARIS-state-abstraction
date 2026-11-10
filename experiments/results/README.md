@@ -30,3 +30,14 @@ After adding or changing a file:
 ```bash
 python scripts/make_results_tex.py
 ```
+
+## Evaluation objective (D-015)
+
+Fig. 2 results report the clipped accrual flow time E∫₀²⁰⁰ n du ("objective": "clipped" in `_meta`).
+Compute it from a normal simpn run by clipping the last interval: simpn's cost ∫₀^{T*} n du minus
+n_last × (T* − 200), where T* is the first event after 200 and n_last the count during that interval.
+
+- simpn's own convention (pays up to T*) may be reported next to it as a check: `"objective": "simpn"`.
+- Per-patient average cycle time only for the Table 1 reproduction (C-22): `"objective": "avg_cycle_time"`.
+  It is not covered by C-02's guarantee; say so wherever it is quoted.
+- Every Fig. 2 JSON sets `_meta.objective`. Fig. 1's objective is open (C-34).

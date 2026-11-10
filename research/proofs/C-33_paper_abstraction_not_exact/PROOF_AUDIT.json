@@ -10,25 +10,108 @@
   "audited_input_hashes_note": "main.tex hash is of the final file (after the R2-01 wording fix and Status: checked)",
   "trace_path": "research/proofs/C-33_paper_abstraction_not_exact/PROOF_AUDIT.md",
   "thread_id": "01a1bcf8-59fa-7b42-baf8-9e4f4b11b5ce",
-  "round1_thread_ids": ["01a1bce1-574b-7de1-95d6-19302c6da2b4", "01a1bceb-4e2f-72f0-a0f2-6a70bfaa744f"],
+  "round1_thread_ids": [
+    "01a1bce1-574b-7de1-95d6-19302c6da2b4",
+    "01a1bceb-4e2f-72f0-a0f2-6a70bfaa744f"
+  ],
   "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
   "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
-  "raw_reviewer_verdict_round1": ["WARN", "WARN"],
+  "raw_reviewer_verdict_round1": [
+    "WARN",
+    "WARN"
+  ],
   "raw_reviewer_verdict_round2": "WARN",
   "phase_3_5": "inside the round-2 call, not blind (D-012); no FATAL/CRITICAL fixes",
   "generated_at": "2026-11-08T21:12:00Z",
   "details": {
     "theorems_audited": 6,
     "issues": [
-      {"id": "R1-1", "severity": "MAJOR", "category": "measurability", "location": "main.tex def:exact, thm:main proof", "note": "abstract sigma-algebra unspecified; fixed (discrete); closed in round 2"},
-      {"id": "R1-2", "severity": "MAJOR", "category": "hypothesis_discharge", "location": "main.tex prop:onpath (K-truncated)", "note": "prop:ground assumes unbounded queues; fixed by pathwise coupling; closed in round 2"},
-      {"id": "R1-3", "severity": "MINOR", "category": "definition", "location": "cor:paper, pi-circ", "note": "tie-break by smallest label; closed"},
-      {"id": "R1-4", "severity": "MINOR", "category": "dependency", "location": "cor:paper", "note": "g^(4) defined; closed"},
-      {"id": "R1-5", "severity": "MINOR", "category": "interchange", "location": "lem:laws(a)", "note": "tools named; closed"},
-      {"id": "R1-6", "severity": "MINOR", "category": "arithmetic", "location": "research/checklist.md C-33", "note": "service means vs holding-time means; fixed in checklist; partially closed (outside pasted material)"},
-      {"id": "R1-7", "severity": "MINOR", "category": "scope", "location": "cor:paper", "note": "feasibility-mask remark only for the set reading; closed"},
-      {"id": "R1-8", "severity": "MINOR", "category": "scope", "location": "rem:notused", "note": "A3 unused; holding-time backup; closed"},
-      {"id": "R2-01", "severity": "MINOR", "category": "measurability", "location": "def:exact", "note": "require zeta measurable; fixed with reviewer's wording; not re-reviewed"}
+      {
+        "id": "R1-1",
+        "severity": "MAJOR",
+        "category": "measurability",
+        "location": "main.tex def:exact, thm:main proof",
+        "note": "abstract sigma-algebra unspecified; fixed (discrete); closed in round 2"
+      },
+      {
+        "id": "R1-2",
+        "severity": "MAJOR",
+        "category": "hypothesis_discharge",
+        "location": "main.tex prop:onpath (K-truncated)",
+        "note": "prop:ground assumes unbounded queues; fixed by pathwise coupling; closed in round 2"
+      },
+      {
+        "id": "R1-3",
+        "severity": "MINOR",
+        "category": "definition",
+        "location": "cor:paper, pi-circ",
+        "note": "tie-break by smallest label; closed"
+      },
+      {
+        "id": "R1-4",
+        "severity": "MINOR",
+        "category": "dependency",
+        "location": "cor:paper",
+        "note": "g^(4) defined; closed"
+      },
+      {
+        "id": "R1-5",
+        "severity": "MINOR",
+        "category": "interchange",
+        "location": "lem:laws(a)",
+        "note": "tools named; closed"
+      },
+      {
+        "id": "R1-6",
+        "severity": "MINOR",
+        "category": "arithmetic",
+        "location": "research/checklist.md C-33",
+        "note": "service means vs holding-time means; fixed in checklist; partially closed (outside pasted material)"
+      },
+      {
+        "id": "R1-7",
+        "severity": "MINOR",
+        "category": "scope",
+        "location": "cor:paper",
+        "note": "feasibility-mask remark only for the set reading; closed"
+      },
+      {
+        "id": "R1-8",
+        "severity": "MINOR",
+        "category": "scope",
+        "location": "rem:notused",
+        "note": "A3 unused; holding-time backup; closed"
+      },
+      {
+        "id": "R2-01",
+        "severity": "MINOR",
+        "category": "measurability",
+        "location": "def:exact",
+        "note": "require zeta measurable; fixed with reviewer's wording; not re-reviewed; closed (C-39 diff-only call, PASS)"
+      }
     ]
-  }
+  },
+  "diff_only_thread_id": "01a1beab-c266-7203-ac91-72d2013d0cf1",
+  "diff_only_verdict": "PASS",
+  "diff_only_c39": {
+    "tool": "mcp__codex__codex (1 fresh call)",
+    "model": "gpt-6-astra",
+    "model_reasoning_effort": "xhigh",
+    "sandbox": "read-only",
+    "shell_tool": false,
+    "material": "inline: issue as stated, before/after excerpt, full touched statements (not the whole proof)",
+    "appliedCaps": "features.multi_agent forced false",
+    "reviewer_model_reported": "unavailable",
+    "date": "2026-11-08",
+    "checklist": "C-39 (D-012 amendment)",
+    "thread_id": "01a1beab-c266-7203-ac91-72d2013d0cf1",
+    "raw_verdict": "PASS",
+    "fixes_reviewed": [
+      "R2-01"
+    ],
+    "before_text": "reconstructed from PROOF_AUDIT.md (pre-fix file never committed)",
+    "new_issues": [],
+    "main_tex_reviewed": "sha256:79633384a14606ead769aaae1efef406c269f1b94429cc871dfc7aa943467ea2 (unchanged by C-39)"
+  },
+  "generated_at_c39": "2026-11-08"
 }

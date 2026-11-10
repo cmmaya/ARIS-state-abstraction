@@ -51,9 +51,7 @@ _Field gaps with stable IDs._
 - [paper:buchholz2011_numerical_analysis_continuous] Numerical analysis of continuous time Markov decision processes over finite horizons: Uniformization-based computation of finite-horizon CTMDP policies with a computed error bound and adaptive step length (numerical error, not aggregati
 - [paper:buchholz2017_bounded_aggregation_continuous] Bounded Aggregation for Continuous Time Markov Decision Processes: Partitions the state space of a CTMDP (discounted or average reward) into blocks, models the sojourn time in each block with a phase-type distribution
 - [paper:buchholz2017_optimal_decisions_continuous] Optimal decisions for continuous time Markov decision processes over finite planning horizons: Computes epsilon-optimal time-dependent pol
-## Recent Relationships (38 total)
-  claim:level1_horizon_independent --uses--> claim:c01-level1-smdp-exactness
-  paper:li2026_learning_hand_off --extends--> paper:subramanian2022_approximate_information_state
+## Recent Relationships (40 total)
   paper:michel2025_wasserstein_error_bounds --extends--> paper:michel2024_formal_error_bounds
   claim:c04-r3b-phase-type-exact --depends_on--> claim:c03-r3-elapsed-time-exact
   claim:c04-r3b-phase-type-exact --depends_on--> claim:c01-level1-smdp-exactness
@@ -62,4 +60,6 @@ _Field gaps with stable IDs._
   claim:c01-level1-smdp-exactness --uses--> paper:dijkman2026_bpmnopt_conceptual_modeling
   claim:c01-level1-smdp-exactness --uses--> paper:li2006_towards_unified_theory
   claim:c01-level1-smdp-exactness --addresses_gap--> gap:G1
-  claim:c01-level1-sm
+  claim:c01-level1-smdp-exactness --depends_on--> claim:c03-r3-elapsed-time-exact
+  claim:c03-r3-elapsed-time-exact --uses--> paper:dijkman2026_bpmnopt_conceptual_modeling
+  claim:c03-r3-elapsed-t

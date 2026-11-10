@@ -1,0 +1,136 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "all_proofs_complete",
+  "summary": "C-31: round 1 (2 Codex calls, xhigh) pass A WARN, pass B FAIL (record larger than D-018's information); merged 2 CRITICAL (M2, M7), 3 MAJOR (M1, M3, M8), 6 MINOR; fixed (information = clock + object valuation + action log; time-state reduction). Round 2 (1 call) closed them and raised R2-1 (MAJOR), R2-2, R2-3 (MINOR); fixed; diff-only call closed all three and raised N1 (COSMETIC), fixed with the reviewer's wording, not re-reviewed. Acceptance gate PASS.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:93953a4e6c42ed380ef6e4fc281fc2cc2ded8f752f04755fbdc75360728e56d3 (round 1 input)",
+    "main.tex_round2": "sha256:be55b1a05dfd6c802522c8227e1ac94ed3dfbe091633c166ec54aa6e322e7162",
+    "main.tex_diff_only": "sha256:0219c4fa01059554cca40e8424f8bb9f8d8750a810444d21f99e082a39ca39fe",
+    "main.tex_final": "sha256:9b07629d2bef51851e71aaecf675f0f6f3aa6d3230488990f1dbe987994aeb36 (N1 cosmetic fix + Status: checked)"
+  },
+  "trace_path": "research/proofs/C-31_policy_information/PROOF_AUDIT.md",
+  "thread_id": "01a1c39f-8c03-7162-b2bb-270b29e93472",
+  "round1_thread_ids": [
+    "01a1c29c-a0e3-7452-95c8-ef7207cd1397",
+    "01a1c2ac-1e85-7720-942a-c99f1330e76b"
+  ],
+  "diff_only_thread_id": "01a1c3ad-65e3-7963-ad9c-fa9678870b25",
+  "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
+  "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
+  "raw_reviewer_verdict_last_call": "WARN",
+  "phase_3_5": "inside the round-2 call, not blind (D-012); no round-1 FATAL, so no blind round 3",
+  "acceptance_gate": "PASS",
+  "codex_calls": 4,
+  "generated_at": "2026-11-09T12:00:00Z",
+  "details": {
+    "theorems_audited": 5,
+    "issues": [
+      {
+        "id": "M1",
+        "severity": "MAJOR",
+        "category": "scope_overclaim",
+        "location": "def:F, lem:reduce, cor:opt",
+        "note": "record larger than D-018; clock needed; closed by r_n=(T_n,O_n,Lambda_n) and the time-state reduction"
+      },
+      {
+        "id": "M2",
+        "severity": "CRITICAL",
+        "category": "logical_gap",
+        "location": "thm:main, Corrections",
+        "note": "e recoverable from the larger record; rem:mono reconstructs it; closed"
+      },
+      {
+        "id": "M3",
+        "severity": "MAJOR",
+        "category": "hidden_assumption",
+        "location": "def:ov, lem:det(b)",
+        "note": "Assumption P3; last-assignment form; closed"
+      },
+      {
+        "id": "M4",
+        "severity": "MINOR",
+        "category": "reference_mismatch",
+        "location": "after thm:main",
+        "note": "D_n in F' required; closed"
+      },
+      {
+        "id": "M5",
+        "severity": "MINOR",
+        "category": "regularity",
+        "location": "def:F, lem:reduce, cor:opt",
+        "note": "domains and defaults; closed"
+      },
+      {
+        "id": "M6",
+        "severity": "MINOR",
+        "category": "insufficient_assumption",
+        "location": "rem:init",
+        "note": "E6/A7 in addition; closed"
+      },
+      {
+        "id": "M7",
+        "severity": "CRITICAL",
+        "category": "logical_gap",
+        "location": "rem:path",
+        "note": "truncated-model sentence removed; closed"
+      },
+      {
+        "id": "M8",
+        "severity": "MAJOR",
+        "category": "unproven_subclaim",
+        "location": "rem:path",
+        "note": "stated, not proved; outside the main chain"
+      },
+      {
+        "id": "M9",
+        "severity": "MINOR",
+        "category": "normalization",
+        "location": "def:ident",
+        "note": "identification and nbar; closed"
+      },
+      {
+        "id": "M10",
+        "severity": "MINOR",
+        "category": "dimension_tracking",
+        "location": "cor:opt(a)",
+        "note": "s(x,bot)=bot displayed; closed"
+      },
+      {
+        "id": "M11",
+        "severity": "MINOR",
+        "category": "notation",
+        "location": "passim",
+        "note": "localization paragraph; closed"
+      },
+      {
+        "id": "R2-1",
+        "severity": "MAJOR",
+        "category": "probability_mode",
+        "location": "def:ident",
+        "note": "pointwise kernel identification on the feasible graph; closed in the diff-only call"
+      },
+      {
+        "id": "R2-2",
+        "severity": "MINOR",
+        "category": "scope_overclaim",
+        "location": "after rem:mono",
+        "note": "'not in general determined' plus example; closed"
+      },
+      {
+        "id": "R2-3",
+        "severity": "MINOR",
+        "category": "domain",
+        "location": "lem:det(c)",
+        "note": "Gamma domain with cem; closed"
+      },
+      {
+        "id": "N1",
+        "severity": "MINOR",
+        "category": "domain",
+        "location": "def:ident",
+        "note": "cem in iota's domain; fixed with the reviewer's wording, not re-reviewed"
+      }
+    ]
+  }
+}

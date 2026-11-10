@@ -1,0 +1,250 @@
+% C-id: C-31   Status: checked
+% Links: D-018, D-013, D-015, D-016, C-01 (A4, A7, c01:thm:main), C-02 (c02:def:abs, c02:lem:sel, c02:lem:lift, c02:lem:path, c02:cor:flow), C-03 (c03:as:obs, c03:as:init, c03:cor:info, c03:rem:a4), C-05 (c05:def:f2abs, c05:thm:f2)
+% Assumptions: Fig. 2 = C-03's elapsed-time model (E1-E6) with exponential arrivals and the empty start; the policy sees the current clock, the paper's object valuation at the decision, and its own past actions with their times
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\input{../macros.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{P\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Fm}{\mathcal F^{-}}
+\newcommand{\Fd}{\mathcal F^{\mathrm d}}
+\newcommand{\Ov}{\mathsf O}
+\newcommand{\rec}{\mathsf r}
+\newcommand{\Exam}{\mathsf{Ex}}
+
+\title{C-31: The policy's information on Fig.~2. The clock, the paper's object valuation and the policy's own action log suffice for the Level~1 guarantees}
+\author{ARIS project, research/proofs/C-31\_policy\_information}
+\date{2026-11-09}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+Definitions and assumptions are taken from:
+research/checklist.md (C-31); research/decisions.md D-018 (this result's target), D-013 (reading of ``operationally known''), D-015 (evaluation objective $J_{200,0}$), D-016 (no postpone on Fig.~2; all results below hold with or without $\noop$);
+research/proofs/C-01\_level1\_exactness/main.tex (A1--A7, Definitions \texttt{c01:def:config}, \texttt{c01:def:dyn}, \texttt{c01:def:step}, \texttt{c01:def:abstractions}, \texttt{c01:def:actions}, Theorem \texttt{c01:thm:main}, the ``Enlarged filtration'' paragraph of the proof of \texttt{c01:prop:ground});
+research/proofs/C-03\_r3\_elapsed\_time/main.tex (E1--E6, observed histories $\mathcal G_\ell$, $\mathcal G^-_n$, $\mathcal G^{\mathrm d}_n$, Definitions \texttt{c03:def:config}, \texttt{c03:def:dyn}, \texttt{c03:def:step}, Corollary \texttt{c03:cor:info}, Remark \texttt{c03:rem:a4});
+research/proofs/C-05\_r2\_identity\_bound\_actions/main.tex (Definition \texttt{c05:def:f2abs}, Theorem \texttt{c05:thm:f2});
+research/proofs/C-02\_horizon\_discount\_independence/main.tex (Assumption \texttt{c02:as:c01}, Definitions \texttt{c02:def:seg}, \texttt{c02:def:run}, \texttt{c02:def:traj}, \texttt{c02:def:abs}, Lemmas \texttt{c02:lem:sel}, \texttt{c02:lem:lift}, \texttt{c02:lem:path}, Corollary \texttt{c02:cor:flow}).
+
+From literature/BPMN OPT.pdf (Dijkman, Senderovich, Rinderle-Ma, \emph{BPMN+OPT}; text re-read 2026-11-09):
+\begin{itemize}
+\item Definition~1 (printed pp.~6--7): each case object type has an identifier and ``a location attribute (loc, $\cdot$) $\in C$, whose values indicate whether the case is waiting at a process element or being executed by a resource: $(\{\mathit{waiting}\}\times(T\cup E\cup G))\cup(\{\mathit{executing}\}\times(T\cup E)\times R)$''; each resource object type has an identifier and a location attribute ``whose values indicate whether the resource is idle or executing a task for a case: $\{\mathit{idle}\}\cup(\{\mathit{executing}\}\times T\times C)$''.
+\item Fig.~2 instantiation (p.~7): $C_{\mathit{patient}}=\{(id,I),(type,\{P1,P2\}),(loc,LOC),(start,\mathbb T),(complete,\mathbb T\cup\{\bot\})\}$ and $R_{\mathit{oncologist}}=\{(id,I),(loc,LOC)\}$.
+\item Definition~2 (p.~8): ``At time $t\in\mathbb T$, the object valuation is $O_t$ \dots\ The execution state is $\Sigma_t=(O_t,Q_t)$.'' The paragraph after it: the event calendar ``is available to the policy only for events whose occurrence times are operationally known; sampled but unrevealed arrival or completion times are latent''; ``The object valuation $O_t$ records the currently existing case and resource objects together with their attribute values.''
+\item Section~3.2 (p.~9): ``the induced SMDP is obtained by observing the execution only at decision epochs''; $S=\{\Sigma_t\mid\exists m\in\mathit{Mom}:m=\mathit{true}\}$.
+\end{itemize}
+No theorem number of any other reference is cited. Standard facts are used by name (tower property, $\pi$--$\lambda$ theorem, Tonelli's theorem, existence of regular conditional laws on standard Borel spaces).
+
+\section{Claim}
+\noindent\textbf{Informal claim (C-31, D-018).} C-01, C-02, C-03 and C-05 assume that the policy observes the whole event history (C-01 A4, C-03 E3). The paper's induced SMDP shows the policy, at each decision epoch, the execution state with the latent calendar entries removed; on Fig.~2, by D-013, that is the object valuation $O_t$. Let the policy's information at a decision be: the current time, the current object valuation, and its own past actions with the times they were taken (its action log). Then:
+(i) this information is contained in the observed history, so policies based on it are admissible;
+(ii) it determines the Level~1 abstract state and abstract action, both on the all-exponential model (C-01's $\varphi$) and on simpn's uniform-service model (C-05's $\varphi$, which keeps elapsed service times); for the latter the times in the action log are needed, since $O_t$ has no task-start attribute; on the all-exponential model the current object valuation alone suffices;
+(iii) hence the conditional exactness identities of C-01 and C-05 hold given this information;
+(iv) on the all-exponential model, for the clipped flow-time objective $J_{H,\beta}$ (any $H\in(0,\infty]$, $\beta\ge0$; in particular $H=200$, $\beta=0$), policies that read only the current time and object valuation are as good as all admissible policies: the infima coincide, and the lift of an optimal or $\varepsilon$-optimal abstract policy can be replaced by one of this kind.
+
+Precise statements: Lemma~\ref{c31:lem:sub} for (i); Lemma~\ref{c31:lem:det} for (ii); Theorem~\ref{c31:thm:main} for (iii); Lemma~\ref{c31:lem:reduce} and Corollary~\ref{c31:cor:opt} for (iv).
+
+\section{Status}
+\textbf{PROVABLE AS STATED}, with these scope choices stated explicitly: (a) the main statements use the empty start (as in simpn); Remark~\ref{c31:rem:init} says what a general initial condition needs; (b) part (iv) is proved for the clipped accrual objectives $J_{H,\beta}$ of C-02 (D-015), not for every functional of the abstract trajectory covered by C-02 Theorem \texttt{c02:thm:main}; (c) the paper's identifiers are represented by the model's labels (Assumption~\ref{c31:as:rep}); (d) policy preservation on the uniform model is not claimed (C-02 has no analogue there).
+
+%====================================================================
+\section{Assumptions}\label{c31:sec:assumptions}
+
+\begin{assumption}[Model]\label{c31:as:model}
+C-03's Assumptions E1--E5 hold (Fig.~2 structure with unbounded queues, independent non-atomic durations, observability, sequential decisions with immediate epochs and optional $\noop$, accrual objective with discount rate $\beta\ge0$), with exponential arrivals: $\mathsf A\in\Xe$. This covers C-01's all-exponential model ($\Xe$ = all families) and simpn's Fig.~2 ($\Xe=\{\mathsf A\}$, uniform services).
+\end{assumption}
+
+\begin{assumption}[Empty start]\label{c31:as:empty}
+At time $0$ no patient is present, the arrival clock starts at time $0$ independently of all innovations, and $\mathcal G_0$ is trivial. This satisfies C-03 E6 and C-01 A7 (both proofs say so).
+\end{assumption}
+
+\begin{assumption}[Representation of the paper's objects]\label{c31:as:rep}
+The paper's patient identifiers are the model's labels: integers, assigned at arrival in arrival order and never reused (as in simpn, where case ids are integers assigned at arrival; C-01 Definition \texttt{c01:def:config}). The paper's \emph{type} is the model's type $k$, \emph{start} is the arrival time, and the oncologist identifiers are the elements of $O=\{o_1,o_2\}$. The object valuation seen by the policy lists the patients present in the system; if the paper's $O_t$ also keeps departed patients, they are those with $\mathit{complete}\neq\bot$, and deleting them is a measurable map, so the information below is a function of the paper's $O_t$ either way.
+\end{assumption}
+
+For the all-exponential statements, P1 and P2 are C-01's A1--A7 with the empty start, i.e.\ C-02's Assumption \texttt{c02:as:c01}.
+
+%====================================================================
+\section{Notation}\label{c31:sec:notation}
+
+Transition points $\ell=0,1,\dots$, their times $t_\ell$, the configuration $Y^\ast_\ell$ right after transition $\ell$, the observed histories $\mathcal G_\ell$, and $\mathcal H_\ell=\mathcal G_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$ are those of C-03 Proposition \texttt{c03:prop:ground} (C-01's ``Enlarged filtration''). $D_n$ is the event that an $n$-th decision is taken, $L_n$ its transition index ($L_n=\infty$ off $D_n$), $x_n=Y^\ast_{L_n-1}$ the configuration and $a_n$ the action at that decision, and $T_n:=t_{L_n-1}$ its time (decisions take no time, so the $n$-th decision is taken at the time of transition $L_n-1$).
+
+\emph{Localization.} Every random element $V$ defined on $D_n$ is extended by a distinguished value $\cem$ off $D_n$ (measurable pasting, not multiplication); then $D_n=\{V\neq\cem\}$ is generated by $V$. ``$V$ is $\mathcal G^-_n$-measurable'' means: $\{L_n=\ell+1\}\in\mathcal G_\ell$ and the pasting of $V$ on $\{L_n=\ell+1\}$ with $\cem$ elsewhere is $\mathcal G_\ell$-measurable for every $\ell$ (the stopped $\sigma$-field, as in C-02, paragraph after Definition \texttt{c02:def:traj}); likewise for $\mathcal G^{\mathrm d}_n$ with $\mathcal G_{\ell+1}$. Writing $a_n=\pi_n(\mathcal G^-_n,U_n)$ (C-03 E3) means $a_n=\pi_n(H^-_n,U_n)$ for an observed-history random element $H^-_n$ generating $\mathcal G^-_n$. The facts used from C-01/C-03 are: $\{L_n=\ell+1\}\in\mathcal G_\ell$ (C-02, same paragraph), $Y^\ast_\ell$ and $t_\ell$ are $\mathcal G_\ell$-measurable (ages and elapsed times are differences of observed event times; event times are observed), and $a_n$ is $\mathcal G^{\mathrm d}_n$-measurable by definition of $\mathcal G^{\mathrm d}_n$.
+
+\begin{definition}[Object valuation of the Fig.~2 model]\label{c31:def:ov}
+For $t\ge0$ and a configuration $y=(W,B,e,m)$ (C-03 Definition \texttt{c03:def:config}) let $\Ov(t,y)$ be the pair of finite lists
+\begin{itemize}
+\item patients: for each waiting entry $(c,k,\xi,\alpha)$ of $W$, the record $(c,k,\xi,t-\alpha,(\mathit{waiting},\Exam))$; for each $o$ with $B_o=(c,k,\xi,\alpha,\sigma)$, the record $(c,k,\xi,t-\alpha,(\mathit{executing},\Exam,o))$; sorted by label $c$;
+\item oncologists: for each $o\in O$, $(o,\mathit{idle})$ if $B_o=\idle$ and $(o,(\mathit{executing},\Exam,c))$ if $B_o=(c,\dots)$.
+\end{itemize}
+By Assumption~\ref{c31:as:rep} this is the paper's object valuation of the present objects, with the location values of the paper's Definition~1 for $T=\{\Exam\}$, $R=O$. The attribute $\xi$ is carried if the model has one (R1 deletes it; on the paper's Fig.~2 there is none, $\Xi$ is a singleton; in general $\Xi$ is standard Borel, C-03 E1). $\Ov$ takes values in a countable disjoint union (over the numbers of patients and the busy pattern) of products of countable sets, copies of $\Xi$ and $\R$, a standard Borel space $\mathbb O$, and $(t,y)\mapsto\Ov(t,y)$ is Borel (coordinate maps, one subtraction, and sorting a finite list of distinct labels, which is a fixed permutation on each of finitely many Borel cells).
+\end{definition}
+
+$\Ov(t,y)$ records neither elapsed service times $\sigma$ nor the elapsed arrival time $e$: the paper's patient has no task-start attribute and the resource has none.
+
+\begin{definition}[The policy's information; $\mathcal F$-based policies]\label{c31:def:F}
+On $D_n$ let $\Ov_n=\Ov(T_n,x_n)$. The \emph{action log} before the $n$-th decision is $\Lambda_n=((T_1,a_1),\dots,(T_{n-1},a_{n-1}))$, and the \emph{information before the $n$-th action} is
+\[
+\rec_n=(T_n,\Ov_n,\Lambda_n)\quad\text{on }D_n,\qquad \rec_n=\cem\ \text{off }D_n,
+\]
+with values in the standard Borel space $\mathbb I_n=(\Rp\times\mathbb O\times(\Rp\times\mathcal A_G)^{n-1})\sqcup\{\cem\}$ ($\mathcal A_G=(\N\times O)\cup\{\noop\}$ countable). Let $\Fm_n=\sigma(\rec_n)$ and $\Fd_n=\sigma(\rec_n,a_n)$ ($a_n:=\cem$ off $D_n$). Since $\rec_n=\cem$ exactly off $D_n$, $D_n\in\Fm_n$. Let $\mathbb I^{\mathrm{dec}}_n\subseteq\mathbb I_n$ be the Borel set of non-cemetery elements whose object valuation has a waiting patient and an idle oncologist, and for $\rec\in\mathbb I^{\mathrm{dec}}_n$ let $A(\rec)$ be the set of pairs (waiting label, idle oncologist) read from its object valuation, plus $\noop$ if allowed; on $D_n$, $\rec_n\in\mathbb I^{\mathrm{dec}}_n$ and $A(\rec_n)=A(x_n)$. A policy is \emph{$\mathcal F$-based} if, for every $n$, $a_n=\pi_n(\rec_n,U_n)$ on $D_n$ for a measurable $\pi_n:\mathbb I_n\times[0,1]\to\mathcal A_G\cup\{\cem\}$ with $\pi_n(\rec,u)\in A(\rec)$ for $\rec\in\mathbb I^{\mathrm{dec}}_n$ (values elsewhere are irrelevant). It is \emph{$(T,\Ov)$-based} if moreover $\pi_n(\rec,u)$ depends on $\rec$ only through $(T_n,\Ov_n)$.
+\end{definition}
+
+This is D-018's information: what the paper's induced SMDP shows at the decision epoch (the execution state with the latent calendar removed, which on Fig.~2 is $O_t$, by D-013), the current time, and the policy's own past decisions with their times. It does not contain past object valuations; a larger record that does is covered by Remark~\ref{c31:rem:mono}. The current time is needed: two histories can have the same $\Ov_n$ and action log but different $T_n$, hence different elapsed service times.
+
+\begin{definition}[Identification of C-05's $\varphi$ with C-01's $\psi_4$]\label{c31:def:ident}
+C-05's $\varphi(y)=(n_1,n_2,b_{o_1},b_{o_2},\varepsilon)$ has $b_o\in\{\idle\}\cup(\{1,2\}\times(\Rp\cup\{\del\}))$. On the all-exponential model every second coordinate of $b_o$ and $\varepsilon$ equal $\del$; deleting these constant coordinates ($(k,\del)\mapsto k$, $\varepsilon$ dropped, $\cem\mapsto\cem$, $\dagger\mapsto\dagger$) is a Borel bijection $\iota$ from the all-exponential image $\varphi(\mathcal Y^\circ)\sqcup\{\dagger,\cem\}$ onto C-01's $\mathcal Z_4\sqcup\{\dagger,\cem\}$, with $\iota\circ\varphi=\psi_4$ and $\iota'\circ g^\varphi_x=g^{(4)}_x$, where $\iota'$ is the analogous bijection of action labels ($(k,o)\mapsto(k,o)$, $\noop\mapsto\noop$). The kernels agree pointwise on the feasible graph: for every feasible ground pair $(x,a)$, both C-05 Theorem \texttt{c05:thm:f2} and C-01 Theorem \texttt{c01:thm:main} give the law of the same triple under the same ground kernel $P^{\mathrm{tri}}_G(\cdot\mid x,a)$ (first displays, which hold for every feasible pair, not only almost surely), so
+\[
+(\iota,\mathrm{id},\mathrm{id})_\#\,Q_\beta\big(\cdot\mid\varphi(x),g^\varphi_x(a)\big)=Q_{4,\beta}\big(\cdot\mid\psi_4(x),g^{(4)}_x(a)\big);
+\]
+every feasible abstract pair $(z,\bar a)$ is of the form $(\varphi(x),g^\varphi_x(a))$ for some feasible ground pair (every element of $\varphi(\mathcal Y^\circ)$ is an image, C-05 Definition \texttt{c05:def:f2abs}, and $g^\varphi_x$ maps $A(x)$ onto $\bar A_\varphi(\varphi(x))$), so $(\iota,\mathrm{id},\mathrm{id})_\#Q_\beta(\cdot\mid z,\bar a)=Q_{4,\beta}(\cdot\mid\iota(z),\iota'(\bar a))$ at every feasible pair. Only the feasible graph is used below. Below ``$\varphi=\psi_4$'' means this identification. The number in system read from the abstract state is $\bar n(z)=n_1+n_2+\#\{o:b_o\ne\idle\}$ (C-01 (L4); C-05 (K2)).
+\end{definition}
+
+%====================================================================
+\section{Proof strategy and dependency map}
+
+\textbf{Strategy.} (1) The information is a function of the observed history (Lemma~\ref{c31:lem:sub}). (2) The abstract state and action are functions of it; for elapsed service times use that, under the empty start, the current service of a busy oncologist was started by the last assignment to that oncologist, whose time is in the action log (Lemma~\ref{c31:lem:det}). (3) The tower property turns the conditional exactness identities of C-05 and C-01 into identities given the smaller information (Theorem~\ref{c31:thm:main}). (4) For optimality on the all-exponential model, replace an arbitrary abstract policy of C-02 by one that reads only the current decision time and abstract state, without changing the value of $J_{H,\beta}$ (Lemma~\ref{c31:lem:reduce}); its C-02 lift reads only $(T_n,\Ov_n)$ (Corollary~\ref{c31:cor:opt}).
+
+\textbf{Dependency map.}
+\begin{enumerate}
+\item Lemma~\ref{c31:lem:sub}: Definitions~\ref{c31:def:ov}, \ref{c31:def:F}, the measurability facts of the Notation section.
+\item Lemma~\ref{c31:lem:det}: Assumptions~\ref{c31:as:model}--\ref{c31:as:rep}; C-03 Definition \texttt{c03:def:dyn}; C-05 Definition \texttt{c05:def:f2abs}.
+\item Theorem~\ref{c31:thm:main}: Lemmas~\ref{c31:lem:sub}, \ref{c31:lem:det}; Definition~\ref{c31:def:ident}; C-05 Theorem \texttt{c05:thm:f2}; C-01 Theorem \texttt{c01:thm:main}; tower property (as in C-03 Corollary \texttt{c03:cor:info}).
+\item Lemma~\ref{c31:lem:reduce}: C-02 Definitions \texttt{c02:def:seg}, \texttt{c02:def:traj}, \texttt{c02:def:abs}, Lemmas \texttt{c02:lem:sel}(a), \texttt{c02:lem:path}; regular conditional laws; Tonelli.
+\item Corollary~\ref{c31:cor:opt}: Lemmas~\ref{c31:lem:sub}, \ref{c31:lem:det}, \ref{c31:lem:reduce}; C-02 Lemmas \texttt{c02:lem:sel}(b)(c), \texttt{c02:lem:lift}, \texttt{c02:lem:path}, Corollary \texttt{c02:cor:flow}.
+\end{enumerate}
+
+%====================================================================
+\section{Proof}\label{c31:sec:proof}
+
+\begin{lemma}[The information is observed]\label{c31:lem:sub}
+Assume \ref{c31:as:model}--\ref{c31:as:rep}. Under every admissible policy, $\rec_n$ is $\mathcal G^-_n$-measurable and $(\rec_n,a_n)$ is $\mathcal G^{\mathrm d}_n$-measurable (localized as in the Notation section). Hence $\Fm_n\subseteq\mathcal G^-_n$ and $\Fd_n\subseteq\mathcal G^{\mathrm d}_n$ (as stopped $\sigma$-fields), and every $\mathcal F$-based policy is admissible in the sense of C-03 E3 (and of C-01 A4 on the all-exponential model).
+\end{lemma}
+\begin{proof}
+Fix $\ell$ and work on $\{L_n=\ell+1\}\in\mathcal G_\ell$. For $d<n$ the $d$-th decision has transition index $L_d\le\ell$, and on $\{L_d=\ell'+1\}$ ($\ell'+1\le\ell$) the time $T_d=t_{\ell'}$ is $\mathcal G_{\ell'}\subseteq\mathcal G_\ell$-measurable and $a_d$ is $\mathcal G_{\ell'+1}\subseteq\mathcal G_\ell$-measurable; the events $\{L_d=\ell'+1\}$ are in $\mathcal G_{\ell'}$. Pasting over the finitely many possible values $\ell'<\ell$, $(T_d,a_d)$ restricted to $\{L_n=\ell+1\}$ is $\mathcal G_\ell$-measurable. Also $T_n=t_\ell$ and $x_n=Y^\ast_\ell$ on $\{L_n=\ell+1\}$, and $\Ov$ is Borel. So $\rec_n$ restricted to $\{L_n=\ell+1\}$ is $\mathcal G_\ell$-measurable; off $D_n=\bigcup_\ell\{L_n=\ell+1\}$, $\rec_n=\cem$. This is the first claim. The second adds $a_n$, which is $\mathcal G_{\ell+1}$-measurable on $\{L_n=\ell+1\}$. These claims use only the definitions of $\rec_n$ and $\Ov$, not how actions are chosen, so they hold under every admissible policy. For an $\mathcal F$-based policy, define the actions recursively: $\rec_n$ involves only $a_1,\dots,a_{n-1}$, so by the first claim (applied to the policy defined up to decision $n-1$) $a_n=\pi_n(\rec_n,U_n)$ is a measurable function of the observed history before the $n$-th decision and of $U_n$, and $a_n\in A(\rec_n)=A(x_n)$. This is C-03 E3.
+\end{proof}
+
+\begin{lemma}[The information determines the abstract state and action]\label{c31:lem:det}
+Assume \ref{c31:as:model}--\ref{c31:as:rep}. Let $\varphi$ and $g^\varphi$ be C-05's maps (Definition \texttt{c05:def:f2abs}): $\varphi(y)=(n_1,n_2,b_{o_1},b_{o_2},\varepsilon)$ with $b_o=\idle$ or $(k_o,\eta_{(o,k_o)}(\sigma_o))$, $\varepsilon=\eta_{\mathsf A}(e)$, and $g^\varphi_x(c,o)=(k_c,o)$, $g^\varphi_x(\noop)=\noop$. Under every admissible policy, on $D_n$:
+\begin{enumerate}[label=(\alph*)]
+\item $n_k(x_n)$, the busy status of each $o$ and the type $k_o(x_n)$ of the patient it serves are Borel functions of $\Ov_n$; $\varepsilon(x_n)=\del$;
+\item for each $o$ busy in $x_n$, the last $d<n$ with $a_d\in\N\times\{o\}$ exists, and $\sigma_o(x_n)=T_n-T_d$;
+\item hence $\varphi(x_n)=\Phi_n(\rec_n)$ and $g^\varphi_{x_n}(a_n)=\Gamma(\Ov_n,a_n)$ for Borel maps $\Phi_n:\mathbb I_n\to\varphi(\mathcal Y^\circ)\sqcup\{\cem\}$ and $\Gamma:(\mathbb O\sqcup\{\cem\})\times(\mathcal A_G\sqcup\{\cem\})\to\mathcal A_\varphi\sqcup\{\cem\}$.
+\end{enumerate}
+On the all-exponential model every $\eta_f\equiv\del$, and (a) alone gives $\psi_4(x_n)=\Phi(\Ov_n)$ for a Borel $\Phi$: the current object valuation suffices, without the time or the action log. On a model with a non-exponential service family the current object valuation does not suffice: two configurations that differ only in $\sigma_o$ have the same $\Ov(t,\cdot)$ and, when $(o,k_o)\notin\Xe$, different $\varphi$.
+\end{lemma}
+\begin{proof}
+(a) In $\Ov_n$ the waiting patients are the patient records with location $(\mathit{waiting},\Exam)$, so $n_k(x_n)$ is the number of those with type $k$; $o$ is busy iff its record is $(o,(\mathit{executing},\Exam,c))$, and then $k_o(x_n)$ is the type in the patient record with label $c$. These are finitely many coordinate conditions and counts on each cell of $\mathbb O$, hence Borel. $\varepsilon=\eta_{\mathsf A}(e)=\del$ because $\mathsf A\in\Xe$ (Assumption~\ref{c31:as:model}).
+
+(b) By C-03 Definition \texttt{c03:def:dyn}, an oncologist becomes busy only through an assignment $(c,o)$, whose effect $\Delta$ sets $B_o=(c,k_c,\xi_c,\alpha_c,0)$, and an assignment to $o$ is feasible only when $B_o=\idle$ ($A(x)$ requires $o$ idle). Afterwards $\sigma_o$ grows with the flow $\theta$ (which adds elapsed time to every $\sigma$), and no event map or action changes $B_o$ except the departure $\mathrm{dep}(\cdot,o)$, which sets $B_o=\idle$. By Assumption~\ref{c31:as:empty} no oncologist is busy at time $0$. Let $o$ be busy in $x_n$. Its current service started with some assignment $a_d=(c,o)$, $d<n$ ($x_n$ is the configuration \emph{before} the $n$-th action). Any later assignment $a_{d'}=(c',o)$ with $d<d'<n$ would require $o$ idle at the $d'$-th decision, i.e.\ the service started at $d$ would have ended, and then $o$'s current service would have started at $d'$ or later. So the current service was started by the \emph{last} $d<n$ with $a_d\in\N\times\{o\}$. Between the $d$-th decision and the $n$-th, time $T_n-T_d\ge0$ elapsed and the flow added exactly this amount to $\sigma_o$ (decisions take no time; at immediate epochs $T_n=T_d$ and then $\sigma_o=0$). Hence $\sigma_o(x_n)=T_n-T_d$. This uses neither patient labels nor Assumption~\ref{c31:as:rep}.
+
+(c) For $\rec=(t,\mathsf o,\lambda)\in\mathbb I^{\mathrm{dec}}_n$ define $\Phi_n(\rec)$ as follows: $n_k$, busy status and served types by (a) from $\mathsf o$; for each busy $o$, $d^\ast(o)$ = the largest index $d$ of the log $\lambda$ whose action has oncologist $o$, and second coordinate $\eta_{(o,k_o)}(t-t_{d^\ast(o)})$ of $b_o$; $\varepsilon=\del$. If no such index exists, or $t-t_{d^\ast(o)}<0$, or the result is not in $\varphi(\mathcal Y^\circ)$ (records not arising from the model), set $\Phi_n(\rec)$ to a fixed element of $\varphi(\mathcal Y^\circ)$; set $\Phi_n=\cem$ off $\mathbb I^{\mathrm{dec}}_n$. On each of the finitely many Borel cells (busy pattern, value of $d^\ast$, default or not) $\Phi_n$ is a composition of coordinate maps, a subtraction and $\eta$, hence Borel; $\varphi(\mathcal Y^\circ)$ is Borel (C-05 Definition \texttt{c05:def:f2abs}, ``Measurable structure''). By (a), (b), $\varphi(x_n)=\Phi_n(\rec_n)$ on $D_n$. For the action: $\Gamma(\mathsf o,(c,o))=(k,o)$ with $k$ the type of the waiting record with label $c$ in $\mathsf o$ (a fixed default if there is none), $\Gamma(\mathsf o,\noop)=\noop$, and $\Gamma=\cem$ whenever either argument is $\cem$; for each of the countably many actions this is Borel in $\mathsf o$. The last two sentences of the statement: when every $\eta\equiv\del$ the second coordinates are constant and (a) suffices; conversely, $\Ov(t,y)$ does not read $\sigma_o$ (Definition~\ref{c31:def:ov}), while $\eta_{(o,k_o)}(\sigma_o)=\sigma_o$ when $(o,k_o)\notin\Xe$.
+\end{proof}
+
+\begin{theorem}[Exactness given the policy's information]\label{c31:thm:main}
+Assume \ref{c31:as:model}--\ref{c31:as:rep} and fix $\beta\ge0$ and an admissible policy (in particular any $\mathcal F$-based policy, Lemma~\ref{c31:lem:sub}). Let $Q_\beta$ be the kernel of C-05 Theorem \texttt{c05:thm:f2} for $(\varphi,g^\varphi)$. Then, almost surely on $D_n$, for every $n$,
+\[
+\Law\big(\varphi(X'),\tau,R\ \big|\ \Fd_n\big)=Q_\beta\big(\cdot\mid\varphi(x_n),g^\varphi_{x_n}(a_n)\big),
+\]
+where $(X',\tau,R)$ is the triple of C-03 Definition \texttt{c03:def:step} after the $n$-th decision (next decision-epoch configuration, $\dagger$ if none; holding time; reward), with $\varphi(\dagger)=\dagger$. On the all-exponential model the same holds for C-01's $\psi_3$ (with $Q_{3,\beta}$ of C-01 Theorem \texttt{c01:thm:main} and $\Fd_n$) and for $\psi_4=\varphi$ (Definition~\ref{c31:def:ident}) with $Q_{4,\beta}$ and the smaller $\sigma(\Ov_n,a_n)$ (localized: $\Ov_n=\cem$ off $D_n$) in place of $\Fd_n$.
+\end{theorem}
+\begin{proof}
+Write $\nu_n=Q_\beta(\cdot\mid\varphi(x_n),g^\varphi_{x_n}(a_n))$ on $D_n$. By C-05 Theorem \texttt{c05:thm:f2} (second display; its hypotheses E1--E6 hold by P1, P2, and the policy is admissible), $\Law(\varphi(X'),\tau,R\mid\mathcal G^{\mathrm d}_n)=\nu_n$ a.s.\ on $D_n$. By Lemma~\ref{c31:lem:det}(c), $\nu_n=Q_\beta(\cdot\mid\Phi_n(\rec_n),\Gamma(\Ov_n,a_n))$, and $(z,\bar a)\mapsto Q_\beta(C\mid z,\bar a)$ is measurable for each Borel $C$ ($Q_\beta$ is a kernel), so $\nu_n(C)$ (pasted with $0$ off $D_n$) is $\Fd_n$-measurable. Let $f$ be a bounded measurable function of the triple (no expectation of the possibly infinite reward is taken) and $G\in\Fd_n$ with $G\subseteq D_n$. By Lemma~\ref{c31:lem:sub}, $G\cap\{L_n=\ell+1\}\in\mathcal G_{\ell+1}$ for every $\ell$, so the defining property of the conditional law given $\mathcal G^{\mathrm d}_n$ gives $\mathbb E[f\mathbf 1_{G\cap\{L_n=\ell+1\}}]=\mathbb E[\mathbf 1_{G\cap\{L_n=\ell+1\}}\int f\,d\nu_n]$; summing over $\ell$ (the events are disjoint, so the partial sums are bounded by $\|f\|_\infty$; dominated convergence) gives $\mathbb E[f\mathbf 1_G]=\mathbb E[\mathbf 1_G\int f\,d\nu_n]$. Since $D_n\in\Fd_n$ and $\mathbf 1_{D_n}\int f\,d\nu_n$ is $\Fd_n$-measurable, it is a version of $\mathbf 1_{D_n}\mathbb E[f\mid\Fd_n]$. The triple space is standard Borel, so it has a countable $\pi$-system generating its Borel $\sigma$-field; taking $f$ over its indicators, discarding the countable union of exceptional null sets, and using the $\pi$--$\lambda$ theorem, $\nu_n$ is a version of the regular conditional law on $D_n$.
+
+The all-exponential statements are the same argument started from C-01 Theorem \texttt{c01:thm:main} (its second display is conditioned on the history up to and including $a_n$, which is $\mathcal G^{\mathrm d}_n$; A1--A7 hold by P1, P2). For $\psi_4$: $\psi_4(x_n)=\Phi(\Ov_n)$ by Lemma~\ref{c31:lem:det} and $g^{(4)}_{x_n}(a_n)=\Gamma(\Ov_n,a_n)$, both measurable with respect to $\sigma(\Ov_n,a_n)$, which contains $D_n$ and is contained in $\Fd_n\subseteq\mathcal G^{\mathrm d}_n$. For $\psi_3$: $\psi_3(x_n)$ is the counting measure of $(k,T_n-\mathit{start})$ over the waiting records of $\Ov_n$ together with, for each $o$, $\idle$ or $(k_o,T_n-\mathit{start})$ of its patient; and $g^{(3)}_{x_n}(c,o)=((k_c,T_n-\mathit{start}_c),o)$. Both are Borel functions of $(T_n,\Ov_n,a_n)$, hence $\Fd_n$-measurable.
+\end{proof}
+
+The proof shows that the identity holds for every $\sigma$-field $\mathcal F'$ with $D_n\in\mathcal F'$, $\mathcal F'\subseteq\mathcal G^{\mathrm d}_n$ (localized), for which $\varphi(x_n)$ and $g^\varphi_{x_n}(a_n)$, pasted with $\cem$ off $D_n$, are $\mathcal F'$-measurable: this is C-03 Corollary \texttt{c03:cor:info}, extended to C-05's $\varphi$. The condition $D_n\in\mathcal F'$ is needed (it is part of C-03's corollary); the information sets used here contain $D_n$ because their generators take the value $\cem$ exactly off $D_n$.
+
+\begin{remark}[Larger information]\label{c31:rem:mono}
+Let $\mathcal F'_n$ be any $\sigma$-field with $\Fm_n\subseteq\mathcal F'_n\subseteq\mathcal G^-_n$ (localized), for instance the information enlarged by the object valuations at all earlier decision epochs, by departed patients' \emph{complete} times, or by the object valuation at every transition point. Theorem~\ref{c31:thm:main} holds with $\sigma(\mathcal F'_n,a_n)$ in place of $\Fd_n$ (same proof), and policies based on $\mathcal F'$ are admissible (same proof as Lemma~\ref{c31:lem:sub}). With the object valuations of all earlier decision epochs added, the whole configuration $x_n$ is determined: every patient that has arrived appears in the current valuation or, if it has been assigned, in the valuation recorded just before its assignment, so $m(x_n)$ is the largest label seen and $e(x_n)=T_n-\mathit{start}_{m(x_n)}$; then C-01's $\psi_1,\psi_2$ are covered as well.
+\end{remark}
+
+For the information $\rec_n$ itself (without earlier valuations), $\psi_1$ and $\psi_2$ are not claimed: they keep $e$, the time since the last arrival, and when the last-arrived patient has been assigned and has departed, its arrival time is not in general determined by $(T_n,\Ov_n,\Lambda_n)$ (the log records when it was assigned, not when it arrived). Example: patients $1,2$ are assigned at times $1,2$; patient $3$ arrives at time $3$ and patient $4$ at some $v\in(3,5)$ while both oncologists are busy; patient $1$ completes at time $5$ and patient $4$ is assigned to $o_1$; patient $4$ completes at time $6$. At that decision the current valuation (patient $2$ busy, patient $3$ waiting) and the log $((1,(1,o_1)),(2,(2,o_2)),(5,(4,o_1)))$ do not depend on $v$, while $e=6-v$. (In some histories the log does reveal it, e.g.\ when an assignment is logged at a time that must be an arrival time.) These two stages are intermediate proof devices of C-01; the guarantees the paper quotes are for $\varphi$.
+
+\subsection*{Optimality on the all-exponential model}
+
+In the rest of this section C-02's setting holds (C-01 A1--A7 with the empty start) and $j=4$: $\psi=\varphi=\psi_4$, $\mathcal Z=\mathcal Z_4$, $\bar M=\{z:n_1+n_2\ge1,\ \exists o:b_o=\idle\}$, abstract actions $\bar A=\bar A_4$, feasible graph $\Gamma=\Gamma_4$, abstract trajectory $\Upsilon=(\bar\Sigma_0,\bar a_1,\bar\Sigma_1,\dots)$ with abstract history $\bar h_n=(\bar\Sigma_0,\bar a_1,\dots,\bar a_{n-1},\bar\Sigma_{n-1})\in\Tr_n$, $z_n=\segend(\bar\Sigma_{n-1})$, the set $\bar D_n\subseteq\Tr_n$, the abstract model $(\mathcal Z,\bar A,\Qs,\bar\mu_0)$, abstract policies $(\kappa_n)$ and laws $\bar P^{\bar\pi}_{\bar\mu_0}$ of C-02 Definitions \texttt{c02:def:seg}, \texttt{c02:def:traj}, \texttt{c02:def:abs}. The abstract history contains the abstract configuration after every event inside past segments; a general abstract policy may use it. Lemma~\ref{c31:lem:reduce} shows that, for $J_{H,\beta}$, the current decision time and abstract state suffice.
+
+For $\bar h\in\Tr_n$ let $\bar t_n(\bar h)=\sum_{d<n}\mathrm{dur}(\bar\sigma_d)$ and $\bar s_n(\bar h)=(\bar t_n(\bar h),z_n(\bar h))\in\Rp\times\bar M$ on $\bar D_n$, $\bar s_n=\cem$ off $\bar D_n$; on $\bar D_n$ every $\bar\sigma_d$, $d<n$, is a finite segment, so $\bar t_n<\infty$. $\bar s_n$ is measurable ($\mathrm{dur}$, $\segend$ are measurable, C-02 Definition \texttt{c02:def:seg}). Under a ground policy, on $D_n$, $\bar t_n(\bar h_n)=T_n$ (C-02 Lemma \texttt{c02:lem:path}: $t_n$ is the time of the $n$-th decision) and $z_n=\psi(x_n)$ (C-02 Definition \texttt{c02:def:traj}). An abstract policy is \emph{time-state-based} if each $\kappa_n(\cdot\mid\bar h)$ depends on $\bar h$ only through $\bar s_n(\bar h)$.
+
+\begin{lemma}[Time-state-based abstract policies lose nothing for $J_{H,\beta}$]\label{c31:lem:reduce}
+Fix $H\in(0,\infty]$, $\beta\ge0$ and C-02's cost $\mathcal C_{H,\beta}$ (Lemma \texttt{c02:lem:path}). For every abstract policy $\bar\pi=(\kappa_n)$ there is a time-state-based abstract policy $\bar\pi'=(\kappa'_n)$ with $\bar{\mathbb E}^{\bar\pi'}_{\bar\mu_0}[\mathcal C_{H,\beta}]=\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}]$.
+\end{lemma}
+\begin{proof}
+Write $\bar P=\bar P^{\bar\pi}_{\bar\mu_0}$ and $\mathbb S=(\Rp\times\bar M)\sqcup\{\cem\}$, a standard Borel space.
+
+\emph{Construction.} Since $\bar s_n$ and $\bar a_n$ take values in standard Borel spaces, a regular conditional law $\kappa^\circ_n(\cdot\mid s)$ of $\bar a_n$ given $\bar s_n=s$ under $\bar P$ exists. On $\bar D_n$, $\bar a_n\in\bar A(z_n)$ $\bar P$-a.s.\ (C-02 Definition \texttt{c02:def:abs}) and $z_n$ is a coordinate of $\bar s_n$; the map $s=(t,z)\mapsto\kappa^\circ_n(\{\bar a:(z,\bar a)\in\Gamma\}\mid s)$ is measurable ($\Gamma$ is Borel; monotone class theorem) and equals $1$ for $\bar P\circ\bar s_n^{-1}$-a.e.\ $s\ne\cem$. Redefine $\kappa^\circ_n(\cdot\mid s)=\delta_{\bar\sigma(z)}$ on the exceptional null set of $s=(t,z)\in\Rp\times\bar M$ ($\bar\sigma$ the selector of C-02 Lemma \texttt{c02:lem:sel}(a), defined on $\bar M$), and $\kappa^\circ_n(\cdot\mid\cem)=\delta_\cem$. Then $\kappa^\circ_n$ is a kernel from $\mathbb S$ with $\kappa^\circ_n(\bar A(z)\mid(t,z))=1$ for every $(t,z)\in\Rp\times\bar M$, and it is still a version of the conditional law of $\bar a_n$ given $\bar s_n$ under $\bar P$. Set $\kappa'_n(\cdot\mid\bar h)=\kappa^\circ_n(\cdot\mid\bar s_n(\bar h))$: an abstract policy in the sense of C-02 Definition \texttt{c02:def:abs} (support in $\bar A(z_n)$ on $\bar D_n$, $\delta_\cem$ off $\bar D_n$), time-state-based. Write $\bar P'=\bar P^{\bar\pi'}_{\bar\mu_0}$.
+
+\emph{Segment given time and state.} Under either law, by C-02 Definition \texttt{c02:def:abs}, the conditional law of $\bar\Sigma_n$ given $(\bar h_n,\bar a_n)$ is $\Qs(\cdot\mid z_n,\bar a_n)$ on $\bar D_n$ and $\delta_\cem$ off it. This is a function of $(\bar s_n,\bar a_n)$ ($\bar s_n$ determines $z_n$ and whether $\bar h_n\in\bar D_n$), so by the tower property it is also the conditional law given $(\bar s_n,\bar a_n)$: $\Law(\bar s_n,\bar a_n,\bar\Sigma_n)=\Law(\bar s_n,\bar a_n)\otimes\widehat Q$ under both laws, with $\widehat Q(\cdot\mid(t,z),\bar a)=\Qs(\cdot\mid z,\bar a)$ and $\widehat Q(\cdot\mid\cem,\cdot)=\delta_\cem$.
+
+\emph{Induction: $\Law_{\bar P}(\bar s_n,\bar a_n,\bar\Sigma_n)=\Law_{\bar P'}(\bar s_n,\bar a_n,\bar\Sigma_n)$ for all $n\ge1$.} $\bar s_1$ is a measurable function of $\bar\Sigma_0$, whose law is $\bar\mu_0$ under both. If the laws of $\bar s_n$ agree, the laws of $(\bar s_n,\bar a_n)$ agree: under $\bar P$ it is $\Law(\bar s_n)\otimes\kappa^\circ_n$ (definition of $\kappa^\circ_n$); under $\bar P'$ the conditional law of $\bar a_n$ given $\bar h_n$ is $\kappa^\circ_n(\cdot\mid\bar s_n)$, a function of $\bar s_n$, hence (tower) it is also the conditional law given $\bar s_n$, and the law is $\Law(\bar s_n)\otimes\kappa^\circ_n$. By the previous paragraph the laws of $(\bar s_n,\bar a_n,\bar\Sigma_n)$ agree. Finally $\bar s_{n+1}$ is a measurable function of $(\bar s_n,\bar\Sigma_n)$: it equals $(\bar t_n+\mathrm{dur}(\bar\Sigma_n),\segend(\bar\Sigma_n))$ if $\bar s_n\ne\cem$, $\bar\Sigma_n\in\Seg$ is finite and $\bar M(\segend(\bar\Sigma_n))$ (exactly the event $\bar h_{n+1}\in\bar D_{n+1}$, given $\bar h_n\in\bar D_n$), and $\cem$ otherwise. So the laws of $\bar s_{n+1}$ agree.
+
+\emph{Cost.} In C-02 Lemma \texttt{c02:lem:path}, $\mathcal C_{H,\beta}(\upsilon)=\sum_{n\ge0}\mathbf 1\{n\in E(\upsilon)\}\,c(t_n,\bar\sigma_n)$ with
+\[
+c(t,\bar\sigma)=\sum_{0\le i<r(\bar\sigma)}\bar n(z_i)\int_{[t+S_i,\,t+S_{i+1})\cap[0,H)}e^{-\beta u}\,du\in[0,\infty],
+\]
+a measurable function ($\bar n$ as in Definition~\ref{c31:def:ident}; $S_i$ the partial sums of the holding times of $\bar\sigma$; for an infinite segment the sum is over all $i$). The $n=0$ term is $c(0,\bar\Sigma_0)$, with the same law under both. For $n\ge1$, under both laws, $\{n\in E(\Upsilon)\}=\{\bar h_n\in\bar D_n\}$ a.s.: on $\bar D_n$ all earlier segments are finite, so $t_n=\bar t_n<\infty$, and $\bar\Sigma_n\in\Seg$ because it is drawn from $\Qs$; off $\bar D_n$, $\bar\Sigma_n=\cem\notin\Seg$. The event is $\{\bar s_n\ne\cem\}$ and $t_n=\bar t_n$ is a coordinate of $\bar s_n$. So the $n$-th term is a non-negative measurable function of $(\bar s_n,\bar\Sigma_n)$, whose law is the same under both. By Tonelli, $\bar{\mathbb E}[\mathcal C_{H,\beta}]=\sum_n\bar{\mathbb E}[\text{term}_n]$ is the same under $\bar P$ and $\bar P'$.
+\end{proof}
+
+The reduction preserves the laws of $(\bar s_n,\bar a_n,\bar\Sigma_n)$ for each $n$ and the expected additive cost; it does not preserve the law of the whole trajectory, which is why the lemma is stated for $\mathcal C_{H,\beta}$ only.
+
+\begin{corollary}[Optimality with the policy's information]\label{c31:cor:opt}
+In C-02's setting (all-exponential model, empty start, Assumption~\ref{c31:as:rep}), for every $H\in(0,\infty]$ and $\beta\ge0$, in particular $H=200$, $\beta=0$:
+\begin{enumerate}[label=(\alph*)]
+\item the lift (C-02 Lemma \texttt{c02:lem:lift}) of every time-state-based abstract policy can be chosen $(T,\Ov)$-based, hence $\mathcal F$-based;
+\item $\inf\{J_{H,\beta}(\pi):\pi\ (T,\Ov)\text{-based}\}=\inf\{J_{H,\beta}(\pi):\pi\ \mathcal F\text{-based}\}=\inf\{J_{H,\beta}(\pi):\pi\text{ admissible}\}=\inf_{\bar\pi}\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}]$;
+\item if an abstract policy is optimal or $\varepsilon$-optimal for $\mathcal C_{H,\beta}$, the lift of its time-state-based reduction (Lemma~\ref{c31:lem:reduce}) is a $(T,\Ov)$-based policy that is optimal or $\varepsilon$-optimal for $J_{H,\beta}$ among all admissible policies.
+\end{enumerate}
+Optimal policies are not claimed to exist (as in C-02); (b) is an equality of infima in $[0,\infty]$.
+\end{corollary}
+\begin{proof}
+(a) Let $\bar\pi'=(\kappa'_n)$ be time-state-based, $\kappa'_n(\cdot\mid\bar h)=\kappa^\circ_n(\cdot\mid\bar s_n(\bar h))$ with $\kappa^\circ_n$ a kernel from $\mathbb S$ supported on $\bar A(z)$ at every $(t,z)\in\Rp\times\bar M$ (as constructed in Lemma~\ref{c31:lem:reduce}; for a general time-state-based policy, choose such a factorization by the Doob--Dynkin lemma and repair it on $\Rp\times\bar M$ off the image of $\bar s_n$ by $\delta_{\bar\sigma(z)}$, which changes nothing on that image). $\mathcal A_4$ is countable, so the construction of C-02 Lemma \texttt{c02:lem:sel}(c) applies with source $\mathbb S$: $F^\circ_n(s,u)=b_m$ for $\sum_{l<m}\kappa^\circ_n(b_l\mid s)\le u<\sum_{l\le m}\kappa^\circ_n(b_l\mid s)$, with $\bar\sigma(z)$ on the Lebesgue-null exceptional set and $\cem$ at $s=\cem$. $F^\circ_n$ is measurable, has image law $\kappa^\circ_n(\cdot\mid s)$, and $(z,F^\circ_n((t,z),u))\in\Gamma$ for all $u$ and $(t,z)\in\Rp\times\bar M$. Then $F_n(\bar h,u):=F^\circ_n(\bar s_n(\bar h),u)$ satisfies C-02 Lemma \texttt{c02:lem:sel}(c) for $\bar\pi'$, and the lift is $a_n=s(x_n,F^\circ_n(\bar s_n(\bar h_n),U_n))$ with $s$ of C-02 Lemma \texttt{c02:lem:sel}(b): $s(x,\noop)=\noop$, and $s(x,(k,o))$ = the waiting patient of type $k$ with the smallest label, paired with $o$. On $D_n$, $\bar s_n(\bar h_n)=(T_n,\psi_4(x_n))=(T_n,\Phi(\Ov_n))$ (Lemma~\ref{c31:lem:det}), and $s(x_n,\cdot)$ reads only waiting labels and types, which $\Ov_n$ lists. So $a_n=\pi_n(T_n,\Ov_n,U_n)$ for a Borel $\pi_n$ with $\pi_n\in A(x_n)$: the lift is $(T,\Ov)$-based. By C-02 Lemma \texttt{c02:lem:lift} it is admissible and the law of $\Upsilon$ under it is $\bar P^{\bar\pi'}_{\bar\mu_0}$.
+
+(b) $(T,\Ov)$-based $\subseteq$ $\mathcal F$-based $\subseteq$ admissible (Lemma~\ref{c31:lem:sub}), so the first infimum is $\ge$ the second, which is $\ge$ the third, which equals the fourth by C-02 Corollary \texttt{c02:cor:flow}. For any abstract policy $\bar\pi$, Lemma~\ref{c31:lem:reduce} gives a time-state-based $\bar\pi'$ with the same abstract value, and by (a) its lift $\pi^\uparrow$ is $(T,\Ov)$-based with $J_{H,\beta}(\pi^\uparrow)=\mathbb E_{\pi^\uparrow}[\mathcal C_{H,\beta}(\Upsilon)]=\bar{\mathbb E}^{\bar\pi'}_{\bar\mu_0}[\mathcal C_{H,\beta}]=\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}]$ (C-02 Lemma \texttt{c02:lem:path} gives the first equality; the law of $\Upsilon$ gives the second). Taking the infimum over $\bar\pi$, the first infimum is $\le$ the fourth. All values are in $[0,\infty]$; no finiteness is needed.
+
+(c) By the identities in (b), $J_{H,\beta}(\pi^\uparrow)=\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}]\le\inf_{\bar\pi''}\bar{\mathbb E}^{\bar\pi''}_{\bar\mu_0}[\mathcal C_{H,\beta}]+\varepsilon$ (extended-real convention if the infimum is $+\infty$), and that infimum equals the infimum over admissible ground policies by (b).
+\end{proof}
+
+\begin{remark}[Other objectives]\label{c31:rem:path}
+For objectives that are not additive over segments, such as simpn's horizon convention $J^{\mathrm{sim}}_H$ (C-02 Corollary \texttt{c02:cor:simpn}), Lemma~\ref{c31:lem:reduce} does not apply. If the policy observes $(t_\ell,\Ov(t_\ell,Y^\ast_\ell))$ at every transition point $\ell$ before the decision, together with its own actions, the whole abstract history $\bar h_n$ should be a function of that record on the all-exponential model: decision boundaries are the transitions carrying the policy's own actions, segment configurations are $\psi_4$ of the recorded valuations, and holding times are differences of recorded times. Then the lift of every abstract policy would be based on that record and C-02 Theorem \texttt{c02:thm:main} would transfer to it. This is stated, not proved, and is not needed for D-015's objective.
+\end{remark}
+
+\begin{remark}[General initial condition]\label{c31:rem:init}
+Assumption~\ref{c31:as:empty} is used in Lemma~\ref{c31:lem:det}(b) (every running service was started by a logged assignment) and to discharge C-03 E6 and C-01 A7, which C-05 Theorem \texttt{c05:thm:f2}, C-01 Theorem \texttt{c01:thm:main} and C-02 require. With patients present at time $0$, E6 (and A7 for the all-exponential statements) must be assumed in addition, and the information must include a measurable initial observation: the labels, types and arrival times of the initial patients and, for each oncologist busy at time $0$, its patient and elapsed service time $\sigma_o(0)$. For a service running since time $0$, $\sigma_o(x_n)=\sigma_o(0)+T_n$; with this the proof of Lemma~\ref{c31:lem:det} goes through. Corollary~\ref{c31:cor:opt} would also need the initial abstract law of C-02 for that initial condition.
+\end{remark}
+
+Therefore the claim follows. \hfill$\blacksquare$
+
+%====================================================================
+\section{Corrections or missing assumptions}
+\begin{itemize}
+\item \textbf{Information set (round 1, D-018).} The first draft used a larger record (object valuations at all earlier decision epochs). The information is now exactly D-018's, plus the current clock, which is needed (Definition~\ref{c31:def:F}); the larger record is Remark~\ref{c31:rem:mono}. The optimality reduction now uses only the current decision time and abstract state.
+\item \textbf{Stages $j=1,2$ (round 1).} The first draft said the arrival time of a departed last-arrived patient is never available; that was false for the larger record (Remark~\ref{c31:rem:mono} reconstructs it). For D-018's information it is not in general determined (round 2: ``not available'' was too strong; the example after Remark~\ref{c31:rem:mono}), so $\psi_1,\psi_2$ are claimed only under the larger record.
+\item \textbf{Kernel identification (round 2).} Definition~\ref{c31:def:ident} first identified $Q_\beta$ with $Q_{4,\beta}$ ``by uniqueness of conditional laws'', which gives equality only almost everywhere; it now uses the pointwise ground-kernel identities on the feasible graph.
+\item \textbf{Objective class.} Corollary~\ref{c31:cor:opt} is for $J_{H,\beta}$ (D-015); Remark~\ref{c31:rem:path} says what the other C-02 objectives would need.
+\end{itemize}
+
+\section{Scope and open items}\label{c31:sec:scope}
+\begin{itemize}
+\item \textbf{Fig.~1 (C-38, C-34).} Fig.~1 keeps C-01 A4 / C-38's \texttt{c38:as:obs} as an explicit assumption (D-018). The Fig.~1 analogue (appointments, parallel branches, chairs) is not done.
+\item \textbf{Uniform-model policy preservation (C-02 scope).} Theorem~\ref{c31:thm:main} covers simpn's uniform services, but Corollary~\ref{c31:cor:opt} is stated only where C-02 holds (all-exponential). No C-02 analogue for C-03's elapsed-time model exists; it is not needed by D-017/D-018 and is not opened as a new item.
+\item \textbf{Remark~\ref{c31:rem:path}.} Stated, not proved; not needed for D-015's objective.
+\item \textbf{simpn implementation (C-32).} simpn passes the whole environment to the policy (\texttt{smdp\_env.run\_with\_policy}: \texttt{policy\_fn(state, actions, env)}), including busy tokens whose times are completion times (residuals), and its level-1 \texttt{get\_state()} (type counts, idle ids) does not report the type a busy oncologist serves, so it is not $\varphi$. An experiment that claims the guarantees for $\mathcal F$-based policies must compute $\varphi$ from case and resource locations and types, log its own assignments with their times, and never read token times. Checked with C-32 (simpn conformance).
+\item \textbf{Reading of the paper's state (D-013).} That the calendar part of $\Sigma_t$ visible to the policy is empty on Fig.~2 is D-013's reading; under the alternative reading (simulator-sampled times known) the policy would see residuals and the problem changes (X-008).
+\end{itemize}
+
+\end{document}

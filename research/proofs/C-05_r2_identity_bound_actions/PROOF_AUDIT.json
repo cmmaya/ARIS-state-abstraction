@@ -1,11 +1,13 @@
 {
   "audit_skill": "proof-checker",
   "verdict": "PASS",
-  "reason_code": "gate_passed_major_fix_not_rereviewed",
-  "summary": "C-05: round 1 (2 Codex calls, xhigh) FAIL, 2 FATAL + 6 CRITICAL, all fixed; round 2 (1 call) closed them and raised N1 (CRITICAL) and N2 (MAJOR); round 3 (1 call, user's OK) closed N1-N5, raw verdict PASS, and raised R3-01 (MAJOR: Observation takes the first idle chair by deleted timestamp order, so F2 was false on Y_1). R3-01 verified against simpn event_bindings/bfs and fixed after the last call (lane order of idle chairs, chair rank in labels), not re-reviewed. Fig. 2 (thm:f2, prop:f2pool), prop:con2, thm:sym unconditional; Fig. 1 thm:f1 conditional on F1, F2. Acceptance gate PASS.",
+  "reason_code": "all_proofs_complete",
+  "summary": "C-05: round 1 (2 Codex calls, xhigh) FAIL, 2 FATAL + 6 CRITICAL, all fixed; round 2 (1 call) closed them and raised N1 (CRITICAL) and N2 (MAJOR); round 3 (1 call, user's OK) closed N1-N5, raw verdict PASS, and raised R3-01 (MAJOR: Observation takes the first idle chair by deleted timestamp order, so F2 was false on Y_1). R3-01 verified against simpn event_bindings/bfs and fixed after the last call (lane order of idle chairs, chair rank in labels), not re-reviewed. Fig. 2 (thm:f2, prop:f2pool), prop:con2, thm:sym unconditional; Fig. 1 thm:f1 conditional on F1, F2. Acceptance gate PASS. C-39 (2026-11-08): diff-only call 01a1beb0-3c09-71d0-a46c-6035640413e3 closed R3-01 (raw WARN); one new MINOR (C39-01, measurability sentence in thm:f1's proof) fixed with the reviewer's wording; re-reviewed with the user's OK (01a1bec2-c44b-7ca1-a321-d83b4f03c03c): PASS.",
   "audited_input_hashes": {
     "main.tex": "sha256:9f168ebc5cf1bb658a3565b72287c5b1e3ab38326b223539f83507f296369016 (round 3 input)",
-    "main.tex_final": "sha256:f314f4b6aac5f93ee9980636edf0cf0e73413f394f3beabee7bd93b1ba78f59b"
+    "main.tex_final": "sha256:f314f4b6aac5f93ee9980636edf0cf0e73413f394f3beabee7bd93b1ba78f59b",
+    "main.tex_c39_diff_only_reviewed": "sha256:be059494da109f7e656818dd98e8aafd8a2da59d01441d1669a74a1323b781e7",
+    "main.tex_current": "sha256:44478a8b192967b9dd03eac5f10161752af0e34af06bb6d891756a3bae5d75f8 (C39-01 fix, re-reviewed PASS 01a1bec2-c44b-7ca1-a321-d83b4f03c03c)"
   },
   "trace_path": "research/proofs/C-05_r2_identity_bound_actions/PROOF_AUDIT.md",
   "thread_id": "01a1bc4f-2a64-7993-96eb-aebc73dd2fc6",
@@ -139,10 +141,64 @@
         "severity": "MAJOR",
         "category": "hidden_assumption",
         "location": "main.tex Remark inspect, F2, def:f1conf, def:f1prof, def:f1lab",
-        "note": "Observation takes first idle chair by timestamp order (deleted); verified against simpn simulator.py event_bindings/bfs; fixed by lane order + chair rank; NOT re-reviewed"
+        "note": "Observation takes first idle chair by timestamp order (deleted); verified against simpn simulator.py event_bindings/bfs; fixed by lane order + chair rank; NOT re-reviewed; closed (C-39 diff-only call)"
+      },
+      {
+        "id": "C39-01",
+        "severity": "MINOR",
+        "category": "unjustified",
+        "status_impact": "UNJUSTIFIED / LOCAL",
+        "location": "main.tex c05:thm:f1 proof, sentence \"ell_1 is Borel\"",
+        "note": "justification named only phase coordinates; chair labels also read the rank in the lane order. Fixed with the reviewer's replacement wording after the call; re-reviewed with the user's OK: CLOSED (01a1bec2-c44b-7ca1-a321-d83b4f03c03c, PASS)"
       }
     ]
   },
   "round2_thread_id": "01a1ba67-3437-79c0-a1a7-0c0a6712e2ee",
-  "raw_reviewer_verdict_round3": "PASS"
+  "raw_reviewer_verdict_round3": "PASS",
+  "diff_only_thread_id": "01a1beb0-3c09-71d0-a46c-6035640413e3",
+  "diff_only_verdict": "WARN",
+  "diff_only_c39": {
+    "tool": "mcp__codex__codex (1 fresh call)",
+    "model": "gpt-6-astra",
+    "model_reasoning_effort": "xhigh",
+    "sandbox": "read-only",
+    "shell_tool": false,
+    "material": "inline: issue as stated, before/after excerpt, full touched statements (not the whole proof)",
+    "appliedCaps": "features.multi_agent forced false",
+    "reviewer_model_reported": "unavailable",
+    "date": "2026-11-08",
+    "checklist": "C-39 (D-012 amendment)",
+    "thread_id": "01a1beb0-3c09-71d0-a46c-6035640413e3",
+    "raw_verdict": "WARN",
+    "fixes_reviewed": [
+      "R3-01"
+    ],
+    "before_text": "exact: round-3 input sha256:9f168ebc... (local edit history) vs fixed file sha256:f314f4b6... (commit 8bd8710)",
+    "new_issues": [
+      {
+        "id": "C39-01",
+        "severity": "MINOR",
+        "category": "unjustified",
+        "status_impact": "UNJUSTIFIED / LOCAL",
+        "location": "main.tex c05:thm:f1 proof, sentence \"ell_1 is Borel\"",
+        "note": "justification named only phase coordinates; chair labels also read the rank in the lane order. Fixed with the reviewer's replacement wording after the call; not re-reviewed (wording, MINOR)"
+      }
+    ],
+    "main_tex_reviewed": "sha256:be059494da109f7e656818dd98e8aafd8a2da59d01441d1669a74a1323b781e7 (current file before the C39-01 fix; post-C-37 migration of f314f4b6, labels only)",
+    "main_tex_after_c39_fix": "sha256:44478a8b192967b9dd03eac5f10161752af0e34af06bb6d891756a3bae5d75f8"
+  },
+  "generated_at_c39": "2026-11-08",
+  "c39_01_rereview": {
+    "thread_id": "01a1bec2-c44b-7ca1-a321-d83b4f03c03c",
+    "raw_verdict": "PASS",
+    "authorization": "user, 2026-11-08, in chat: \"review c39-01\" (D-012)",
+    "model": "gpt-6-astra",
+    "model_reasoning_effort": "xhigh",
+    "sandbox": "read-only",
+    "shell_tool": false,
+    "appliedCaps": "features.multi_agent forced false",
+    "reviewer_model_reported": "unavailable",
+    "main_tex_reviewed": "sha256:44478a8b192967b9dd03eac5f10161752af0e34af06bb6d891756a3bae5d75f8",
+    "new_issues": []
+  }
 }

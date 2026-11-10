@@ -164,3 +164,71 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   - Must-cite neighbors (both papers): Braitling et al. VMCAI 2015 (most important missing reference), Wei 4OR 2017, Buchholz et al. C&OR 2011 and 2017, Rigter et al. AAAI 2022, Mamer OR 1986, Huang & Guo EJOR 2011. Concurrent work for the separate paper: Li et al. arXiv 2605.19140 (discounted AIS for SMDP options).
   - RESEARCH_BRIEF.md, B-003, H-004, gap G2 and checklist C-24/C-25 are updated to match.
 - Links: D-006, D-004, D-007, B-003, H-004, C-02, C-24, C-25, gap G2, paper:subramanian2022_approximate_information_state
+
+### D-015 · Evaluation objective: clipped accrual over [0, 200)
+- Date: 2026-11-08
+- Refines: D-007 (which fixed "undiscounted H = 200 flow time in simpn" without saying how the horizon is cut or which flow-time form is reported).
+- Context: C-30 listed three candidates. (a) Clipped accrual $J_a=\mathbb E\int_0^{200} n(u)\,du$. (b) simpn's convention (`_advance_to_decision_epoch_with_cost`, simpn bpmnopt @8776bf0): each inter-event interval is paid in full and the episode stops at the first event after H, so the cost is $\mathbb E\int_0^{T^\ast_{200}} n\,du$. (c) The per-patient average cycle time that simpn's `fig2_results.md` and the paper's Table 1 report. C-02 proves policy preservation for (a) (c02:cor:flow) and (b) (c02:cor:simpn, which also assumes the only timed events are arrivals and service completions), not for (c): by C-01 rem:lump the total cycle time of finished cases equals (a) minus the ages present at H, ages are deleted at Level 1, and (c) divides by a random count; whether (c) is a functional of the abstract trajectory is not checked (C-02 Remarks).
+- Decision (user, 2026-11-08, S11):
+  - The objective stated in the paper and used for H-001 and C-21 on Fig. 2 is (a).
+  - It is computed from ordinary simpn runs, without changing simpn, by clipping the last interval: $\int_0^{200} n\,du=\int_0^{T^\ast_{200}} n\,du-n_{\text{last}}(T^\ast_{200}-200)$, where $n_{\text{last}}$ is the count during the interval that crosses 200 (constant between events).
+  - (b) appears only as simpn's implementation detail; it may be reported alongside (a) as a check that the horizon convention does not change the conclusion.
+  - (c) is reported only for the Table 1 reproduction in C-22, labelled as the paper's metric and not covered by C-02.
+  - Fig. 1 is not decided here: simpn's Fig. 1 reward counts tokens (C-05 c05:rem:tokens), so the Fig. 1 objective is part of C-34.
+- Why (a) over (b): (a) is the objective as written (fixed window [0, 200), standard finite-horizon form); it is C-02's main corollary, while (b) needs c02:cor:simpn and its extra timed-events assumption; (b) is an event-driven implementation choice, not a modelling one (inferred: simpn documents no reason).
+- Alternatives: (b) as the reported objective (zero code, but a random end time to explain and one more assumption); (c) (comparable with Table 1, but no guarantee).
+- Consequences:
+  - simpn's learners (Q-learning, EVI in C-22) are trained on (b); scoring them on (a) is valid but they were tuned for a target that differs in the last interval. State this in the paper.
+  - Optimal policies for (a) and (b) can differ near t = 200; solve and score with the same one. Value iteration after uniformization gives a stationary policy, while the finite-horizon optimum may depend on H − t (C-02 remark; C-06).
+  - Every results JSON for Fig. 2 records which objective each number is ((a), (b) or (c)); experiments/results/README.md says so.
+  - Evaluation in simpn still relies on simpn matching C-01's model (C-32, and C-30's timed-events check).
+- Links: C-30, D-007, C-02 (c02:cor:flow, c02:cor:simpn), C-01 (c01:rem:lump), H-001, C-21, C-22, C-34
+
+### D-016 · Fig. 2 without a postpone action; sequential same-time decisions
+- Date: 2026-11-09
+- Context: C-36. C-01 A5 (and C-02, C-03 E4, C-05, C-33) allow an optional postpone action $\bot$ (change nothing, wait for the next event). It decides the reachable counts at K = 5: with $\bot$ 324 configurations / 175 decision states, without $\bot$ 291 / 142 (C-01 c01:rem "Reachable states at K=5"; 324 / 175 are also the Cartesian counts). C-01 "Open risks" also asked whether same-time decisions are batched.
+- Findings (read 2026-11-09):
+  - simpn bpmnopt @8776bf0: `bpmnopt_builder.get_all_feasible_actions` (l. 434–439) returns only schedule, route and assign actions; `apply_action` raises on any other type; `smdp_env._advance_to_decision_epoch_with_cost` (l. 136–173) stops at every state with a feasible action, so the policy must act; `smdp_env.step` (l. 96–122) applies one action, fires same-time bindings, and returns reward 0 with `same_time=True` if another action is feasible. Compiled `fig2_smdp.json`: 4 actions, all (type, oncologist). So: no $\bot$, one assignment per epoch.
+  - BPMN+OPT (Dijkman et al.): sequential is explicit. p. 10: "primitive sequential decision semantics: each primitive action assigns one value to one decision-variable instance, after which decision moments are re-evaluated"; p. 12: same-time assignments "are made one by one"; native batching is out of scope (end of Sect. 4.1). On $\bot$ the paper is ambiguous: A(s) formally admits $(\iota,v)$ for every $v\in\mathrm{Dom}(\iota)=\{0,1\}$, but its example lists only value-1 actions as admissible; a value-0 action would leave the decision moment true and be followed by another decision at the same time, so it is not a postpone (as C-05 already reads it).
+- Decision (user, 2026-11-09, S13): the Fig. 2 model has no $\bot$, as in simpn. Same-time decisions are sequential (C-01 Def. c01:def:step unchanged). The paper reports 291 reachable configurations / 142 decision states at K = 5; 324 / 175 are quoted only as Cartesian counts.
+- Why: no simpn change; matches the paper's own examples; results stay comparable with Table 1 (C-22). Every proof holds with or without $\bot$, so nothing is re-proved.
+- Alternatives: keep $\bot$ (175 decision states; a larger policy class that may keep the fast oncologist free for a likely P1, but needs a simpn change and leaves the paper's model).
+- Consequences:
+  - Optimality claims on Fig. 2 are over non-idling policies (optimal relative to this model, K-09). Say so in the paper's model section.
+  - The paper states A5 as "sequential decisions, immediate epochs, no postpone". C-33 quotes its "without $\bot$" branch (c33:thm:main proof, onpath example with $\pi^\circ$).
+  - C-20's RQ1 JSON reports 291 / 142 as the reachable counts (the numbers are already in experiments/results/proofs/c01_level1_exactness.json; cite it, no second macro).
+- Links: C-36, C-01 (A5, c01:def:step), C-02 (A5), C-05, C-33, C-20, C-22, D-010
+
+### D-017 · Scope of the phase-type (safe-route) guarantee
+- Date: 2026-11-09
+- Context: C-26. C-04 (checked) proves R3b exact on the phase-augmented PH model with respect to phase-informed information (c04:thm:r3b; 503,424 / 9,065 states at K = 5). Phases are not observable: under D-013 only history-only policies are implementable, their phase belief is $b_f(a)=\alpha_f e^{T_f a}/(\alpha_f e^{T_f a}\mathbf 1)$, a deterministic function of elapsed time (c04:prop:belief), and the process they face is C-03's elapsed-time SMDP with PH laws (c04:prop:obs). For Erlang of order ≥ 2 the phase is never determined at positive elapsed time. Separately, the PH model is not simpn's uniform model (c04:prop:uniform) and no fitting-error bound exists (H-005). Phases are a device of the PH representation (c04:rem:scope iii): neither simpn nor a real process exposes them; only a purpose-built PH simulator could.
+- Options weighed: (A) model only; (B) belief over phases (POMDP); (C) model-level theorem plus a history-only remark, exponential as the main case.
+- Decision (user, 2026-11-09, S13): (C).
+  - The C-04 theorem is stated as proved: zero loss on the PH model, its fixed representation, for phase-informed policies. Nothing is re-proved.
+  - The paper adds a remark: history-only policies face C-03's elapsed-time SMDP with PH laws; by class inclusion (c04:rem:scope ii) the phase-informed optimum is at least as good as the best history-only value, so it is an optimistic reference. Candidate a-posteriori use (agent's inference, not yet written as a proof → C-40): for an implementable π evaluated on the PH model, $V^*_{\text{hist}}-V^\pi\le V^*_{\text{phase}}-V^\pi$.
+  - Exponential Fig. 2 (D-011 instance, all $m_f=1$, 324 / 175 Cartesian, 291 / 142 reachable by D-016) is the main safe-route case: phases are constant, both information sets coincide, and R6/R7 bounds (C-08, H-003) carry no caveat. The PH model is the extension for non-exponential durations, with its two caveats stated.
+  - No belief-over-phases treatment in this paper.
+- Why not (B): the belief state carries continuous elapsed times, so the model is not a finite CTMDP (C-06 cannot uniformize it); making it finite needs elapsed-time bins (R5, vacuous with Abel, X-004) or AIS, which is the rigorous route (B-003), a separate paper by D-014.
+- Why not (A) alone: correct but misleading; a phase-reading optimal policy cannot be run, and readers would take the guarantee as one for a deployable policy (project constraint: every abstraction states its guarantee).
+- Consequences:
+  - C-06 and C-08 build the uniformized model first for exponential durations, then for PH.
+  - H-005's test must compare implementable policies: a policy that reads phases cannot run in simpn's uniform model, so the PH-side policy must be phase-free or belief-based.
+  - R3b's catalog entry names the policy class (phase-informed) in its Guarantee field (already there) and points to D-017.
+  - Writing: the safe-route section states the policy class next to every PH guarantee.
+- Links: C-26, C-04 (c04:thm:r3b, c04:prop:belief, c04:prop:obs, c04:prop:uniform, c04:rem:scope), D-004, D-011, D-013, D-014, D-016, X-004, B-003, H-003, H-005, C-06, C-08, C-40
+
+### D-018 · Policy information on Fig. 2: object valuation plus own assignment times
+- Date: 2026-11-09
+- Context: C-31. C-01 A4 (c01:as:obs) and C-03 (c03:as:obs) assume the policy observes the whole event history. The residual-exclusion part is the paper's statement (paragraph after Def. 2) read through D-013; the whole-history part is not in the paper and was our assumption (c03:rem:a4). C-03 c03:cor:info: the conditional exactness statements hold for any σ-field F contained in the observed history that makes the abstract state and abstract action measurable.
+- Findings (2026-11-09):
+  - BPMN+OPT Def. 1 (p. 6–7): resource loc ∈ {idle} ∪ ({executing} × T × C), case loc ∈ ({waiting} × (T ∪ E ∪ G)) ∪ ({executing} × (T ∪ E) × R); Fig. 2 patient attributes (id, type, loc, start, complete). Def. 2: execution state Σ_t = (O_t, Q_t); Q_t available only for operationally known events. So O_t gives per-type queue counts and the type each oncologist serves, but no task-start time.
+  - simpn bpmnopt @8776bf0: policies are called as `policy_fn(state, actions, env)` with the whole env (`smdp_env.run_with_policy`); `state` at level 1 is (type counts, idle ids), the paper's s̃ (does not determine φ); `env` exposes the marking, whose busy-token times are completion times (residuals). simpn enforces no information set.
+- Decision (user, 2026-11-09, S13): option (1). On Fig. 2 the policy information is F = σ(O_t at the decision, times of the policy's own past assignments). A short lemma (research/proofs/C-31_policy_information/) shows: F ⊆ the observed history; F determines φ = (n₁, n₂, b_{o1}, b_{o2}) and the abstract action on the exponential model (C-01), and C-03's ψ_R3 state (elapsed service time = now − assignment time) on the uniform model; hence c03:cor:info gives exactness for F-based policies, and the optimal abstract policy is F-based (C-02 carries over). Fig. 1 keeps A4 as an explicit assumption (reported conditionally; C-34, C-35, C-38).
+- Why: removes the only part of A4 not grounded in the paper; no theorem changes; the experiment wrapper gets a precise rule.
+- Alternatives: (2) keep A4 as an explicit assumption in the paper (no work, a visible weak spot).
+- Consequences:
+  - Existing proofs unchanged; their "Scope and open items" cite the C-31 lemma (wording only, no re-check, as in C-37).
+  - Paper: A4 reads "the policy sees O_t and its own decision times".
+  - Experiments: the wrapper computes φ from O_t (case/resource loc and type), records assignment times itself, and never reads token times.
+- Links: C-31, C-01 (c01:as:obs), C-02, C-03 (c03:as:obs, c03:cor:info, c03:rem:a4), D-013, C-38
+- Amendment 2026-11-09 (C-31 /proof-checker round 1, M1): the information is made precise as r_n = (current time T_n, object valuation O_t at the decision, action log of the policy's own past actions with their times). The current time was implicit and is needed (same O_t and log, different T_n give different elapsed service times). On the uniform model the abstraction is C-05's φ (= R1, R2, R3 on exponential clocks, R4 on C-03's model), not C-03's ψ_R3. Past object valuations are not part of the information (a larger record is allowed by c31:rem:mono). Optimality (c31:cor:opt, all-exponential, J_{H,β}) needs only (T_n, O_n). Identifiers are assumed to be integer labels in arrival order (c31:as:rep, as in simpn). Proof: research/proofs/C-31_policy_information/ (checked).

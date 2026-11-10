@@ -52,3 +52,9 @@ All 8 issue ids and both notes CLOSED. **Phase 3.5 was not blind**: under D-012 
 - No mathematical change: every theorem/lemma/proposition/corollary/definition/assumption block equals the block at HEAD d668747 once the `cNN:` prefixes are removed, except cross-proof references that were rewritten as labels (checked by script). Not re-reviewed (README: renaming labels and macros needs no re-check; no Codex call, D-012).
 - Compiles clean (pdflatex twice; no undefined or multiply defined references). No label is shared with another research/proofs/*/main.tex.
 - main.tex sha256 after migration: 55fe887a7c7f2ec942abe1375a1461b69e9f2c10a5a6e8572f95b318dd65d95b.
+
+## Diff-only re-review (C-39) · 2026-11-08
+No call. Every fix in this file was reviewed by the round-2 call (`01a1b4c8-…`); the final main.tex differed from the audited one only in the `Status: checked` header line, and the C-37 migration changed labels only (README: no re-check). Nothing for C-39 to cover here.
+
+## C-31 wording update (2026-11-09)
+Scope/Corrections item on A4 (full-history part) now cites C-31 (checked: research/proofs/C-31_policy_information/). Wording only, no mathematical change, no Codex call (as for C-37). C-02 also states the record now; macros cem, Seg, Tr, Qs, segend moved to research/proofs/macros.tex (C-02 local definitions removed; same symbols).

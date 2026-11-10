@@ -1,0 +1,341 @@
+% C-id: C-38   Status: checked
+% Links: R1, R3, R4 (R2 via C-05), D-009, D-010, D-013, C-01 (Lemma lump, Lemma r4), C-03 (Lemmas memo, race; Proposition ground; Lemma lump; Corollary info), C-05 (model M1, Theorem f1), C-34, C-35, C-16, C-30, C-31, C-36
+% Assumptions: Fig. 1 = model M1, a formal event-system reading of simpn bpmnopt @8776bf0 (exact time, no firing cap, inert pending assignments dropped, idealized i.i.d. draws); elapsed-time configurations; policies measurable w.r.t. the observed history; conditional product-law initialization
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\input{../macros.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{G\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ur}{\mathcal U}          % urgent configurations (an immediate firing is enabled)
+\newcommand{\Dec}{\mathfrak D}        % decision configurations: A(y) nonempty
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\Ch}{\mathsf{Ch}}
+\newcommand{\ntok}{n_{\mathrm{tok}}}
+\newcommand{\ncase}{n_{\mathrm{case}}}
+\newcommand{\drop}{\mathrm{drop}}
+\newcommand{\Hz}{H_{\mathrm s}}       % simpn's horizon, 480
+
+\title{C-38: Level~1 on Fig.~1 (model M1).\\ The elapsed-time configuration is Markov under admissible policies, and R1, R3, R4 are exact}
+\author{ARIS project, research/proofs/C-38\_fig1\_level1\_markov}
+\date{2026-11-08}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+Definitions and assumptions are taken from:
+research/checklist.md (C-38; C-05, C-34, C-35 for the model; C-16, C-30, C-31, C-36 for open items);
+research/abstraction\_rules.md (R1: ``attribute is read by no condition, ptime, Con, Mom or Obj''; R3: ``drop the elapsed time of the exponential event''; R4: ``Obj is cumulative flow time, accrued within each epoch''; Fig.~1 parameters);
+research/decisions.md D-009 (Fig.~1 on simpn's pooled-chair model), D-010 (unbounded queues), D-013 (an event time is operationally known iff it is fixed by past events and decisions; appointment times set by $y_t(c)$ are known);
+research/proofs/C-03\_r3\_elapsed\_time/main.tex (Definition \texttt{c03:def:resid}, Lemma \texttt{c03:lem:memo}, Lemma \texttt{c03:lem:race}, Proposition \texttt{c03:prop:ground} and its proof, Lemma \texttt{c03:lem:lump}, Corollary \texttt{c03:cor:info});
+research/proofs/C-01\_level1\_exactness/main.tex (Lemma \texttt{c01:lem:r4}, Lemma \texttt{c01:lem:lump}, Remark \texttt{c01:rem:lump});
+research/proofs/C-05\_r2\_identity\_bound\_actions/main.tex (Section \texttt{c05:sec:f1}: model M1, phases, actions, idealizations (I1)--(I4), Definitions \texttt{c05:def:f1conf}, \texttt{c05:def:f1prof}, \texttt{c05:def:f1lab}, Assumptions \texttt{c05:as:m1}, \texttt{c05:as:fm1}, Theorem \texttt{c05:thm:f1});
+simpn, branch bpmnopt, commit 8776bf0 (local read-only checkout, re-read 2026-11-08): \texttt{er\_paper/models/fig1\_problem.json}; \texttt{er\_paper/code/bpmnopt\_builder.py} (\texttt{\_build\_tasks}, \texttt{\_build\_and\_join}, \texttt{\_build\_xor\_split}, \texttt{\_build\_scheduling\_events}, \texttt{\_build\_end\_events}, \texttt{get\_*\_actions}, \texttt{apply\_action}, \texttt{count\_patients\_in\_system}); \texttt{er\_paper/code/smdp\_env.py} (\texttt{step}, \texttt{\_fire\_pending}, \texttt{\_advance\_to\_decision\_epoch\_with\_cost}); \texttt{simpn/simulator.py} (\texttt{SimVar}, \texttt{event\_bindings}, \texttt{bfs}, \texttt{bindings}, \texttt{PRIORITY\_QUEUE\_BINDING}); \texttt{simpn/prototypes.py} (\texttt{BPMNStartEvent}, \texttt{BPMNTask}, \texttt{BPMNIntermediateEvent}, \texttt{BPMNParallelSplitGateway}).
+No theorem number of an external reference is cited. Standard facts are used by name (Tonelli, $\pi$--$\lambda$, Ionescu--Tulcea, the strong law of large numbers, existence of regular conditional laws on standard Borel spaces).
+
+Conventions: $\N=\{0,1,2,\dots\}$. Conditional-law identities hold almost surely. ``Draw'' means one element of the i.i.d.\ uniform sequence of Assumption~\ref{c38:as:draws}.
+
+%====================================================================
+\section{Claim}
+
+\noindent\textbf{Informal claim (C-38).} C-01--C-04 treat Fig.~2; C-05 proves R2 on simpn's Fig.~1 (model M1) as a one-step kernel identity under two assumptions (F1, F2). Missing were (a) the Markov property of M1's elapsed-time configuration under admissible policies, the analogue of C-03 Proposition \texttt{c03:prop:ground}, and (b) the exactness checks for R1, R3, R4 on Fig.~1 (several activities, uncontrolled tasks, appointment offsets, pooled chairs per D-009). We give a formal definition of M1 as an event system (Section~\ref{c38:sec:model}) and prove:
+(i) at every decision of every admissible policy, the conditional law of the evolution up to the next decision, given the observed history, is the one-step kernel $P_{\mathrm{M1}}(\cdot\mid x,a)$ of the current configuration and action (Theorem~\ref{c38:thm:ground});
+(ii) deleting the never-read attributes (R1: \texttt{measurements}, \texttt{chair\_id}, the appointment attribute after the scheduling wait, \texttt{complete}), the arrival elapsed time (R3) and the case start times (R4: the case-count flow time written as a rate; simpn's token-count reward reads no start time either) is exact for the joint law of (next abstract state, holding time, reward), conditionally on the observed history (Theorem~\ref{c38:thm:r134});
+(iii) combined with C-05's kernel identity for R2, read on this M1, the full Level~1 abstraction $\varphi_1$ of C-05 is exact conditionally on the observed history (Corollary~\ref{c38:cor:r2}).
+
+\section{Status}
+\textbf{PROVABLE AS STATED} for the formal model M1 of Section~\ref{c38:sec:model}, with these qualifications:
+\begin{enumerate}[label=(\roman*)]
+\item M1 is a formal reading of simpn's code under C-05's idealizations (I1)--(I4) and idealized randomness (Assumption~\ref{c38:as:draws}). Whether simpn conforms to M1 is not proved here (C-35).
+\item Part (iii) is conditional: it assumes C-05's kernel identity (C-05 Theorem \texttt{c05:thm:f1}, which C-05 derives from its assumptions F1, F2) for M1 as defined here, for simpn's undiscounted token reward (Assumption~\ref{c38:as:f2}). C-38 contributes the conditional (Markov) form; F1, F2 stay with C-35.
+\item Reading simpn for the formal definition gave one semantic finding (Remark~\ref{c38:rem:appt}): a scheduled patient's appointment time is not an event of M1, so the appointment alone triggers no decision check; the Bloodwork decision for that patient can first be offered at a later firing, not at the appointment itself. This does not affect (i)--(iii), but it is a difference from BPMN+OPT's decision moment (C-34).
+\end{enumerate}
+
+%====================================================================
+\section{Model M1}\label{c38:sec:model}
+
+M1 is simpn's Fig.~1 environment (C-05 Section \texttt{c05:sec:f1}), written as an event system with exact time (C-05 (I1)), no firing cap (I2), the current time in the state (I3), and inert pending assignments dropped after each drain (I4). Families and laws (\texttt{fig1\_problem.json}): $\mathsf A$ (interarrival) $\Exp$ with mean $6$; $\mathsf{Bw}_1$ (Bloodwork by $\mathsf{lab1}$, senior) $\U(2,8)$; $\mathsf{Bw}_2$ ($\mathsf{lab2}$, junior) $\U(10,20)$; $\mathsf{Ex}$ $\U(5,15)$; $\mathsf{Dp}$ $\U(20,40)$; $\mathsf{Std}$ $\U(25,35)$; $\mathsf{Int}$ $\U(70,110)$; $\mathsf{Obs}$ $\U(30,40)$. $\mathfrak F$ is this set of eight families and $F_f$ the law of family $f$; all are non-atomic laws on $(0,\infty)$, and only $\mathsf A$ is exponential ($\Xe=\{\mathsf A\}$). Resources: $\mathrm{Res}=\{\mathsf{lab1},\mathsf{lab2},\mathsf{onc1},\mathsf{onc2},\mathsf{pharm1},\dots,\mathsf{pharm6},\mathsf{ch1},\dots,\mathsf{ch20}\}$ in four lanes (lab, oncologist, pharmacist, chair). $\Hz=480$ is simpn's horizon.
+
+\begin{definition}[Configurations]\label{c38:def:conf}
+A configuration $y=(k,d)$ has a \emph{kept part} $k$ and a \emph{deleted part} $d$. The kept part consists of:
+\begin{itemize}
+\item the current time $t\ge0$, a finite set $C\subset\N$ of case labels and a counter $m\in\N$ with $C\subseteq\{1,\dots,m\}$;
+\item for each $c\in C$ a \emph{phase} $\pi_c$: $\mathsf{arr}$ (in \texttt{arrived}, no appointment); $\mathsf{sa}(A)$ (in \texttt{arrived}, appointment time $A\ge t$ set, the scheduling wait not yet fired); $\mathsf{wq}$ (token in \texttt{waiting\_bloodwork}; available iff its stamp is $\le t$); $\mathsf{bw}(r,\sigma)$, $r\in\{\mathsf{lab1},\mathsf{lab2}\}$; $\mathsf{pb}$; $\mathsf{par}(E,D)$ with $E\in\{\mathsf{we},\mathsf{ex}(r,\sigma),\mathsf{ed}\}$, $D\in\{\mathsf{wd},\mathsf{dp}(r',\sigma'),\mathsf{dd}\}$; $\mathsf{pi}(v)$, $v\in\{\mathsf{null},\mathsf{std},\mathsf{int}\}$; $\mathsf w(v)$, $v\in\{\mathsf{std},\mathsf{int}\}$; $\mathsf{inf}(v,h,\sigma)$; $\mathsf{wo}$; $\mathsf{obs}(h,\sigma)$; $\mathsf{dn}$ (C-05's phases, with C-05's $\mathsf{sch}(\delta)$ and $\mathsf{wb}$ merged into $\mathsf{wq}$ and the transient phase $\mathsf{sa}$ added). Here $\sigma\ge0$ is the elapsed time of the running task, and $r,r',h$ are resources of the task's lane;
+\item the time stamp of every case token in a flow place (the case places of the net) and of every idle resource, and, for every flow place and each of the four lanes, a linear order on the tokens in it that is non-decreasing in the stamps (simpn's \texttt{SortedKeyList} order: by stamp, ties in insertion order). A case component of a running task is recorded only by its phase (resource and elapsed time $\sigma$); simpn's busy token carries the completion time as its stamp, which is a residual and is \emph{not} part of the configuration, nor is the order of the busy places (D-013);
+\item a set $P$ of at most one pending assignment $(T,c,r)$, $T$ a controlled task.
+\end{itemize}
+The deleted part consists of: the arrival elapsed time $e\ge0$; and, for each case, \texttt{start}$_c\in[0,t]$, \texttt{measurements}$_c\in[0,1)$ (present iff $\pi_c$ is $\mathsf{bw}$ or later), \texttt{chair\_id}$_c\in\Ch$ (present iff $\pi_c$ is $\mathsf{inf}$ or later), and the appointment attribute $\mathrm{appt}_c\in\Rp$ (present iff $\pi_c$ is $\mathsf{wq}$ or later; in phase $\mathsf{sa}(A)$ the appointment is the kept coordinate $A$). (\texttt{complete} is written only on the token of a discharged case, which leaves the configuration, so it is never part of one.)
+Constraints: (a) every resource is referenced by at most one case component, and is idle iff referenced by none; (b) every running task has elapsed time below the upper end of its law's support, so that its residual law $F^{[\sigma]}$ (C-03 Definition \texttt{c03:def:resid}) is defined; (c) the only case tokens with a stamp $>t$ are $\mathsf{wq}$ tokens; (d) every idle resource has stamp $\le t$ (C-05 Definition \texttt{c05:def:f1conf}(e): a resource re-enters its lane at the completion time), so ``idle'' means ``unreferenced and available now''; (e) if $P=\{(T,c,r)\}$, then $c$ has no future-stamped token in $T$'s input place and $c$ is not in a phase $\mathsf{sa}(A)$ with $A>t$ (so no firing can later put a future-stamped token of $c$ there: future stamps are written only by E1, from $\mathsf{sa}(A)$ with $A>t$). $\mathcal Y$ is the set of configurations; $\mathcal K$ the set of their kept parts. $\mathcal Y^{\mathrm{amb}}\supseteq\mathcal Y$ is the set of tuples of the same form satisfying all constraints except (b) (elapsed times in $\Rp$). Every $k\in\mathcal K$ has a non-empty product set $\mathcal D(k)$ of admissible deleted parts, and $\mathcal Y=\{(k,d):k\in\mathcal K,\ d\in\mathcal D(k)\}$. $\mathcal Y$ and $\mathcal K$ are Borel subsets of countable disjoint unions of products of finite sets, countable sets and real intervals (one product per number of cases, assignment of phases and orders), hence standard Borel. $\psi(y)=k$ denotes the projection onto the kept part.
+\end{definition}
+
+\emph{Clocks.} The running clocks of $y$ are the arrival clock (family $\mathsf A$, elapsed $e$) and one clock per busy resource $r$ (the family of its task, elapsed $\sigma$ of the case component that references $r$). Residuals are not part of $y$ (D-013; C-03 Proposition \texttt{c03:prop:latent} for Fig.~2). Counts: $\ncase(y)=|C|$; $\ntok(y)=\sum_{c\in C}\nu(\pi_c)$ with $\nu(\mathsf{par}(\cdot,\cdot))=2$ and $\nu=1$ for every other phase. This is \texttt{count\_patients\_in\_system}: tokens in all flows (delayed ones included) plus tokens in the busy places; after the AND-split a case holds two tokens.
+
+\begin{definition}[Flow, events, firings]\label{c38:def:prim}
+\emph{Flow.} For $y\in\mathcal Y^{\mathrm{amb}}$ without $\mathsf{sa}$ phase, $\theta_sy$ adds $s$ to $t$, to $e$ and to every elapsed time $\sigma$; nothing else changes (a $\mathsf{wq}$ token whose stamp is passed becomes available, which is a function of $t$ and the stamp). This is a semiflow on the Borel set $\mathcal Y^{\mathrm{amb}}_0$ of such tuples (constraints (a), (c)--(e) and the absence of $\mathsf{sa}$ are preserved; (b) need not be). The flow is applied only at non-urgent configurations, which have no $\mathsf{sa}$ phase (E1 would be enabled).
+
+\emph{Immediate events} (enabled at the current time, using only available tokens):
+\begin{center}
+\begin{tabular}{p{0.22\linewidth}p{0.33\linewidth}p{0.37\linewidth}}
+\toprule
+Event & Enabled iff & Effect on the selected binding\\
+\midrule
+E1 scheduling wait & some case in $\mathsf{sa}(A)$ & $\mathsf{sa}(A)\to\mathsf{wq}$, stamp $A$ ($=\max(A,t)$)\\
+E2--E6 start of controlled $T$ (Bloodwork, Examination, Drug, Std, Int) & $P=\{(T,c,r)\}$, $c$ available in $T$'s input, $r$ idle & $c$'s branch $\to$ running $T$ on $r$, $\sigma=0$; Bloodwork also writes \texttt{measurements}$_c$, Std/Int write \texttt{chair\_id}$_c\leftarrow r$\\
+E7 Observation start & a $\mathsf{wo}$ case and an idle chair & first $\mathsf{wo}$ case in order and first idle chair $h$ in the lane order: $\to\mathsf{obs}(h,0)$\\
+E8 AND-split & a $\mathsf{pb}$ case & $\to\mathsf{par}(\mathsf{we},\mathsf{wd})$, two tokens\\
+E9 AND-join & a case in $\mathsf{par}(\mathsf{ed},\mathsf{dd})$ & $\to\mathsf{pi}(\mathsf{null})$\\
+E10$_{\mathsf{std}}$, E10$_{\mathsf{int}}$ XOR route (two events) & a case in $\mathsf{pi}(\mathsf{std})$, resp.\ $\mathsf{pi}(\mathsf{int})$ & $\mathsf{pi}(v)\to\mathsf w(v)$\\
+E11 discharge & a $\mathsf{dn}$ case & the case leaves ($C\leftarrow C\setminus\{c\}$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each enabled event the selected binding is the first combination, in simpn's breadth-first enumeration of index tuples over the orders of the input places (\texttt{bfs}), that satisfies the event's guard (AND-join: equal case ids; E1: appointment set; E10: the routing attribute; controlled starts: the pending pair). New tokens are inserted in their place by stamp (stamp $t$, or $A$ for E1), after the tokens with equal or smaller stamp; a resource that becomes idle is inserted in its lane with stamp $t$.
+
+\emph{Timed events} (clock firings): the arrival clock fires: a new case $m+1$ in $\mathsf{arr}$ with \texttt{start}$\leftarrow t$, $m\leftarrow m+1$, $e\leftarrow0$, and the arrival clock restarts; the clock of a busy resource $r$ fires: its task completes, the case component moves on ($\mathsf{bw}\to\mathsf{pb}$; $\mathsf{ex}\to\mathsf{ed}$; $\mathsf{dp}\to\mathsf{dd}$; $\mathsf{inf}(v,h,\cdot)\to\mathsf{wo}$; $\mathsf{obs}\to\mathsf{dn}$) with stamp $t$, and $r$ returns to its lane with stamp $t$.
+
+\emph{Firing and draws.} $\Ur\subseteq\mathcal Y$ is the set of \emph{urgent} configurations, in which some immediate event is enabled. The net has twelve immediate events (E1, the five controlled starts, E7, E8, E9, the two route events, E11), each with at most one selected binding. A firing at an urgent $w$ chooses one enabled event uniformly (the list of enabled events, each concrete event once, in the net's fixed event order, index $\lceil k\zeta\rceil$ for the first draw $\zeta$, $k$ the number of enabled events, simpn's \texttt{PRIORITY\_QUEUE\_BINDING}), then applies its effect. A timed firing (of clock $i$ at a non-urgent $w$) also consumes one choice draw (simpn calls \texttt{choice} on the one-element list) and then applies the effect. After the choice draw, a Bloodwork start uses one draw as the value of \texttt{measurements}; then every clock started by the firing (a task start, or the arrival restart) uses one draw $\zeta$ and has duration $F_f^{-1}(\zeta)$, $F^{-1}$ the quantile function. Write $\Phi(w,i,\zeta_1,\zeta_2,\dots)$ for the configuration after the firing with trigger $i\in\{\ast\}\cup\{\text{running clocks of }w\}$ ($\ast$ for an immediate firing) and draws $\zeta_1,\zeta_2,\dots$ in order of use; for a timed firing $w\in\mathcal Y^{\mathrm{amb}}_0$ is the flowed configuration, and $\Phi$ is defined by the same rules on all of $\mathcal Y^{\mathrm{amb}}_0$. The number of draws used is $1+[\text{Bloodwork start}]+(\text{number of started clocks})$, a function of $(w,i)$ and the chosen event.
+\end{definition}
+
+\begin{definition}[Decisions; one SMDP step]\label{c38:def:step}
+\emph{Actions} (\texttt{get\_all\_feasible\_actions}) at $y$ with $P=\emptyset$: $\mathrm{sch}(c,d)$ for $c$ in $\mathsf{arr}$, $d\in\{0,5,10,15,20\}$; $\mathrm{rt}(c,v)$ for $c$ in $\mathsf{pi}(\mathsf{null})$, $v\in\{\mathsf{std},\mathsf{int}\}$; $\mathrm{as}(T,c,r)$ for $T$ controlled, $c$ available in $T$'s input ($\mathsf{wq}$ available; $\mathsf{par}(\mathsf{we},\cdot)$; $\mathsf{par}(\cdot,\mathsf{wd})$; $\mathsf w(\mathsf{std})$; $\mathsf w(\mathsf{int})$), $r$ idle in $T$'s lane. No postpone action. By convention $A(y)=\emptyset$ when $P\ne\emptyset$. $\Dec=\{y:P=\emptyset,\ A(y)\ne\emptyset\}$. \emph{Effect} $\Delta_0$ (no time, no draw): $\mathrm{sch}(c,d)$: $\mathsf{arr}\to\mathsf{sa}(t+d)$; $\mathrm{rt}(c,v)$: $\mathsf{pi}(\mathsf{null})\to\mathsf{pi}(v)$; $\mathrm{as}(T,c,r)$: $P\leftarrow\{(T,c,r)\}$. $\drop(y)$ sets $P\leftarrow\emptyset$.
+
+\emph{Firing kernel.} For $y\in\mathcal Y$ let $\kappa(y,ds\,dy')$ be: if $y\in\Ur$, $\delta_0(ds)$ times the law of $\Phi(y,\ast,\zeta)$ with $\zeta$ i.i.d.\ uniform on $(0,1)$; if $y\notin\Ur$, with $G_i=F_{f_i}^{[a_i]}$ for the running clocks $i$ (families $f_i$, elapsed $a_i$),
+\[
+\kappa(y,ds\,dy')=\sum_iG_i(ds)\prod_{j\ne i}\bar G_j(s)\ \Law\big(\Phi(\theta_sy,i,\zeta)\big)(dy'),
+\]
+a probability kernel from $\mathcal Y$ to $\Rp\times\mathcal Y^{\mathrm{amb}}$ that is carried by $\Rp\times\mathcal Y$ (Lemma~\ref{c38:lem:struct}(a)); we regard it as a kernel on $\mathcal Y$. Let $\kappa^\ast(y,\cdot)$ be the image of $\kappa(y,\cdot)$ under $(s,y')\mapsto(s,y')$ if $y'\in\Ur$ and $(s,\drop(y'))$ otherwise.
+
+\emph{Step.} For $x\in\Dec$ with $t(x)\le\Hz$ and $a\in A(x)$ let $Y_0=\Delta_0(x,a)$ and $(E_i,Y_i)_{i\ge1}$ the Markov chain with kernel $\kappa^\ast$ (Ionescu--Tulcea), $S_i=\sum_{l\le i}E_l$, $S_0=0$. Let $D=\inf\{i\ge1:Y_i\notin\Ur\}$ (the end of the drain; $E_i=0$ for $i\le D$).
+\begin{itemize}
+\item \emph{Immediate case}: $A(Y_D)\ne\emptyset$. Then $N=D$, $X'=Y_D$, $\tau=0$, $R^{\mathrm{tok}}=R^{\mathrm{case}}=0$.
+\item \emph{Otherwise}: $N=\inf\{i>D:\ t(Y_i)>\Hz\ \text{or}\ A(Y_i)\ne\emptyset\}$; $\tau=S_N$; $X'=Y_N$ if $N<\infty$ and $t(Y_N)\le\Hz$, else $X'=\dead$; for $\beta\ge0$,
+\[
+R^{\mathrm{tok}}=-\ntok(x)\int_0^{S_{D+1}}e^{-\beta u}du-\sum_{D<i<N}\ntok(Y_i)\int_{S_i}^{S_{i+1}}e^{-\beta u}du,\qquad
+R^{\mathrm{case}}=-\sum_{D\le i<N}\ncase(Y_i)\int_{S_i}^{S_{i+1}}e^{-\beta u}du .
+\]
+\end{itemize}
+$N<\infty$ almost surely (Lemma~\ref{c38:lem:fin}(c)); on the null event $N=\infty$ set $X'=\dead$, $\tau=\infty$ and both rewards $-\infty$. $P_{\mathrm{M1}}(\cdot\mid x,a)$ is the law of the stopped sequence $(Y_0,E_1,Y_1,\dots,E_N,Y_N)$, an element of the standard Borel disjoint union of finite and infinite sequence spaces, and $P^{\mathrm{tri}}_{\mathrm{M1},\beta}(\cdot\mid x,a)$ that of $(X',\tau,R^{\mathrm{tok}},R^{\mathrm{case}})$ (we drop $\beta$ from the notation when it is fixed).
+\end{definition}
+
+This is \texttt{step}: apply the action, drain all current-time bindings without decision checks (\texttt{\_fire\_pending}), return at once with reward $0$ if an action is feasible, otherwise clear assignments and advance (\texttt{\_advance\_to\_decision\_epoch\_with\_cost}), checking after every single firing first the horizon, then for feasible actions. The advance charges the first interval at the count $n_{\mathrm{before}}=\ntok(x)$ taken before the action, and each later interval at the count after the preceding firing; the interval that crosses $\Hz$ is charged in full (C-05 ``Reward''). $R^{\mathrm{tok}}$ is $-1$ times simpn's cost at $\beta=0$; because its first interval uses the pre-action count, it is in general \emph{not} the integral of the token count along the actual path (a discharge in the drain lowers the count before the first interval). $-R^{\mathrm{case}}$ is the case-count flow time accrued along the actual path (the paper's objective in accrual form, R4). Every action makes the configuration urgent: $\mathrm{sch}$ enables E1, $\mathrm{rt}$ enables a route event, and $\mathrm{as}(T,c,r)$ enables the start of $(T,c,r)$, since $c$ is available and $r$ is idle, hence available by constraint (d). So $D\ge1$.
+
+\begin{remark}[Two readings of simpn behind Definition~\ref{c38:def:prim}]\label{c38:rem:appt}
+(a) \emph{Appointments are not events.} The Bloodwork start is guarded by the pending assignment, and during the advance there is none, so a $\mathsf{wq}$ token whose stamp passes enables no binding: \texttt{bindings} moves the clock to the next arrival or completion. Hence, for a patient scheduled with $d>0$, the appointment alone triggers no decision check: Bloodwork can first be offered at a later checked firing at which a lab is idle and the horizon has not been passed, not at the appointment itself (unless such a firing happens to coincide with it). In BPMN+OPT the decision moment holds from the appointment on (if a lab is idle); this difference belongs to the choice of Fig.~1 model (C-34). Nothing below depends on it: decisions are checked at firings in M1 by definition. (b) \emph{Start.} simpn's arrival timer starts with stamp $0$, so the first patient arrives at time $0$ deterministically; the first decision (scheduling that patient) is at time $0$. We start M1 right after that arrival (Assumption~\ref{c38:as:init}).
+\end{remark}
+
+%====================================================================
+\section{Assumptions}\label{c38:sec:assumptions}
+
+\begin{assumption}[Idealized draws]\label{c38:as:draws}
+Initial data are distributed as in Assumption~\ref{c38:as:init}. All subsequent simulator randomness of M1 comes from one i.i.d.\ sequence $\zeta=(\zeta_k)_{k\ge1}$ of uniform $(0,1)$ variables, consumed one per random call in order of use as in Definition~\ref{c38:def:prim}, and policy randomness from $U=(U_n)_{n\ge1}$, i.i.d.\ uniform $[0,1]$ and independent of $\zeta$.
+\end{assumption}
+This is the ideal form of simpn's single Python stream (\texttt{random.choice}, \texttt{random.random}, \texttt{random.uniform}, \texttt{random.expovariate}); conformance is C-35's question (e.g.\ \texttt{choice} draws random bits, not one uniform).
+
+\begin{assumption}[Observability and admissible policies; D-013]\label{c38:as:obs}
+Index by $\ell=0,1,\dots$ the transition points (time $0$, every firing, every decision) until the run stops at the horizon; after that the history is absorbed (a cemetery observation is repeated), and statements about transition $\ell$ or the $n$-th decision are made on the event that it exists. The decision maker observes, at every transition point, its time, its kind (which event fired or which action was taken) and the configuration $Y^\ast_\ell$ right after it, together with initial information $\mathcal G_0\supseteq\sigma(Y_{\mathrm{init}})$; $\mathcal G_\ell$ is the $\sigma$-field of these observations up to $\ell$. With $L_n$ the transition index of the $n$-th decision, $\mathcal G^-_n=\mathcal G_{L_n-1}$ and $\mathcal G^{\mathrm d}_n=\mathcal G_{L_n}$ (stopped $\sigma$-fields; the latter contains $a_n$). An admissible policy takes the $n$-th action as $a_n=\pi_n(\mathcal G^-_n,U_n)$, a measurable function of the observed history $\mathcal G^-_n$ just before that decision and of $U_n$, with $a_n\in A(Y^\ast_{L_n-1})$.
+\end{assumption}
+Under D-013 every coordinate of a configuration is operationally known: times of past events, appointments set by decisions, attribute values written by past events, orders of tokens; residuals of running clocks are not in $Y^\ast_\ell$. Policies that use less (simpn's agent sees only the configuration at decision epochs) are admissible, since their information is a function of $\mathcal G^-_n$.
+
+\begin{assumption}[Initial condition; the form of C-03 E6]\label{c38:as:init}
+$Y_{\mathrm{init}}\in\mathcal Y$ is a $\mathcal G_0$-measurable configuration with finitely many cases, no pending assignment ($P=\emptyset$), no case in phase $\mathsf{sa}$, and $t\le\Hz$. With $\rho^0$ the residuals at time $0$ of the clocks running in $Y_{\mathrm{init}}$ (elapsed $a_i$, family $f_i$): (a) $(\zeta,U)$ is independent of $\mathcal G_0\vee\sigma(\rho^0)$; (b) conditionally on $\mathcal G_0$ (which contains $\sigma(Y_{\mathrm{init}})$), the components of $\rho^0$ are independent with laws $F_{f_i}^{[a_i]}$.
+\end{assumption}
+simpn's start after its deterministic first arrival (Remark~\ref{c38:rem:appt}(b)) satisfies this with $Y_{\mathrm{init}}$ = one case in $\mathsf{arr}$ at $t=0$, $e=0$, no busy resource, and $\rho^0_{\mathsf A}\sim\Exp$ (mean $6$) independent of everything else.
+
+%====================================================================
+\section{Proof strategy and dependency map}
+
+\textbf{Strategy.} (1) Read off structural properties of M1 from Definitions~\ref{c38:def:conf}--\ref{c38:def:step} (Lemma~\ref{c38:lem:struct}), including finiteness of transition points (Lemma~\ref{c38:lem:fin}). (2) Prove the belief invariant along transition points, as in C-03 Proposition \texttt{c03:prop:ground}, with two changes: immediate firings, and a single draw stream handled by a stopping-time lemma (Lemma~\ref{c38:lem:tail}); conclude the Markov property (Theorem~\ref{c38:thm:ground}). (3) A lumpability lemma for the step of Definition~\ref{c38:def:step} (Lemma~\ref{c38:lem:lump}), which reduces exactness to commutation of $\kappa^\ast$, $\Delta_0$ and the stop rules with the abstraction. (4) Check it for the deletion $\psi$ of R1, R3, R4 (Theorem~\ref{c38:thm:r134}), using that no primitive reads a deleted coordinate except the exponential arrival law (memorylessness, C-03 Lemma \texttt{c03:lem:memo}). (5) Combine with C-05 for R2 (Corollary~\ref{c38:cor:r2}).
+
+\textbf{Dependency map.}
+\begin{enumerate}
+\item Lemma~\ref{c38:lem:struct}: Definitions~\ref{c38:def:conf}--\ref{c38:def:step} (inspection of the event table).
+\item Lemma~\ref{c38:lem:tail}: independence; elementary.
+\item Lemma~\ref{c38:lem:fin}: Lemma~\ref{c38:lem:struct}, Lemma~\ref{c38:lem:tail} (with the sequential reading of draws), the strong law of large numbers.
+\item Theorem~\ref{c38:thm:ground}: Assumptions~\ref{c38:as:draws}--\ref{c38:as:init}, Lemmas~\ref{c38:lem:struct}, \ref{c38:lem:fin}, \ref{c38:lem:tail}, C-03 Lemma \texttt{c03:lem:race}, C-03 Definition \texttt{c03:def:resid}.
+\item Lemma~\ref{c38:lem:image} (image of a Markov chain) and Lemma~\ref{c38:lem:lump}: Ionescu--Tulcea, $\pi$--$\lambda$.
+\item Lemma~\ref{c38:lem:r4}: Tonelli; Lemma~\ref{c38:lem:fin}.
+\item Theorem~\ref{c38:thm:r134}: Lemmas~\ref{c38:lem:struct}, \ref{c38:lem:lump}, \ref{c38:lem:r4}, Theorem~\ref{c38:thm:ground}, C-03 Lemma \texttt{c03:lem:memo}.
+\item Corollary~\ref{c38:cor:r2}: Theorem~\ref{c38:thm:ground}, Assumption~\ref{c38:as:f2}.
+\end{enumerate}
+
+%====================================================================
+\section{Proof}\label{c38:sec:proof}
+
+\begin{lemma}[Structure of M1]\label{c38:lem:struct}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Measurability.} $\Ur$, $\Dec$, the action graph $\Gamma=\{(x,a):x\in\Dec,\ a\in A(x)\}$, $\Delta_0$, $\drop$, $t$, $\ntok$, $\ncase$ are Borel; the ambient action set is countable; $\Phi$ is jointly Borel, and $\kappa$, $\kappa^\ast$ are probability kernels on $\mathcal Y$ carried by $\Rp\times\mathcal Y$.
+\item \emph{Firings preserve clocks.} A firing with trigger $i$ removes clock $i$ (if $i\ne\ast$), keeps every other running clock with its family and elapsed time, and starts new clocks with elapsed $0$; it takes no time. $\Delta_0$ and $\drop$ change no clock.
+\item \emph{Flow.} $\theta$ is a jointly Borel semiflow on $\mathcal Y^{\mathrm{amb}}_0$; it adds $s$ to every elapsed time and to $t$, keeps the running clocks, their families, $\ntok$ and $\ncase$; and if $y\in\mathcal Y\setminus\Ur$ then no immediate event is enabled at $\theta_sy$, for all $s\ge0$.
+\item \emph{Reading.} $\Ur$, $A(\cdot)$, $\Dec$, $t$, $\ntok$, $\ncase$, the set of running clocks with their families and the elapsed times of the busy resources are functions of the kept part $k$. The kept part of $\Phi(w,i,\zeta)$, of $\theta_sw$, of $\Delta_0(w,a)$ and of $\drop(w)$ is a Borel function of (the kept part of $w$, $i$, $\zeta$, $s$, $a$). The deleted coordinates are written only as: $e\leftarrow0$ (arrival), $e\leftarrow e+s$ (flow), \texttt{start}$\leftarrow t$ (arrival), \texttt{measurements}$\leftarrow$ a draw (Bloodwork start), \texttt{chair\_id}$\leftarrow r$ (infusion start), $\mathrm{appt}\leftarrow A$ (E1).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) On each of the countably many cells of $\mathcal Y$ fixed by the number of cases, their phases (with resource ids) and the orders, every listed object is a finite composition of coordinate maps, comparisons of real coordinates (availability: stamp $\le t$; the support constraints), finite searches over index tuples (\texttt{bfs}) and, for $\Phi$, the quantile maps $F^{-1}_f$, which are Borel (monotone). The ambient action set (triples over $\N$ and finite sets) is countable. $\kappa$ is a kernel because $a\mapsto F^{[a]}(B)$ is Borel (C-03 Definition \texttt{c03:def:resid}) and integrals of kernels are kernels; its total mass is $1$ by C-03 Lemma \texttt{c03:lem:race} (the clocks are non-atomic, so the first firing is a.s.\ unique, and the arrival clock is always running, so the race is non-empty). For $y\in\mathcal Y\setminus\Ur$ (no $\mathsf{sa}$ phase), $\theta_sy\in\mathcal Y^{\mathrm{amb}}_0$ for every $s$, and the integrand is evaluated there; $\kappa(y,\cdot)$ is carried by $\Rp\times\mathcal Y$ by the argument after C-03 Definition \texttt{c03:def:kappa}: the fired clock is removed, and the non-fired clocks have elapsed $a_j+s$ with $\bar F_j(a_j+s)=\bar F_j(a_j)\bar G_j(s)>0$ for $G_i\otimes$-almost every $s$ at which the integrand is non-zero, so constraint (b) holds after the firing almost surely. Constraints (a), (c), (d), (e) are preserved by each row of the event table and by $\Delta_0$, $\drop$ (a resource is taken only by a start of its lane, released only by its task's completion with stamp $t$; only E1 writes a stamp $>t$, and only for a case in $\mathsf{sa}(A)$ with $A>t$, which by (e) is not the case of a pending assignment; a pending assignment is created only by $\mathrm{as}(T,c,r)$ with $c$ available in $T$'s input, hence not in $\mathsf{sa}$; $\mathrm{sch}$ creates $\mathsf{sa}$ only when $P=\emptyset$). For $y\in\Ur$ the firing takes no time and keeps (b). (b) and (c): by the table and the flow definition. The non-urgency part of (c): the flow changes only $t$, elapsed times and the availability of future-stamped $\mathsf{wq}$ tokens; idle resources are already available (constraint (d)); a $\mathsf{wq}$ token can enable only the Bloodwork start of a pending assignment naming it, and by constraint (e) a pending assignment never names a future-stamped token; no other guard reads $t$ or a stamp. (d) By the table: the guards read phases, case ids, the appointment coordinate $A$ of $\mathsf{sa}$ (E1, whose effect writes the stamp $A$), the routing value in $\mathsf{pi}(v)$ (E10), the pending pair; the selected bindings read the orders and availability; the durations read the family, which is the task and, for Bloodwork, the lab ($\mathsf{lab1}$ or $\mathsf{lab2}$, a kept resource id); the actions read phases, availability and idleness. None reads \texttt{start}, \texttt{measurements}, \texttt{chair\_id}, $\mathrm{appt}$ or $e$: simpn's Fig.~1 has no \texttt{resource\_constraint}, so \texttt{chair\_id} is read by no guard; \texttt{measurements} is read by nothing; the scheduling guard and \texttt{get\_scheduling\_actions} read the appointment attribute only on \texttt{arrived} tokens, where it is the kept $A$ (or absent, $\mathsf{arr}$). The race weights read $e$ through $F_{\mathsf A}^{[e]}$. The writes are those of the table and of the arrival row.
+\end{proof}
+
+\begin{lemma}[Fresh tail at a stopping time]\label{c38:lem:tail}
+Let $\zeta=(\zeta_k)_{k\ge1}$ be i.i.d., $\Theta$ a random element independent of $\zeta$, $\mathcal F_k=\sigma(\Theta,\zeta_1,\dots,\zeta_k)$, and $K$ an $\N$-valued stopping time ($\{K=k\}\in\mathcal F_k$). Then $(\zeta_{K+i})_{i\ge1}$ has the law of $\zeta$ and is independent of $\mathcal F_K$.
+\end{lemma}
+\begin{proof}
+For $A\in\mathcal F_K$ and measurable $B$: $A\cap\{K=k\}\in\mathcal F_k$, which is independent of $(\zeta_{k+i})_{i\ge1}$ (independence of $\Theta$ from $\zeta$ and of disjoint blocks of an i.i.d.\ sequence). By countable additivity, $\Pr(A,(\zeta_{K+i})_i\in B)=\sum_k\Pr(A\cap\{K=k\})\Pr(\zeta\in B)=\Pr(A)\Pr(\zeta\in B)$.
+\end{proof}
+
+\emph{Sequential reading of draws.} In M1 a firing reads its draws one at a time: the first fixes the event; the event and the configuration fix whether a measurement draw and how many duration draws follow (Definition~\ref{c38:def:prim}). Decisions read no draw from $\zeta$ and one policy draw $U_n$. Hence, along the run under a policy, with $\Theta=(\mathcal G_0\text{-information},\rho^0,U)$, the number $K_\ell$ of draws used up to transition $\ell$, and the index at which any given draw (e.g.\ the duration of the $j$-th arrival restart) is read, are stopping times of $\mathcal F_k=\sigma(\Theta,\zeta_1,\dots,\zeta_k)$, and the trajectory up to transition $\ell$ (configurations, times, triggers, actions, residuals) is $\mathcal F_{K_\ell}$-measurable; symmetrically, with $\Theta'=(\mathcal G_0\text{-information},\rho^0,\zeta)$, the number $d(\ell)$ of policy draws used is a stopping time of $\sigma(\Theta',U_1,\dots,U_d)$. By Assumption~\ref{c38:as:init}(a) and Assumption~\ref{c38:as:draws}, $\Theta\perp\zeta$ and $\Theta'\perp U$ (if $(\zeta,U)\perp W$ and $\zeta\perp U$, then $\zeta\perp(W,U)$ and $U\perp(W,\zeta)$).
+
+\begin{lemma}[Finiteness]\label{c38:lem:fin}
+\begin{enumerate}[label=(\alph*)]
+\item Every drain (in the step of Definition~\ref{c38:def:step}, or in the run under a policy) ends after at most $1+6|C|$ firings, $|C|$ the number of cases present at its start.
+\item Under Assumptions~\ref{c38:as:draws}--\ref{c38:as:init} and any admissible policy, almost surely every bounded time interval contains finitely many transition points; if $\mathcal K_u$ is the number of distinct cases present at some time in $[0,u]$, there are at most $1+23\,\mathcal K_u$ transition points in $[0,u]$.
+\item For every $x\in\Dec$ with $t(x)\le\Hz$ and $a\in A(x)$, under $P_{\mathrm{M1}}(\cdot\mid x,a)$: $N\le D+16|C(x)|+1<\infty$ surely and $\tau<\infty$ almost surely.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{Firings per case.} By the event table a case passes through each of the following at most once: arrival, E1, the start and completion of each of its tasks (Bloodwork, Examination, Drug, one infusion, Observation), E8, E9, E10, E11; that is at most $16$ firings per case, and every firing involves exactly one case (the arrival creates one; every other firing moves a token of one case).
+(a) A drain contains no timed firing and hence no arrival. Its firings are at most one controlled start (the drain starts with $|P|\le1$ and no firing creates a pending assignment) and immediate firings E1, E7--E11, each at most once per case present.
+(c) After the drain, every firing before the first arrival firing moves a token of one of the at most $|C(x)|$ cases present (no case is created), so there are at most $16|C(x)|$ of them; $\kappa^\ast(y,\cdot)$ is a probability kernel at every $y$ (the arrival clock is always running), so the chain does fire, and the arrival fires at index at most $D+16|C(x)|+1$. At that firing either $t>\Hz$ or the new case is in $\mathsf{arr}$, so $\mathrm{sch}$ is feasible ($P=\emptyset$ outside drains); in both cases the step has stopped. $\tau=S_N$ is a finite sum of holding times, each finite a.s.
+(b) \emph{Arrivals.} Let $D_j$ be the duration drawn at the $j$-th arrival restart (on the event that it occurs; otherwise let $D_j$ be an independent $\Exp$ variable of mean $6$ drawn from an auxiliary independent stream). The draw of $D_j$ is read at a stopping time $K^{(j)}$, after all earlier ones; by Lemma~\ref{c38:lem:tail} applied at $K^{(j)}-1$, $\zeta_{K^{(j)}}$ is uniform and independent of $\mathcal F_{K^{(j)}-1}\supseteq\sigma(D_1,\dots,D_{j-1})$. (The role of that draw, an arrival duration, is fixed before it is read, so $K^{(j)}-1$ is a stopping time.) So $(D_j)$ is i.i.d.\ $\Exp$ with mean $6$, and with $t_0=t(Y_{\mathrm{init}})$ the arrival times are $t_0+\rho^0_{\mathsf A}+D_1+\dots+D_{l-1}$, and by the strong law of large numbers this sum diverges a.s.; so $\mathcal K_u$ (initial cases plus arrivals in $[0,u]$) is finite a.s. \emph{Decisions.} Each action is one of: $\mathrm{sch}(c,\cdot)$, at most once per case ($c$ leaves $\mathsf{arr}$); $\mathrm{rt}(c,\cdot)$, at most once per case; an assignment $\mathrm{as}(T,c,r)$ whose start fires in the following drain, charged to that controlled start (at most $4$ per case: Bloodwork, Examination, Drug, one infusion); or an assignment whose start does not fire. In the last case the binding was disabled in the drain by a firing that took $r$ or removed $c$ from $T$'s input; no other controlled start is enabled in that drain ($|P|\le1$), and $c$ leaves $T$'s input only by a $T$-start with $c$, so the disabling firing is an Observation start taking the chair $r$. Each drain follows one action, so distinct failed assignments are charged to distinct Observation starts (at most $1$ per case). Hence the decisions in $[0,u]$ are at most $(2+4+1)\mathcal K_u$ in total (a single case may receive more than seven decisions; the bound is aggregate). With at most $16\mathcal K_u$ firings and the transition at time $0$, the bound follows.
+\end{proof}
+
+\begin{theorem}[Ground controlled kernel of M1]\label{c38:thm:ground}
+Assume \ref{c38:as:draws}--\ref{c38:as:init} and fix an admissible policy. Let $\mathcal H_\ell=\mathcal G_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$, $d(\ell)$ the number of decisions among transitions $1,\dots,\ell$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Belief invariant.)} For every $\ell$, $Y^\ast_\ell\in\mathcal Y$ a.s., and conditionally on $\mathcal H_\ell$ the residuals of the clocks running in $Y^\ast_\ell$ are independent, that of clock $i$ with law $F_{f_i}^{[a_i]}$ (family and elapsed time in $Y^\ast_\ell$).
+\item \emph{(Controlled kernel.)} On the event that an $n$-th decision is taken, at configuration $x$ with action $a=a_n$ and observed history $\mathcal G^{\mathrm d}_n=\mathcal G^-_n\vee\sigma(a_n)$,
+\[
+\Law\big(\text{evolution up to the next decision}\mid\mathcal G^{\mathrm d}_n\big)=P_{\mathrm{M1}}(\cdot\mid x,a),\qquad
+\Law\big(X',\tau,R^{\mathrm{tok}},R^{\mathrm{case}}\mid\mathcal G^{\mathrm d}_n\big)=P^{\mathrm{tri}}_{\mathrm{M1}}(\cdot\mid x,a).
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+All statements about transition $\ell$ are on the event that it exists (Assumption~\ref{c38:as:obs}).
+\emph{Bookkeeping of draws.} By the paragraph ``Sequential reading of draws'' before Lemma~\ref{c38:lem:fin}, $K_\ell$ is a finite stopping time (at most three draws per firing, finitely many firings up to $\ell$) and $\mathcal H_\ell\vee\sigma(\rho_\ell)\subseteq\mathcal F_{K_\ell}$, $\rho_\ell$ the residual vector at $\ell$ (residuals are $F^{-1}_f$ of used draws, or components of $\rho^0$, minus elapsed times). By Lemma~\ref{c38:lem:tail} the unused draws $(\zeta_{K_\ell+i})_{i\ge1}$ are i.i.d.\ uniform and independent of $\mathcal F_{K_\ell}$. In the same way, with $\Theta'$ and the stopping time $d(\ell)$ of the policy stream, $U_{d(\ell)+1}$ is uniform and independent of $\mathcal H_\ell\vee\sigma(\rho_\ell)$ (Lemma~\ref{c38:lem:tail} for $U$, since $\mathcal H_\ell\vee\sigma(\rho_\ell)\subseteq\sigma(\Theta',U_1,\dots,U_{d(\ell)})$).
+
+\emph{(a) by induction on $\ell$.} Base: $\mathcal H_0=\mathcal G_0$, $Y^\ast_0=Y_{\mathrm{init}}$ ($\mathcal G_0$-measurable), residuals $\rho^0$: Assumption~\ref{c38:as:init}(b).
+
+\emph{Decision at $\ell+1$.} The action is $\pi_n(\mathcal G_\ell,U_{d(\ell)+1})$; $Y^\ast_{\ell+1}=\Delta_0(Y^\ast_\ell,a)$ has the same clocks and elapsed times (Lemma~\ref{c38:lem:struct}(b)); $\mathcal H_{\ell+1}=\mathcal H_\ell\vee\sigma(U_{d(\ell)+1})$. Since $U_{d(\ell)+1}$ is independent of $\mathcal H_\ell\vee\sigma(\rho_\ell)$, the conditional law of $\rho_\ell$ given $\mathcal H_{\ell+1}$ equals that given $\mathcal H_\ell$.
+
+\emph{Firing at $\ell+1$.} Write $w=Y^\ast_\ell$ and $\bar\zeta=(\zeta_{K_\ell+i})_{i\ge1}$. If $w\in\Ur$, the firing is immediate: $E=0$, no clock fires, the old residuals are unchanged. If $w\notin\Ur$, apply C-03 Lemma \texttt{c03:lem:race} under the regular conditional law given $\mathcal H_\ell$ (all spaces standard Borel), with $G_j=F_{f_j}^{[a_j]}$: the pair (time $E$ to the first firing, fired clock $I$) has conditional law $G_i(ds)\prod_{j\ne i}\bar G_j(s)$, and given $\mathcal A=\mathcal H_\ell\vee\sigma(E,I)$ the remaining residuals are independent with laws $G_j^{[E]}=F_{f_j}^{[a_j+E]}$, the residual laws at the elapsed times $a_j+E$ of $\theta_Ew$. In both cases $(E,I)$ and the post-firing residuals of old clocks are functions of $\rho_\ell$ and $\mathcal H_\ell$, so they are $\mathcal F_{K_\ell}$-measurable and independent of $\bar\zeta$. The firing uses $\bar\zeta_1$ to choose the event, then the marks and the new durations, in positions $2,3,\dots$ fixed by $(w,I)$ and the chosen event. Conditionally on $\mathcal A$: $\bar\zeta$ is i.i.d.\ uniform and independent of the old residuals; the chosen event and the mark are functions of $(\mathcal A,\bar\zeta_1,\bar\zeta_2)$; each new clock of family $f$ has residual $F_f^{-1}(\bar\zeta_j)$ at elapsed time $0$, with $j$ beyond the positions of the choice and the mark, so given $\mathcal A\vee\sigma(\text{event},\text{mark})$ the new residuals are independent of each other and of the old residuals, with laws $F_f=F_f^{[0]}$ (Lemma~\ref{c38:lem:tail} applied inside $\bar\zeta$). With the pre-firing configuration $w^-=w$ if $w\in\Ur$ (and $I=\ast$) and $w^-=\theta_Ew$ otherwise, the configuration $Y^\ast_{\ell+1}=\Phi(w^-,I,\bar\zeta)$ (before the possible $\drop$) and the observation at $\ell+1$ are functions of $\mathcal A$, the event and the mark, so $\mathcal H_{\ell+1}\subseteq\mathcal A\vee\sigma(\text{event},\text{mark})$, and the product law just obtained is a function of $Y^\ast_{\ell+1}$, hence $\mathcal H_{\ell+1}$-measurable; by the tower property it is also the conditional law given $\mathcal H_{\ell+1}$. When the result of the firing is not urgent, M1 records it after $\drop$ (Definition~\ref{c38:def:step}: the end of a drain; outside drains $P=\emptyset$ and $\drop$ is the identity); $\drop$ is deterministic, changes no clock and is read from the result, so the same argument applies to the recorded configuration. This is (a) at $\ell+1$; $Y^\ast_{\ell+1}\in\mathcal Y$ a.s.\ because $\kappa$ is carried by $\mathcal Y$ (Lemma~\ref{c38:lem:struct}(a)). The same computation gives
+\[
+\Law\big((E,Y^\ast_{\ell+1})\mid\mathcal H_\ell\big)=\kappa^\ast(w,\cdot)\quad\text{on the event that transition }\ell+1\text{ is a firing.}
+\]
+
+\emph{(b).} The run starts with simpn's advance from $Y_{\mathrm{init}}$ (\texttt{reset}): after time $0$ and after every firing outside a drain, a decision follows iff $t\le\Hz$ and an action is feasible; after a decision, the step of Definition~\ref{c38:def:step} applies. Let $L_n$ be the transition index of the $n$-th decision; it is finite on the event that an $n$-th decision is taken, by Lemma~\ref{c38:lem:fin}(b), and $\{L_n=\ell+1\}\in\mathcal H_\ell$ (whether transition $\ell+1$ is a decision is decided by these rules applied to the observed configurations and kinds of transitions up to $\ell$). On it, $x=Y^\ast_\ell$ and $Y^\ast_{\ell+1}=\Delta_0(x,a)=Y_0$. The following transitions are firings, and the recorded configurations follow Definition~\ref{c38:def:step}: during the drain no decision is checked; at the first non-urgent configuration the pending assignment is dropped (the step's $\kappa^\ast$; in simpn the inert entry is kept until \texttt{clear\_assignments}, which is C-05's idealization (I4)); then a decision occurs iff an action is feasible (immediate case), otherwise the advance runs and stops at the first firing with $t>\Hz$ or a feasible action. By the display above (with $\kappa^\ast$), for each $i\ge0$ the conditional law of the next (holding time, configuration) pair given $\mathcal H_{\ell+1+i}$ is $\kappa^\ast(Y^\ast_{\ell+1+i},\cdot)$ on the event that the step has not stopped; outside the drain $P=\emptyset$, so $\kappa^\ast=\kappa$ there. By the tower property and induction on $r$, the conditional law given $\mathcal H_{\ell+1}$ of the first $r$ pairs, stopped by the rule of Definition~\ref{c38:def:step}, is that of the $\kappa^\ast$-chain from $Y_0$ stopped at $N$; the $\pi$--$\lambda$ theorem on cylinder sets gives the law of the stopped sequence, $P_{\mathrm{M1}}(\cdot\mid x,a)$. $(x,a)\mapsto P_{\mathrm{M1}}(C\mid x,a)$ is measurable (Ionescu--Tulcea for $\kappa^\ast$; $\Delta_0$ and the stop rules Borel, Lemma~\ref{c38:lem:struct}(a)), and $(x,a)$ is $\mathcal G_{\ell+1}$-measurable with $\mathcal G_{\ell+1}\subseteq\mathcal H_{\ell+1}$, so the tower property gives the same conditional law given $\mathcal G_{\ell+1}$, which on $\{L_n=\ell+1\}$ is $\mathcal G^{\mathrm d}_n$. The rewards and $(X',\tau)$ are measurable functions of the stopped sequence and of $\ntok(x)$. Take the union over $\ell$.
+\end{proof}
+
+\begin{corollary}[Smaller information sets]\label{c38:cor:info}
+In Theorem~\ref{c38:thm:ground}(b), for every $\sigma$-field $\mathcal F\subseteq\mathcal G^{\mathrm d}_n$ containing the event of an $n$-th decision and making $(x,a)$ measurable on it, $\Law(X',\tau,R^{\mathrm{tok}},R^{\mathrm{case}}\mid\mathcal F)=P^{\mathrm{tri}}_{\mathrm{M1}}(\cdot\mid x,a)$ on that event. The same holds with $(x,a)$ replaced by $(\psi'(x),g_x(a))$ for any abstraction whose kernel identity holds (Theorem~\ref{c38:thm:r134}, Corollary~\ref{c38:cor:r2}), when these are $\mathcal F$-measurable.
+\end{corollary}
+\begin{proof}
+Tower property, as in C-03 Corollary \texttt{c03:cor:info}: $\Law(\cdot\mid\mathcal F)=\mathbb E[\Law(\cdot\mid\mathcal G^{\mathrm d}_n)\mid\mathcal F]$, and the kernel evaluated at $\mathcal F$-measurable arguments is $\mathcal F$-measurable.
+\end{proof}
+
+\begin{lemma}[Image of a Markov chain]\label{c38:lem:image}
+Let $\kappa^\ast$ be a probability kernel from a standard Borel $\mathcal S$ to $\Rp\times\mathcal S$, $\psi:\mathcal S\to\mathcal Z$ measurable onto a standard Borel $\mathcal Z$, and $\bar\kappa$ a probability kernel from $\mathcal Z$ to $\Rp\times\mathcal Z$ with $\kappa^\ast(y,\{(s,y'):(s,\psi(y'))\in C\})=\bar\kappa(\psi(y),C)$ for all $y$ and Borel $C$. Then for every $y_0$, the sequence $(\psi(Y_0),E_1,\psi(Y_1),\dots)$ of the $\kappa^\ast$-chain from $y_0$ has the law $\bar{\mathbb H}_{\psi(y_0)}$ of the $\bar\kappa$-chain from $\psi(y_0)$, and $z\mapsto\bar{\mathbb H}_z$ is a kernel.
+\end{lemma}
+\begin{proof}
+This is the induction in the proof of C-03 Lemma \texttt{c03:lem:lump}: with $\mathcal F_r=\sigma(Y_0,E_1,\dots,Y_r)$, the conditional law of $(E_{r+1},\psi(Y_{r+1}))$ given $\mathcal F_r$ is $\bar\kappa(\psi(Y_r),\cdot)$ by the Markov property and the hypothesis; $V_r=(\psi(Y_0),\dots,\psi(Y_r))$ is $\mathcal F_r$-measurable, so $\Law(V_{r+1})=\Law(V_r)\otimes\bar\kappa$, and the $\pi$--$\lambda$ theorem on cylinders identifies the law of the whole sequence. Measurability in $z$ is Ionescu--Tulcea.
+\end{proof}
+
+\begin{lemma}[Lumpability of the M1 step]\label{c38:lem:lump}
+Let $\psi':\mathcal Y\to\mathcal Z$ be measurable onto a standard Borel $\mathcal Z$, $\psi'(\dead)=\dead$, with:
+\begin{enumerate}[label=(M\arabic*)]
+\item a kernel $\bar\kappa$ with $\kappa^\ast(y,\{(s,y'):(s,\psi'(y'))\in C\})=\bar\kappa(\psi'(y),C)$ for all $y\in\mathcal Y$;
+\item $\Ur$, $\{y:A(y)\ne\emptyset\}$, $t$, $\ntok$, $\ncase$ are of the form $(\cdot)\circ\psi'$ with Borel abstract versions;
+\item a Borel $\bar\Gamma\subseteq\mathcal Z\times\bar{\mathcal A}$ and maps $g_x:A(x)\to\bar{\mathcal A}$ onto the sections $\bar A(\psi'(x))$, jointly measurable in $(x,a)$, and a Borel $\bar\Delta_0$ on $\bar\Gamma$ with $\psi'(\Delta_0(x,a))=\bar\Delta_0(\psi'(x),g_x(a))$.
+\end{enumerate}
+Fix $\beta\ge0$. Then there is a probability kernel $Q$ from $\bar\Gamma$ with $P^{\mathrm{tri}}_{\mathrm{M1}}((\psi'(X'),\tau,R^{\mathrm{tok}},R^{\mathrm{case}})\in\cdot\mid x,a)=Q(\cdot\mid\psi'(x),g_x(a))$ for every $(x,a)\in\Gamma$ with $t(x)\le\Hz$; the law of the stopped abstract sequence is likewise a function of $(\psi'(x),g_x(a))$.
+\end{lemma}
+\begin{proof}
+By (M3), $\psi'(Y_0)=\bar\Delta_0(\psi'(x),g_x(a))$; by Lemma~\ref{c38:lem:image} and (M1) the image sequence $(\psi'(Y_i),E_i)_i$ has law $\bar{\mathbb H}_{\bar\Delta_0(\psi'(x),g_x(a))}$. By (M2), $D$, the immediate-case test, $N$, the test $t(Y_N)\le\Hz$, $\psi'(X')$, $\tau=S_N$, and both rewards are one fixed measurable function $F$ of (the image sequence, $\bar n_{\mathrm{tok}}(\psi'(x))$), with the default values of Definition~\ref{c38:def:step} on $\{N=\infty\}$ (a null event, Lemma~\ref{c38:lem:fin}(c)): $R^{\mathrm{tok}}$ and $R^{\mathrm{case}}$ are finite sums of non-positive measurable terms, and $\ntok$, $\ncase$ are constant along the flow (Lemma~\ref{c38:lem:struct}(c)), so their values on $[S_i,S_{i+1})$ are read at $Y_i$; the first token interval uses $\bar n_{\mathrm{tok}}(\psi'(x))$, not a count read on the path. Put $Q(\cdot\mid z,\bar a)=\bar{\mathbb H}_{\bar\Delta_0(z,\bar a)}\circ F(\cdot,\bar n_{\mathrm{tok}}(z))^{-1}$, a kernel on $\bar\Gamma$ (its values on pairs not of the form $(\psi'(x),g_x(a))$ with $t(x)\le\Hz$ play no role).
+\end{proof}
+
+Lemma~\ref{c38:lem:lump} replaces C-01's Lemma \texttt{c01:lem:lump}, whose hypotheses (L0)--(L5) are written for exponential jump--hold models (total rate $q$, $\theta$-invariant decision moment) and do not apply literally to M1 (uniform clocks, immediate firings, a decision moment that the flow can change between firings, Remark~\ref{c38:rem:appt}(a)). Its hypotheses play the same roles: (M1) is C-03's (K1), i.e.\ (L1)--(L3); (M2) is (L4) without $\theta$-invariance of the decision moment (decisions are checked only at firings); (M3) is (L5); (L0) is the standing measurability.
+
+\begin{lemma}[R4 on Fig.~1: flow time as a rate]\label{c38:lem:r4}
+Pathwise on the event of Lemma~\ref{c38:lem:fin}, for an epoch that starts at absolute time $t$ and lasts $\tau$,
+$\sum_c\int_t^{t+\tau}e^{-\beta(u-t)}\mathbf 1\{s_c\le u<f_c\}du=-R^{\mathrm{case}}$, the sum over the initial cases and all arriving cases, with $s_c=\texttt{start}_c$ (the arrival time; for an initial case, its recorded \texttt{start}, which is $\le t(Y_{\mathrm{init}})$) and $f_c$ the discharge time of case $c$, $f_c=\infty$ if $c$ is not discharged in the modelled run.
+\end{lemma}
+\begin{proof}
+C-01 Lemma \texttt{c01:lem:r4}: the terms are non-negative and jointly measurable, so Tonelli exchanges the countable sum over cases with the integral; for $u$ in the epoch, $\sum_c\mathbf 1\{s_c\le u<f_c\}=\ncase$ of the configuration at time $u$ (a case is in $C$ from its arrival until its discharge), finite by Lemma~\ref{c38:lem:fin}(b); drain firings take no time, so values at the finitely many firing times do not matter.
+\end{proof}
+
+\begin{definition}[R1, R3, R4 on Fig.~1]\label{c38:def:psi}
+$\psi:\mathcal Y\to\mathcal K$, $\psi(k,d)=k$, $\psi(\dead)=\dead$: delete \texttt{measurements}, \texttt{chair\_id}, the appointment attribute after the scheduling wait (R1; \texttt{complete} is never present), the arrival elapsed time $e$ (R3; $\mathsf A\in\Xe$), and every \texttt{start} (R4). Labels, phases (with resource ids, elapsed times of the uniform tasks and appointment times), stamps, orders and $P$ are kept; the action map is the identity, $g_x(a)=a$.
+\end{definition}
+
+\begin{theorem}[C-38: R1, R3, R4 are exact on Fig.~1]\label{c38:thm:r134}
+Assume \ref{c38:as:draws} and fix $\beta\ge0$. There is a probability kernel $Q_\beta$ on $\{(k,a):k\in\psi(\Dec),\ a\in A(k)\}$ with
+\[
+P^{\mathrm{tri}}_{\mathrm{M1}}\big((\psi(X'),\tau,R^{\mathrm{tok}},R^{\mathrm{case}})\in\cdot\mid x,a\big)=Q_\beta(\cdot\mid\psi(x),a)\qquad\text{for every }x\in\Dec,\ t(x)\le\Hz,\ a\in A(x),
+\]
+and the stopped abstract sequence also has a law that is a function of $(\psi(x),a)$ (with $\psi(\dead)=\dead$). Under Assumptions~\ref{c38:as:draws}--\ref{c38:as:init} and every admissible policy, almost surely on the event that an $n$-th decision is taken, $\Law(\psi(X'),\tau,R^{\mathrm{tok}},R^{\mathrm{case}}\mid\mathcal G^{\mathrm d}_n)=Q_\beta(\cdot\mid\psi(x),a)$. $-R^{\mathrm{case}}$ is the per-case flow time accrued in the epoch (Lemma~\ref{c38:lem:r4}).
+\end{theorem}
+\begin{proof}
+The conditional statement follows from the kernel identity and Theorem~\ref{c38:thm:ground}(b), since $(\psi(X'),\tau,R^{\mathrm{tok}},R^{\mathrm{case}})$ is a measurable function of the stopped sequence. We check (M1)--(M3) of Lemma~\ref{c38:lem:lump} with $\psi'=\psi$, $\mathcal Z=\mathcal K$ (standard Borel, $=\psi(\mathcal Y)$ because every $\mathcal D(k)$ is non-empty).
+
+\emph{(M2)}, \emph{(M3)}: Lemma~\ref{c38:lem:struct}(d); $A(\cdot)$ reads only kept coordinates, so $A(x)=A(\psi(x))$ and $g_x=\mathrm{id}$ is onto; $\bar\Gamma$ is Borel as the graph of a Borel condition on $\mathcal K$ over a countable action set; $\psi(\Delta_0(x,a))=\bar\Delta_0(\psi(x),a)$ with $\bar\Delta_0$ the kept part of $\Delta_0$.
+
+\emph{(M1).} Fix $y=(k,d)\in\mathcal Y$. Let $\mathcal K^{\mathrm{amb}}_0$ be the kept parts of $\mathcal Y^{\mathrm{amb}}_0$ and $\psi^{\mathrm{amb}}$ the same coordinate projection on $\mathcal Y^{\mathrm{amb}}$; it agrees with $\psi$ on $\mathcal Y$. By Lemma~\ref{c38:lem:struct}(d), whose reading statements hold verbatim on $\mathcal Y^{\mathrm{amb}}_0$ (constraint (b) is read by no primitive), there are Borel maps $\bar\theta_s$ on $\mathcal K^{\mathrm{amb}}_0$, $\bar\Phi$ from $\mathcal K^{\mathrm{amb}}_0$ (or $\mathcal K$ for $i=\ast$) into the kept parts $\mathcal K^{\mathrm{amb}}$ of $\mathcal Y^{\mathrm{amb}}$, and, extended to $\mathcal K^{\mathrm{amb}}$ by the same guards and setters, an urgency set $\bar\Ur^{\mathrm{amb}}$ and $\overline{\drop}$, with $\psi^{\mathrm{amb}}(\theta_sw)=\bar\theta_s\psi^{\mathrm{amb}}(w)$, $\psi^{\mathrm{amb}}(\Phi(w,i,\zeta))=\bar\Phi(\psi^{\mathrm{amb}}(w),i,\zeta)$, $\psi^{\mathrm{amb}}(\drop(w))=\overline{\drop}(\psi^{\mathrm{amb}}(w))$, and $\{w\in\mathcal Y^{\mathrm{amb}}:\text{an immediate event is enabled}\}=(\psi^{\mathrm{amb}})^{-1}(\bar\Ur^{\mathrm{amb}})$, so $\Ur=\psi^{-1}(\bar\Ur^{\mathrm{amb}}\cap\mathcal K)$. Below $\bar\Phi^\ast(k',i,\zeta)$ is $\bar\Phi(k',i,\zeta)$ followed by $\overline{\drop}$ if the result is not in $\bar\Ur^{\mathrm{amb}}$; for timed triggers, $\bar\Phi^\ast$ is defined pointwise on all of $\mathcal K^{\mathrm{amb}}_0$; for $i=\ast$, it is defined on $\mathcal K$. Positive-time flow need not preserve $\mathcal K$; only the final kernel is restricted to $\mathcal K$, using that $\kappa(y,\cdot)$ is carried by $\Rp\times\mathcal Y$. If $y\in\Ur$: $\kappa^\ast(y,\psi^{-1}\text{-preimage of }C)=\int\mathbf 1_C(0,\bar\Phi^\ast(k,\ast,\zeta))\,\lambda^{\otimes\N}(d\zeta)$, a function of $k$. If $y\notin\Ur$: the race weights $G_i(ds)\prod_{j\ne i}\bar G_j(s)$ involve the busy clocks, whose families and elapsed times are kept, and the arrival clock, whose residual law is $F_{\mathsf A}^{[e]}=F_{\mathsf A}$ by C-03 Lemma \texttt{c03:lem:memo}, independent of the deleted $e$. So the weights are functions $\bar w_i(k,ds)$ of $k$, and
+\[
+\kappa^\ast\big(y,\{(s,y'):(s,\psi(y'))\in C\}\big)=\sum_i\int\bar w_i(k,ds)\int\mathbf 1_C\big(s,\bar\Phi^\ast(\bar\theta_sk,i,\zeta)\big)\lambda^{\otimes\N}(d\zeta)=:\bar\kappa(k,C),
+\]
+a probability kernel from $\mathcal K$ to $\Rp\times\mathcal K^{\mathrm{amb}}$ (Borel measurability of $\bar\Phi^\ast$, $\bar\theta$, $\bar w_i$), carried by $\Rp\times\mathcal K$ because $\kappa^\ast(y,\cdot)$ is carried by $\Rp\times\mathcal Y$ (Lemma~\ref{c38:lem:struct}(a)); so it restricts to a kernel on $\mathcal K$. Lemma~\ref{c38:lem:lump} gives $Q_\beta$.
+\end{proof}
+
+The substance is the same as on Fig.~2: R1's syntactic precondition (no condition, ptime, Con, Mom or Obj reads the attribute) is exactly Lemma~\ref{c38:lem:struct}(d) for \texttt{measurements}, \texttt{chair\_id} and the appointment attribute after E1 (while the case is in $\mathsf{sa}(A)$ the appointment is read, and it is kept as $A$); R3 is memorylessness of the only exponential clock ($e$ is read by the residual law, so its deletion is R3, not R1); and R4 is the rate form of the case-count flow time (Lemma~\ref{c38:lem:r4}), which needs no \texttt{start}. simpn's token reward $R^{\mathrm{tok}}$ reads no \texttt{start} either, but it is not a path integral of the token count (Definition~\ref{c38:def:step}: its first interval uses the pre-action count); \texttt{start} can be deleted for it because its defining functional reads only $\ntok(x)$ and $\ntok(Y_i)$. The argument does not justify deleting the elapsed time of a uniform task, because $F^{[\sigma]}$ depends on $\sigma$ (C-03 Lemma \texttt{c03:lem:memo}); that such a deletion actually fails on M1 is not shown here (C-03 Proposition \texttt{c03:prop:counter} shows it on Fig.~2).
+
+\subsection*{R2 on top: the full Level~1 abstraction}
+
+C-05 Theorem \texttt{c05:thm:f1} proves, under its assumptions F1 (\texttt{c05:as:m1}) and F2 (\texttt{c05:as:fm1}), a one-step kernel identity for its counted state $\varphi_1$ (current time and the counting measure of case profiles, C-05 Definition \texttt{c05:def:f1prof}) and its labels $\ell_1$ (C-05 Definition \texttt{c05:def:f1lab}). On the decision configurations of this M1, $\varphi_1$ and $\ell_1$ are defined by C-05's definitions with C-05's $\mathsf{sch}(\delta)$ read as a $\mathsf{wq}$ token with stamp $t+\delta>t$ and $\mathsf{wb}$ as an available $\mathsf{wq}$ token; the orders of the case places other than the idle-chair lane order are among C-05's deleted fields; $\varphi_1(\dead)=\dead$. These definitions need configurations without phase $\mathsf{sa}$, which C-05 does not have. Let $\Dec_0=\{y\in\Dec:\text{no case in }\mathsf{sa}\}$. \emph{Every decision of the run lies in $\Dec_0$, and so does every $X'\ne\dead$}: $Y_{\mathrm{init}}$ has no $\mathsf{sa}$ case (Assumption~\ref{c38:as:init}); an $\mathsf{sa}$ case is created only by $\mathrm{sch}$, inside a step, at $Y_0$; a configuration with an $\mathsf{sa}$ case is urgent (E1 is enabled), so the drain does not end before E1 has fired for it, and no firing creates $\mathsf{sa}$. Hence $Y_D$ and all later configurations of the step have no $\mathsf{sa}$ case. Decision configurations can be urgent ($\mathsf{pb}$, $\mathsf{dn}$, an enabled Observation start); they are covered.
+
+\begin{assumption}[C-05's kernel identity for this M1, $\beta=0$]\label{c38:as:f2}
+For $\beta=0$ there is a kernel $Q_1$ with $P^{\mathrm{tri}}_{\mathrm{M1},0}((\varphi_1(X'),\tau,R^{\mathrm{tok}})\in\cdot\mid x,a)=Q_1(\cdot\mid\varphi_1(x),\ell_1(x,a))$ for every $x\in\Dec_0$ with $t(x)\le\Hz$ and $a\in A(x)$, $P^{\mathrm{tri}}_{\mathrm{M1},0}$ as in Definition~\ref{c38:def:step}.
+\end{assumption}
+This is the conclusion of C-05 Theorem \texttt{c05:thm:f1}, which is stated for simpn's undiscounted token reward and whose kernel C-05 describes informally (``the law produced by simpn's \texttt{step} under (I1)--(I4)''); Definition~\ref{c38:def:step} is a formal version of that description. An identity for $\beta=0$ does not by itself give one for $\beta>0$ (the discounted reward depends on when counts change within the epoch) or for $R^{\mathrm{case}}$; C-05's relabelling argument (S6), if proved for the law of the stopped image path, would give all of them. Proving Assumption~\ref{c38:as:f2} from Definitions~\ref{c38:def:conf}--\ref{c38:def:step} (F1, F2 by the relabelling coupling of C-05 Remark \texttt{c05:rem:inspect}) is C-35.
+
+\begin{corollary}[Level~1 on Fig.~1, conditional form]\label{c38:cor:r2}
+Under Assumptions~\ref{c38:as:draws}--\ref{c38:as:init} and~\ref{c38:as:f2}, for every admissible policy, almost surely on the event that an $n$-th decision is taken, with configuration $x$ and action $a$, $\Law(\varphi_1(X'),\tau,R^{\mathrm{tok}}\mid\mathcal G^{\mathrm d}_n)=Q_1(\cdot\mid\varphi_1(x),\ell_1(x,a))$ ($\beta=0$).
+\end{corollary}
+\begin{proof}
+$x\in\Dec_0$ and $X'\in\Dec_0\cup\{\dead\}$ by the paragraph above, so $\varphi_1(X')$ and $\ell_1(x,a)$ are defined, and $(\varphi_1(X'),\tau,R^{\mathrm{tok}})$ is a measurable function of the stopped sequence. By Theorem~\ref{c38:thm:ground}(b) its conditional law given $\mathcal G^{\mathrm d}_n$ is its law under $P_{\mathrm{M1}}(\cdot\mid x,a)$, which is $Q_1(\cdot\mid\varphi_1(x),\ell_1(x,a))$ by Assumption~\ref{c38:as:f2}.
+\end{proof}
+
+Therefore the claim follows: (i) is Theorem~\ref{c38:thm:ground}, (ii) Theorem~\ref{c38:thm:r134}, (iii) Corollary~\ref{c38:cor:r2}. \hfill$\blacksquare$
+
+%====================================================================
+\section{Corrections or missing assumptions}
+\begin{itemize}
+\item \textbf{Appointments are not events in simpn} (Remark~\ref{c38:rem:appt}(a)). The appointment alone triggers no decision check; a scheduled patient's Bloodwork decision can first be offered at a later firing, so the decision moment of simpn's Fig.~1 is not BPMN+OPT's. \emph{Status:} recorded; belongs to the model choice (C-34).
+\item \textbf{The transient phase $\mathsf{sa}$} (appointment set, scheduling wait not yet fired) was not in C-05's phase list; it occurs only inside drains, so C-05's decision configurations are unaffected. \emph{Status:} resolved here.
+\item \textbf{R1 on Fig.~1 in simpn}: the catalog's ``\texttt{complications} is written but never read'' refers to the paper's Fig.~1; simpn's JSON has no \texttt{complications}. In simpn the never-read attributes are \texttt{measurements}, \texttt{chair\_id}, the appointment attribute after the scheduling wait and \texttt{complete}. \emph{Status:} catalog's Fig.~1 checks of R1, R3, R4 updated with this result.
+\item \textbf{R4 on Fig.~1} is the rate form of the case-count flow time (Lemma~\ref{c38:lem:r4}). simpn's token reward is not a path integral of a count (its first interval uses the pre-action count), but it reads no \texttt{start} either, so deleting \texttt{start} is exact for both; they are different objectives (C-05 Remark \texttt{c05:rem:tokens}). \emph{Status:} which one the Fig.~1 results use is open (C-30).
+\item \textbf{C-01's (L0)--(L5)} do not apply literally to Fig.~1 (non-exponential clocks, immediate firings, decision moment changed by the flow); Lemma~\ref{c38:lem:lump} takes their place. \emph{Status:} resolved here.
+\end{itemize}
+
+\section{Scope and open items}\label{c38:sec:scope}
+\begin{itemize}
+\item \textbf{Conformance of simpn to M1 (C-35).} M1 uses exact time, no 200-firing cap, dropped inert assignments (C-05 (I1)--(I4)) and ideal draws (Assumption~\ref{c38:as:draws}: one uniform per call, including a \texttt{choice} on one-element lists). simpn's \texttt{choice} uses random bits and its tolerances are $10^{-9}$.
+\item \textbf{F1, F2 on this M1 (C-35).} Corollary~\ref{c38:cor:r2} assumes C-05's kernel identity (Assumption~\ref{c38:as:f2}); C-35 can now prove F1, F2 on Definitions~\ref{c38:def:conf}--\ref{c38:def:step}.
+\item \textbf{Which Fig.~1 model (C-34).} All results are for simpn's model (D-009); the paper's Fig.~1 differs (C-05 Remark \texttt{c05:rem:paperf1}), and simpn offers appointment decisions late (Remark~\ref{c38:rem:appt}(a)).
+\item \textbf{\texttt{measurements} (C-16).} R1 deletes it because simpn's routing does not read it; if the BPMN+OPT authors intend routing to depend on it, R1 no longer applies to it.
+\item \textbf{Policy information (C-31).} Assumption~\ref{c38:as:obs} gives the policy the whole observed history; by Corollary~\ref{c38:cor:info} it suffices that its information determines the abstract state and action. Whether BPMN+OPT's object valuation does so on Fig.~1 is not checked.
+\item \textbf{Sequential versus batch decisions (C-36).} M1 follows simpn: one action per epoch and a drain after each action; BPMN+OPT's own same-time semantics are not checked.
+\item \textbf{Objective (C-30).} Which reward the Fig.~1 results use ($R^{\mathrm{tok}}$ or $R^{\mathrm{case}}$; simpn's horizon overshoot).
+\item \textbf{State counts (C-20).} The kept state of Theorem~\ref{c38:thm:r134} has labels and uniform elapsed times; no finite count is given.
+\end{itemize}
+
+\end{document}

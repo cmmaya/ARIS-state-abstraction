@@ -50,3 +50,10 @@ Thread `01a1bcf8-59fa-7b42-baf8-9e4f4b11b5ce`. Raw verdict **WARN**.
 ## Post-audit edit 2026-11-08 (C-37 migration of C-01)
 - 43 `\texttt{…}` references to C-01 labels renamed to C-01's new prefixed labels (`\texttt{def:config}` → `\texttt{c01:def:config}`, …), in main.tex and in the c33:cor:paper block of summary.tex. Wording only, no mathematical change, not re-reviewed. Compiles clean with the extended macros.tex.
 - main.tex sha256 now 79633384a14606ead769aaae1efef406c269f1b94429cc871dfc7aa943467ea2.
+
+## Diff-only re-review (C-39) · 2026-11-08
+- **Route (D-012, 2026-11-08 amendment):** 1 fresh `mcp__codex__codex` call, `model: gpt-6-astra`, `model_reasoning_effort: xhigh`, `sandbox: read-only`, `features.shell_tool: false`. Material inline: per fix, the issue as the reviewer stated it (from this file), the before/after excerpt, and the full text of every statement the fix touches; not the whole proof. No retry, no second call.
+- **appliedCaps (as returned):** `features.multi_agent forced false` (effort xhigh as requested). Reviewer-Model line: `unavailable`, so the model is `gpt-6-astra` by route only.
+- **Fix covered:** R2-01 (MINOR, measurability of ζ in c33:def:exact). Before-text **reconstructed** from the round-2 note above (first sentence without the measurability clause; parenthetical without "and it is measurable, …"; the pre-fix main.tex was never committed); the prompt said so. After-text and touched statements (c33:def:paper, c33:def:exact and the paragraph after it, c33:thm:main with proof) from the current main.tex (sha256 79633384…7ea2, unchanged by C-39).
+- **threadId:** `01a1beab-c266-7203-ac91-72d2013d0cf1`
+- **Verdict: PASS.** R2-01 **CLOSED**: for paper-type ζ = h∘χ, ζ⁻¹(B) is a countable union of measurable χ-fibers, so any h is fine. Counterexample attempt: ζ(y) = (χ(y), 1_V(t(y))) with V non-Borel; it violates the new requirement and is not paper-type. The distinguishing events in thm:main stay measurable. No new issue. main.tex not changed.

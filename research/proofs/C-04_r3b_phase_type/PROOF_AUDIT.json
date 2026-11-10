@@ -8,7 +8,10 @@
   },
   "trace_path": "research/proofs/C-04_r3b_phase_type/PROOF_AUDIT.md",
   "thread_id": "01a1b7ce-31f7-7213-b525-1293a6ee58e2",
-  "round1_thread_ids": ["01a1b7ab-dc20-7ed0-ab23-535a3ee3df9d", "01a1b7bc-740e-7170-8496-15eede28fd2c"],
+  "round1_thread_ids": [
+    "01a1b7ab-dc20-7ed0-ab23-535a3ee3df9d",
+    "01a1b7bc-740e-7170-8496-15eede28fd2c"
+  ],
   "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
   "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
   "raw_reviewer_verdict_round2": "WARN",
@@ -17,18 +20,114 @@
   "details": {
     "theorems_audited": 11,
     "issues": [
-      {"id": "M1", "severity": "CRITICAL", "category": "logic", "location": "main.tex P5(a), prop:markov, prop:belief", "note": "policy draws not in the independent innovation family; counterexample under the old reading; P5 now includes U_n explicitly; closed"},
-      {"id": "M2", "severity": "CRITICAL", "category": "dimension_tracking", "location": "main.tex Claim (2)", "note": "arrival phase j_A omitted from the displayed abstract state; added; closed"},
-      {"id": "M3", "severity": "CRITICAL", "category": "scope_overclaim", "location": "main.tex Claim (3), Status (i)", "note": "categorical non-observability; weakened to Erlang order >= 2 at positive elapsed time; closed"},
-      {"id": "M4", "severity": "MAJOR", "category": "scope_overclaim", "location": "main.tex Status, Corrections", "note": "R3b catalog wording not an observable map; corrected rule stated; closed"},
-      {"id": "M5", "severity": "MAJOR", "category": "reference_mismatch", "location": "main.tex prop:uniform", "note": "C-03 Prop ground(a) cited without E6; replaced by direct kernel comparison; closed"},
-      {"id": "M6", "severity": "MINOR", "category": "regularity", "location": "main.tex lem:real(a)", "note": "closed"},
-      {"id": "M7", "severity": "MINOR", "category": "wording", "location": "main.tex def:kappa, prop:markov", "note": "closed"},
-      {"id": "M8", "severity": "MINOR", "category": "hidden_assumption", "location": "main.tex lem:real(a)", "note": "closed"},
-      {"id": "M9", "severity": "MINOR", "category": "notation", "location": "various", "note": "closed"},
-      {"id": "M10", "severity": "MINOR", "category": "rigor_scope", "location": "lem:lump, lem:ph, rem:scope, prop:belief", "note": "closed"},
-      {"id": "N1", "severity": "MINOR", "category": "hypothesis_specification", "location": "main.tex lem:race(iii)", "note": "found in round 2; fixed with the reviewer's wording; not re-reviewed"},
-      {"id": "N2", "severity": "MINOR", "category": "notation", "location": "main.tex prop:uniform", "note": "found in round 2; fixed with the reviewer's wording; not re-reviewed"}
+      {
+        "id": "M1",
+        "severity": "CRITICAL",
+        "category": "logic",
+        "location": "main.tex P5(a), prop:markov, prop:belief",
+        "note": "policy draws not in the independent innovation family; counterexample under the old reading; P5 now includes U_n explicitly; closed"
+      },
+      {
+        "id": "M2",
+        "severity": "CRITICAL",
+        "category": "dimension_tracking",
+        "location": "main.tex Claim (2)",
+        "note": "arrival phase j_A omitted from the displayed abstract state; added; closed"
+      },
+      {
+        "id": "M3",
+        "severity": "CRITICAL",
+        "category": "scope_overclaim",
+        "location": "main.tex Claim (3), Status (i)",
+        "note": "categorical non-observability; weakened to Erlang order >= 2 at positive elapsed time; closed"
+      },
+      {
+        "id": "M4",
+        "severity": "MAJOR",
+        "category": "scope_overclaim",
+        "location": "main.tex Status, Corrections",
+        "note": "R3b catalog wording not an observable map; corrected rule stated; closed"
+      },
+      {
+        "id": "M5",
+        "severity": "MAJOR",
+        "category": "reference_mismatch",
+        "location": "main.tex prop:uniform",
+        "note": "C-03 Prop ground(a) cited without E6; replaced by direct kernel comparison; closed"
+      },
+      {
+        "id": "M6",
+        "severity": "MINOR",
+        "category": "regularity",
+        "location": "main.tex lem:real(a)",
+        "note": "closed"
+      },
+      {
+        "id": "M7",
+        "severity": "MINOR",
+        "category": "wording",
+        "location": "main.tex def:kappa, prop:markov",
+        "note": "closed"
+      },
+      {
+        "id": "M8",
+        "severity": "MINOR",
+        "category": "hidden_assumption",
+        "location": "main.tex lem:real(a)",
+        "note": "closed"
+      },
+      {
+        "id": "M9",
+        "severity": "MINOR",
+        "category": "notation",
+        "location": "various",
+        "note": "closed"
+      },
+      {
+        "id": "M10",
+        "severity": "MINOR",
+        "category": "rigor_scope",
+        "location": "lem:lump, lem:ph, rem:scope, prop:belief",
+        "note": "closed"
+      },
+      {
+        "id": "N1",
+        "severity": "MINOR",
+        "category": "hypothesis_specification",
+        "location": "main.tex lem:race(iii)",
+        "note": "found in round 2; fixed with the reviewer's wording; not re-reviewed; closed (C-39 diff-only call, PASS)"
+      },
+      {
+        "id": "N2",
+        "severity": "MINOR",
+        "category": "notation",
+        "location": "main.tex prop:uniform",
+        "note": "found in round 2; fixed with the reviewer's wording; not re-reviewed; closed (C-39 diff-only call, PASS; closed form re-derived by the reviewer)"
+      }
     ]
-  }
+  },
+  "diff_only_thread_id": "01a1beaa-386c-7052-b266-273a5ece68a8",
+  "diff_only_verdict": "PASS",
+  "diff_only_c39": {
+    "tool": "mcp__codex__codex (1 fresh call)",
+    "model": "gpt-6-astra",
+    "model_reasoning_effort": "xhigh",
+    "sandbox": "read-only",
+    "shell_tool": false,
+    "material": "inline: issue as stated, before/after excerpt, full touched statements (not the whole proof)",
+    "appliedCaps": "features.multi_agent forced false",
+    "reviewer_model_reported": "unavailable",
+    "date": "2026-11-08",
+    "checklist": "C-39 (D-012 amendment)",
+    "thread_id": "01a1beaa-386c-7052-b266-273a5ece68a8",
+    "raw_verdict": "PASS",
+    "fixes_reviewed": [
+      "N1",
+      "N2"
+    ],
+    "before_text": "reconstructed from PROOF_AUDIT.md (pre-fix file never committed)",
+    "new_issues": [],
+    "main_tex_reviewed": "sha256:f2b423d4f3dc8b3b24aeb1aeb47294c51ec4b1c17470467d584d9900a3e1e509 (unchanged by C-39)"
+  },
+  "generated_at_c39": "2026-11-08"
 }

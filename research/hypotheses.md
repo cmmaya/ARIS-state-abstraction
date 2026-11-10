@@ -8,7 +8,7 @@ Added · Statement · Test (experiment + metric) · Supported if · Refuted if �
 ### H-001 · The paper's abstraction loses value against the exact Level-1 abstraction
 - Added: 2026-11-06
 - Statement: on Fig. 2 with exponential durations (queue cap 5), the policy from the 324-state exact abstraction (oncologist status in {idle, P1, P2}) has strictly better flow time than the optimal policy on the paper's 144-state (n_P1, n_P2, I).
-- Test: solve both (value iteration after uniformization), evaluate in simpn on undiscounted H = 200; mean flow time with CIs over seeds.
+- Test: solve both (value iteration after uniformization), evaluate in simpn on undiscounted H = 200; mean clipped accrual flow time E∫₀²⁰⁰ n du (D-015) with CIs over seeds.
 - Supported if: the exact-abstraction policy is better with non-overlapping CIs.
 - Refuted if: no difference, which would make the paper's abstraction value-preserving here although not model-exact.
 - Status: open (the state counts 324 vs 144 are computed; the value gap is untested)
@@ -49,7 +49,7 @@ Added · Statement · Test (experiment + metric) · Supported if · Refuted if �
 ### H-005 · Phase-type fitting error is small at moderate phase counts
 - Added: 2026-11-06
 - Statement: replacing Fig. 2's uniform durations with Erlang fits using far fewer phases than the moment-matched k = 27–108 changes the simulated H = 200 flow time only slightly, while keeping the state far below 503,424.
-- Test: sweep k per duration and compare simulated flow time (original uniform model vs PH-model policy) in simpn.
+- Test: sweep k per duration and compare simulated flow time (original uniform model vs PH-model policy) in simpn. Note 2026-11-09 (D-017): the PH-model policy must be implementable (phase-free or belief-based); a policy that reads phases cannot run in simpn's uniform model.
 - Supported if: some k gives a small flow-time gap at a tractable state count.
 - Refuted if: the gap stays large until the state is intractable.
 - Status: open

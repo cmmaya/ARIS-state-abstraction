@@ -20,7 +20,7 @@
         "severity": "MINOR",
         "category": "scope_overclaim",
         "location": "main.tex Corrections, Initialization item, last sentence",
-        "state": "fixed (reviewer wording, not re-reviewed)",
+        "state": "closed (C-39 diff-only call, PASS)",
         "note": "a deterministic configuration alone does not give A7(a)"
       },
       {
@@ -102,5 +102,28 @@
     ],
     "rounds": 3
   },
-  "raw_reviewer_verdict": "WARN"
+  "raw_reviewer_verdict": "WARN",
+  "diff_only_thread_id": "01a1bea8-2ba5-7191-ba08-98b72072c3f0",
+  "diff_only_verdict": "PASS",
+  "diff_only_c39": {
+    "tool": "mcp__codex__codex (1 fresh call)",
+    "model": "gpt-6-astra",
+    "model_reasoning_effort": "xhigh",
+    "sandbox": "read-only",
+    "shell_tool": false,
+    "material": "inline: issue as stated, before/after excerpt, full touched statements (not the whole proof)",
+    "appliedCaps": "features.multi_agent forced false",
+    "reviewer_model_reported": "unavailable",
+    "date": "2026-11-08",
+    "checklist": "C-39 (D-012 amendment)",
+    "thread_id": "01a1bea8-2ba5-7191-ba08-98b72072c3f0",
+    "raw_verdict": "PASS",
+    "fixes_reviewed": [
+      "R3-N2"
+    ],
+    "before_text": "quoted verbatim in PROOF_AUDIT.md (pre-fix file never committed)",
+    "new_issues": [],
+    "main_tex_reviewed": "sha256:51879551d800785a0189010cf543c51a8c0b1994b7fc605e0c1ebcd60df17938 (unchanged by C-39)"
+  },
+  "generated_at_c39": "2026-11-08"
 }

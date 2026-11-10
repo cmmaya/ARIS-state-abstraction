@@ -1,0 +1,47 @@
+% Summary of research/proofs/C-31_policy_information/main.tex @ 9365728 (C-31 not yet committed; update the hash at commit)
+% Results: c31:lem:sub, c31:lem:det, c31:thm:main, c31:lem:reduce, c31:cor:opt
+% Uses: research/proofs/macros.tex (\Mom, \Law, \idle, \noop, \Xe, \del, \cem, \Seg, \Tr, \Qs, \segend, \N, \R, \Rp); local symbols to define in the paper: \Fm (= \mathcal F^{-}), \Fd (= \mathcal F^{\mathrm d}), \Ov (= \mathsf O), \rec (= \mathsf r), \Exam (= \mathsf{Ex}).
+% Definitions referenced: c31:def:ov (object valuation of the Fig. 2 model), c31:def:F (information r_n = (T_n, O_n, Lambda_n): clock, object valuation, action log; F-based and (T,O)-based policies), c31:def:ident (C-05 phi vs C-01 psi_4; nbar)
+\begin{lemma}[The information is observed]\label{c31:lem:sub}
+Assume \ref{c31:as:model}--\ref{c31:as:rep}. Under every admissible policy, $\rec_n$ is $\mathcal G^-_n$-measurable and $(\rec_n,a_n)$ is $\mathcal G^{\mathrm d}_n$-measurable (localized as in the Notation section). Hence $\Fm_n\subseteq\mathcal G^-_n$ and $\Fd_n\subseteq\mathcal G^{\mathrm d}_n$ (as stopped $\sigma$-fields), and every $\mathcal F$-based policy is admissible in the sense of C-03 E3 (and of C-01 A4 on the all-exponential model).
+\end{lemma}
+
+\begin{lemma}[The information determines the abstract state and action]\label{c31:lem:det}
+Assume \ref{c31:as:model}--\ref{c31:as:rep}. Let $\varphi$ and $g^\varphi$ be C-05's maps (Definition \texttt{c05:def:f2abs}): $\varphi(y)=(n_1,n_2,b_{o_1},b_{o_2},\varepsilon)$ with $b_o=\idle$ or $(k_o,\eta_{(o,k_o)}(\sigma_o))$, $\varepsilon=\eta_{\mathsf A}(e)$, and $g^\varphi_x(c,o)=(k_c,o)$, $g^\varphi_x(\noop)=\noop$. Under every admissible policy, on $D_n$:
+\begin{enumerate}[label=(\alph*)]
+\item $n_k(x_n)$, the busy status of each $o$ and the type $k_o(x_n)$ of the patient it serves are Borel functions of $\Ov_n$; $\varepsilon(x_n)=\del$;
+\item for each $o$ busy in $x_n$, the last $d<n$ with $a_d\in\N\times\{o\}$ exists, and $\sigma_o(x_n)=T_n-T_d$;
+\item hence $\varphi(x_n)=\Phi_n(\rec_n)$ and $g^\varphi_{x_n}(a_n)=\Gamma(\Ov_n,a_n)$ for Borel maps $\Phi_n:\mathbb I_n\to\varphi(\mathcal Y^\circ)\sqcup\{\cem\}$ and $\Gamma:(\mathbb O\sqcup\{\cem\})\times(\mathcal A_G\sqcup\{\cem\})\to\mathcal A_\varphi\sqcup\{\cem\}$.
+\end{enumerate}
+On the all-exponential model every $\eta_f\equiv\del$, and (a) alone gives $\psi_4(x_n)=\Phi(\Ov_n)$ for a Borel $\Phi$: the current object valuation suffices, without the time or the action log. On a model with a non-exponential service family the current object valuation does not suffice: two configurations that differ only in $\sigma_o$ have the same $\Ov(t,\cdot)$ and, when $(o,k_o)\notin\Xe$, different $\varphi$.
+\end{lemma}
+
+\begin{theorem}[Exactness given the policy's information]\label{c31:thm:main}
+Assume \ref{c31:as:model}--\ref{c31:as:rep} and fix $\beta\ge0$ and an admissible policy (in particular any $\mathcal F$-based policy, Lemma~\ref{c31:lem:sub}). Let $Q_\beta$ be the kernel of C-05 Theorem \texttt{c05:thm:f2} for $(\varphi,g^\varphi)$. Then, almost surely on $D_n$, for every $n$,
+\[
+\Law\big(\varphi(X'),\tau,R\ \big|\ \Fd_n\big)=Q_\beta\big(\cdot\mid\varphi(x_n),g^\varphi_{x_n}(a_n)\big),
+\]
+where $(X',\tau,R)$ is the triple of C-03 Definition \texttt{c03:def:step} after the $n$-th decision (next decision-epoch configuration, $\dagger$ if none; holding time; reward), with $\varphi(\dagger)=\dagger$. On the all-exponential model the same holds for C-01's $\psi_3$ (with $Q_{3,\beta}$ of C-01 Theorem \texttt{c01:thm:main} and $\Fd_n$) and for $\psi_4=\varphi$ (Definition~\ref{c31:def:ident}) with $Q_{4,\beta}$ and the smaller $\sigma(\Ov_n,a_n)$ (localized: $\Ov_n=\cem$ off $D_n$) in place of $\Fd_n$.
+\end{theorem}
+
+\begin{lemma}[Time-state-based abstract policies lose nothing for $J_{H,\beta}$]\label{c31:lem:reduce}
+Fix $H\in(0,\infty]$, $\beta\ge0$ and C-02's cost $\mathcal C_{H,\beta}$ (Lemma \texttt{c02:lem:path}). For every abstract policy $\bar\pi=(\kappa_n)$ there is a time-state-based abstract policy $\bar\pi'=(\kappa'_n)$ with $\bar{\mathbb E}^{\bar\pi'}_{\bar\mu_0}[\mathcal C_{H,\beta}]=\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}]$.
+\end{lemma}
+
+\begin{corollary}[Optimality with the policy's information]\label{c31:cor:opt}
+In C-02's setting (all-exponential model, empty start, Assumption~\ref{c31:as:rep}), for every $H\in(0,\infty]$ and $\beta\ge0$, in particular $H=200$, $\beta=0$:
+\begin{enumerate}[label=(\alph*)]
+\item the lift (C-02 Lemma \texttt{c02:lem:lift}) of every time-state-based abstract policy can be chosen $(T,\Ov)$-based, hence $\mathcal F$-based;
+\item $\inf\{J_{H,\beta}(\pi):\pi\ (T,\Ov)\text{-based}\}=\inf\{J_{H,\beta}(\pi):\pi\ \mathcal F\text{-based}\}=\inf\{J_{H,\beta}(\pi):\pi\text{ admissible}\}=\inf_{\bar\pi}\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}]$;
+\item if an abstract policy is optimal or $\varepsilon$-optimal for $\mathcal C_{H,\beta}$, the lift of its time-state-based reduction (Lemma~\ref{c31:lem:reduce}) is a $(T,\Ov)$-based policy that is optimal or $\varepsilon$-optimal for $J_{H,\beta}$ among all admissible policies.
+\end{enumerate}
+Optimal policies are not claimed to exist (as in C-02); (b) is an equality of infima in $[0,\infty]$.
+\end{corollary}
+
+% Assumptions: c31:as:model (C-03 E1-E5 with exponential arrivals; covers C-01 all-exponential and simpn uniform services); c31:as:empty (empty start; discharges C-03 E6 and C-01 A7); c31:as:rep (paper identifiers = integer labels in arrival order, never reused; type; start = arrival time; departed objects deleted).
+% Proof sketch: c31:lem:sub pastes the clock, object valuation and action log over the transition index L_n, so the information is part of the observed history and F-based policies are admissible.
+% c31:lem:det reads queue counts and served types from the object valuation; an oncologist busy at x_n started its current service at the last logged assignment to it, so sigma_o = T_n - T_d.
+% c31:thm:main: tower property from G^d_n (C-05 c05:thm:f2, C-01 c01:thm:main) to F^d_n, localized over L_n, with D_n in F^d_n.
+% c31:lem:reduce: for any abstract policy, the conditional law of the abstract action given (decision time, abstract state) defines a time-state-based policy with the same joint law of (time, state, action, segment) at every n; the clipped accrual cost is a sum of functions of (time, segment), so its expectation is unchanged (Tonelli).
+% c31:cor:opt: the C-02 lift of a time-state-based policy reads only (T_n, O_n); with c02:cor:flow the infima over (T,O)-based, F-based and admissible policies coincide.
+% Scope: Fig. 2 only, empty start, identifiers as in simpn; exactness for C-05 phi (uniform services) and C-01 psi_3, psi_4; optimality only on the all-exponential model and only for J_{H,beta} (incl. H = 200, beta = 0); psi_1, psi_2 need the larger record (c31:rem:mono); other objectives (c31:rem:path) and the general initial condition (c31:rem:init) not proved; Fig. 1 keeps A4.

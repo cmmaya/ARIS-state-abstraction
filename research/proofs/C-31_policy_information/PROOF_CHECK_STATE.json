@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "rounds": 2,
+  "threadId": "01a1c39f-8c03-7162-b2bb-270b29e93472",
+  "diff_only_threadId": "01a1c3ad-65e3-7963-ad9c-fa9678870b25",
+  "fatal_fixed": 0,
+  "critical_fixed": 2,
+  "major_fixed": 4,
+  "minor_fixed": 9,
+  "counterexamples_found": 4,
+  "counterexample_candidates": 1,
+  "acceptance_gate": "PASS",
+  "codex_calls": 4,
+  "timestamp": "2026-11-09T12:00:00Z"
+}

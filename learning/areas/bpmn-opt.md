@@ -14,3 +14,10 @@
 - Hook: "is it logical that the policy can see the future?" No: nobody in a clinic knows when the next patient walks in.
 - Shaky: —
 - Needs: K-01, K-02 · Project: D-013, C-03, C-01 A4, X-008, Fig. 1 appointments y_t(c)
+
+### K-11 · Postpone action ⊥
+- Level: 1 seen · 2026-11-09 · evidence: explained; asked "so this is not relevant for the proof, only for the experiments?"
+- My words: not relevant for the proof, only for the experiments.
+- Hook: simpn has no ⊥ (the env always forces an assignment); the paper's value-0 action is not a postpone.
+- Shaky: right that no theorem changes; it also fixes the reported counts (142 vs 175) and the model statement (A5).
+- Needs: K-10 · Project: C-36, D-016, C-01 A5, C-33

@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "rounds": 3,
+  "codex_calls": 5,
+  "threadId": "01a1be98-a7b6-76f2-b8de-2f20f3a1a5fe",
+  "fatal_fixed": 1,
+  "critical_fixed": 6,
+  "major_fixed": 4,
+  "minor_fixed": 12,
+  "counterexamples_found": 7,
+  "counterexample_candidates": 1,
+  "acceptance_gate": "PASS",
+  "not_re_reviewed": ["D-1 (domain clause for the immediate trigger, reviewer's wording)"],
+  "timestamp": "2026-11-08T23:30:00Z"
+}

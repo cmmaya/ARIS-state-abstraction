@@ -8,7 +8,10 @@
   },
   "trace_path": "research/proofs/C-03_r3_elapsed_time/PROOF_AUDIT.md",
   "thread_id": "01a1b542-ee93-7653-a454-b54453cdac6d",
-  "round1_thread_ids": ["01a1b51a-3ced-7b13-8587-b72663c5c79e", "01a1b52d-7b83-74d1-86b4-1edd86d60243"],
+  "round1_thread_ids": [
+    "01a1b51a-3ced-7b13-8587-b72663c5c79e",
+    "01a1b52d-7b83-74d1-86b4-1edd86d60243"
+  ],
   "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
   "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
   "raw_reviewer_verdict_round2": "WARN",
@@ -17,19 +20,120 @@
   "details": {
     "theorems_audited": 10,
     "issues": [
-      {"id": "M1", "severity": "CRITICAL", "category": "regularity", "location": "main.tex Thm r3 (K1), Def r3", "note": "abstract flow used outside the admissible domain; fixed with an ambient construction; closed in round 2"},
-      {"id": "M2", "severity": "CRITICAL", "category": "logic", "location": "main.tex Prop ground(a)", "note": "decision predicate after postpone; fixed; closed"},
-      {"id": "M3", "severity": "CRITICAL", "category": "logic", "location": "main.tex Prop residual", "note": "illegal witness; fixed; closed"},
-      {"id": "M4", "severity": "CRITICAL", "category": "hidden_assumption", "location": "main.tex Prop latent", "note": "unconditional independence false for type-dependent rates; weakened to a conditional law; closed"},
-      {"id": "M5", "severity": "CRITICAL", "category": "scope_overclaim", "location": "main.tex Remark a4, Status", "note": "A4 discharge overclaimed; now partial; closed"},
-      {"id": "M6", "severity": "MAJOR", "category": "reference_mismatch", "location": "Remark paper", "note": "Fig. 3 conflict claim removed; closed"},
-      {"id": "M7", "severity": "MAJOR", "category": "missing_derivation", "location": "Def step, Thm r3 (K3)", "note": "postpone semantics added; closed"},
-      {"id": "M8", "severity": "MAJOR", "category": "hidden_assumption", "location": "Thm r3 simpn sentence", "note": "made conditional on E2/E6; closed"},
-      {"id": "M9", "severity": "MINOR", "category": "quantifier", "location": "Lemma lump (K3)", "note": "closed"},
-      {"id": "M10", "severity": "MINOR", "category": "unproven_subclaim", "location": "Cor info", "note": "closed"},
-      {"id": "M11", "severity": "MINOR", "category": "notation", "location": "Prop ground(b), Thm r3, Cor info", "note": "closed"},
-      {"id": "M12", "severity": "MINOR", "category": "conventions", "location": "various", "note": "closed"},
-      {"id": "N1", "severity": "MINOR", "category": "wording", "location": "Lemma lump (K3)", "note": "found in round 2; fixed with the reviewer's wording after the call; not re-reviewed"}
+      {
+        "id": "M1",
+        "severity": "CRITICAL",
+        "category": "regularity",
+        "location": "main.tex Thm r3 (K1), Def r3",
+        "note": "abstract flow used outside the admissible domain; fixed with an ambient construction; closed in round 2"
+      },
+      {
+        "id": "M2",
+        "severity": "CRITICAL",
+        "category": "logic",
+        "location": "main.tex Prop ground(a)",
+        "note": "decision predicate after postpone; fixed; closed"
+      },
+      {
+        "id": "M3",
+        "severity": "CRITICAL",
+        "category": "logic",
+        "location": "main.tex Prop residual",
+        "note": "illegal witness; fixed; closed"
+      },
+      {
+        "id": "M4",
+        "severity": "CRITICAL",
+        "category": "hidden_assumption",
+        "location": "main.tex Prop latent",
+        "note": "unconditional independence false for type-dependent rates; weakened to a conditional law; closed"
+      },
+      {
+        "id": "M5",
+        "severity": "CRITICAL",
+        "category": "scope_overclaim",
+        "location": "main.tex Remark a4, Status",
+        "note": "A4 discharge overclaimed; now partial; closed"
+      },
+      {
+        "id": "M6",
+        "severity": "MAJOR",
+        "category": "reference_mismatch",
+        "location": "Remark paper",
+        "note": "Fig. 3 conflict claim removed; closed"
+      },
+      {
+        "id": "M7",
+        "severity": "MAJOR",
+        "category": "missing_derivation",
+        "location": "Def step, Thm r3 (K3)",
+        "note": "postpone semantics added; closed"
+      },
+      {
+        "id": "M8",
+        "severity": "MAJOR",
+        "category": "hidden_assumption",
+        "location": "Thm r3 simpn sentence",
+        "note": "made conditional on E2/E6; closed"
+      },
+      {
+        "id": "M9",
+        "severity": "MINOR",
+        "category": "quantifier",
+        "location": "Lemma lump (K3)",
+        "note": "closed"
+      },
+      {
+        "id": "M10",
+        "severity": "MINOR",
+        "category": "unproven_subclaim",
+        "location": "Cor info",
+        "note": "closed"
+      },
+      {
+        "id": "M11",
+        "severity": "MINOR",
+        "category": "notation",
+        "location": "Prop ground(b), Thm r3, Cor info",
+        "note": "closed"
+      },
+      {
+        "id": "M12",
+        "severity": "MINOR",
+        "category": "conventions",
+        "location": "various",
+        "note": "closed"
+      },
+      {
+        "id": "N1",
+        "severity": "MINOR",
+        "category": "wording",
+        "location": "Lemma lump (K3)",
+        "note": "found in round 2; fixed with the reviewer's wording after the call; not re-reviewed; closed (C-39 diff-only call, PASS)"
+      }
     ]
-  }
+  },
+  "diff_only_thread_id": "01a1bea9-1934-7d71-b7ef-c543025d1a22",
+  "diff_only_verdict": "PASS",
+  "diff_only_c39": {
+    "tool": "mcp__codex__codex (1 fresh call)",
+    "model": "gpt-6-astra",
+    "model_reasoning_effort": "xhigh",
+    "sandbox": "read-only",
+    "shell_tool": false,
+    "material": "inline: issue as stated, before/after excerpt, full touched statements (not the whole proof)",
+    "appliedCaps": "features.multi_agent forced false",
+    "reviewer_model_reported": "unavailable",
+    "date": "2026-11-08",
+    "checklist": "C-39 (D-012 amendment)",
+    "thread_id": "01a1bea9-1934-7d71-b7ef-c543025d1a22",
+    "raw_verdict": "PASS",
+    "fixes_reviewed": [
+      "N1"
+    ],
+    "before_text": "reconstructed from PROOF_AUDIT.md (pre-fix file never committed)",
+    "new_issues": [],
+    "main_tex_reviewed": "sha256:7f2221dd32e8d6b67b92be018f0039bd7e95a3b9d95524810271b148ab0b2494 (unchanged by C-39)"
+  },
+  "generated_at_c39": "2026-11-08"
 }

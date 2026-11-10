@@ -61,3 +61,5 @@ _Append-only timeline._
 - `2026-11-08T18:17:09Z` C-05 round 3: gate PASS; Fig. 1 claim updated (R3-01: chair lane order and rank in labels)
 - `2026-11-08T21:12:13Z` add_claim: updated claim:paper_abstraction_not_exact [status=verified] prov=research/proofs/C-33_paper_abstraction_not_exact/ (main.tex Status: checked, PROOF_AUDIT.md)
 - `2026-11-08T21:12:14Z` C-33 checked: claim paper_abstraction_not_exact unproven -> verified (research/proofs/C-33_paper_abstraction_not_exact/)
+- `2026-11-09T04:45:29Z` add_claim: added claim:c38-fig1-level1-markov-r134 [status=sound-modulo-imports] prov=research/proofs/C-38_fig1_level1_markov/PROOF_AUDIT.md
+- `2026-11-10T04:27:02Z` add_claim: added claim:c31-policy-information-fig2 [status=verified] prov=research/proofs/C-31_policy_information/PROOF_AUDIT.md

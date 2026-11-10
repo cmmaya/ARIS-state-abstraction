@@ -116,3 +116,13 @@ Codex calls in this run: 3 (round 1: 2; round 2: 1). No round 3, no separate bli
 - No mathematical change: every theorem/lemma/proposition/corollary/definition/assumption block equals the block at HEAD d668747 once the `cNN:` prefixes are removed, except cross-proof references that were rewritten as labels (checked by script). Not re-reviewed (README: renaming labels and macros needs no re-check; no Codex call, D-012).
 - Compiles clean (pdflatex twice; no undefined or multiply defined references). No label is shared with another research/proofs/*/main.tex.
 - main.tex sha256 after migration: 7f2221dd32e8d6b67b92be018f0039bd7e95a3b9d95524810271b148ab0b2494.
+
+## Diff-only re-review (C-39) · 2026-11-08
+- **Route (D-012, 2026-11-08 amendment):** 1 fresh `mcp__codex__codex` call, `model: gpt-6-astra`, `model_reasoning_effort: xhigh`, `sandbox: read-only`, `features.shell_tool: false`. Material inline: per fix, the issue as the reviewer stated it (from this file), the before/after excerpt, and the full text of every statement the fix touches; not the whole proof. No retry, no second call.
+- **appliedCaps (as returned):** `features.multi_agent forced false` (effort xhigh as requested). Reviewer-Model line: `unavailable`, so the model is `gpt-6-astra` by route only.
+- **Fix covered:** N1 (MINOR, Lemma lump (K3) parenthetical). Before-text **reconstructed** from the "Fix N1" note above, "(vacuous when ⊥ is not allowed)" (the pre-fix main.tex was never committed); the prompt said so. After-text and touched statements (c03:def:step, c03:lem:lump with proof, the (K3) step of c03:thm:r3's proof) from the current main.tex (sha256 7f2221dd…94b3, unchanged by C-39).
+- **threadId:** `01a1bea9-1934-7d71-b7ef-c543025d1a22`
+- **Verdict: PASS.** N1 **CLOSED**: when ⊥ ∉ A(x) the biconditional is exactly "g_x(a) ≠ ⊥ for every feasible a". Counterexample attempt: A(x) = {a}, a ≠ ⊥, Γ_{ψ(x)} = {⊥}, g_x(a) = ⊥; it violates (K3) both before and after, so it fails. Theorem r3's g_x = id still discharges (K3). No new issue. main.tex not changed.
+
+## C-31 wording update (2026-11-09)
+Scope/Corrections item on A4 (full-history part) now cites C-31 (checked: research/proofs/C-31_policy_information/). Wording only, no mathematical change, no Codex call (as for C-37). C-02 also states the record now; macros cem, Seg, Tr, Qs, segend moved to research/proofs/macros.tex (C-02 local definitions removed; same symbols).

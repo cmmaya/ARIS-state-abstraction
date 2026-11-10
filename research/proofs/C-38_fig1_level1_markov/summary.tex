@@ -1,0 +1,36 @@
+% Summary of research/proofs/C-38_fig1_level1_markov/main.tex @ HEAD-after-commit (checked main.tex not yet committed; put its commit here when it is)
+% Results: c38:thm:ground, c38:thm:r134, c38:cor:r2
+% Needs enumitem, research/proofs/macros.tex and C-38's local macros: \Ur (urgent set), \Dec (decision configurations), \ntok, \ncase, \drop, \Hz (=480), \U.
+
+\begin{theorem}[Ground controlled kernel of M1]\label{c38:thm:ground}
+Assume \ref{c38:as:draws}--\ref{c38:as:init} and fix an admissible policy. Let $\mathcal H_\ell=\mathcal G_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$, $d(\ell)$ the number of decisions among transitions $1,\dots,\ell$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Belief invariant.)} For every $\ell$, $Y^\ast_\ell\in\mathcal Y$ a.s., and conditionally on $\mathcal H_\ell$ the residuals of the clocks running in $Y^\ast_\ell$ are independent, that of clock $i$ with law $F_{f_i}^{[a_i]}$ (family and elapsed time in $Y^\ast_\ell$).
+\item \emph{(Controlled kernel.)} On the event that an $n$-th decision is taken, at configuration $x$ with action $a=a_n$ and observed history $\mathcal G^{\mathrm d}_n=\mathcal G^-_n\vee\sigma(a_n)$,
+\[
+\Law\big(\text{evolution up to the next decision}\mid\mathcal G^{\mathrm d}_n\big)=P_{\mathrm{M1}}(\cdot\mid x,a),\qquad
+\Law\big(X',\tau,R^{\mathrm{tok}},R^{\mathrm{case}}\mid\mathcal G^{\mathrm d}_n\big)=P^{\mathrm{tri}}_{\mathrm{M1}}(\cdot\mid x,a).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[C-38: R1, R3, R4 are exact on Fig.~1]\label{c38:thm:r134}
+Assume \ref{c38:as:draws} and fix $\beta\ge0$. There is a probability kernel $Q_\beta$ on $\{(k,a):k\in\psi(\Dec),\ a\in A(k)\}$ with
+\[
+P^{\mathrm{tri}}_{\mathrm{M1}}\big((\psi(X'),\tau,R^{\mathrm{tok}},R^{\mathrm{case}})\in\cdot\mid x,a\big)=Q_\beta(\cdot\mid\psi(x),a)\qquad\text{for every }x\in\Dec,\ t(x)\le\Hz,\ a\in A(x),
+\]
+and the stopped abstract sequence also has a law that is a function of $(\psi(x),a)$ (with $\psi(\dead)=\dead$). Under Assumptions~\ref{c38:as:draws}--\ref{c38:as:init} and every admissible policy, almost surely on the event that an $n$-th decision is taken, $\Law(\psi(X'),\tau,R^{\mathrm{tok}},R^{\mathrm{case}}\mid\mathcal G^{\mathrm d}_n)=Q_\beta(\cdot\mid\psi(x),a)$. $-R^{\mathrm{case}}$ is the per-case flow time accrued in the epoch (Lemma~\ref{c38:lem:r4}).
+\end{theorem}
+
+\begin{assumption}[C-05's kernel identity for this M1, $\beta=0$]\label{c38:as:f2}
+For $\beta=0$ there is a kernel $Q_1$ with $P^{\mathrm{tri}}_{\mathrm{M1},0}((\varphi_1(X'),\tau,R^{\mathrm{tok}})\in\cdot\mid x,a)=Q_1(\cdot\mid\varphi_1(x),\ell_1(x,a))$ for every $x\in\Dec_0$ with $t(x)\le\Hz$ and $a\in A(x)$, $P^{\mathrm{tri}}_{\mathrm{M1},0}$ as in Definition~\ref{c38:def:step}.
+\end{assumption}
+
+\begin{corollary}[Level~1 on Fig.~1, conditional form]\label{c38:cor:r2}
+Under Assumptions~\ref{c38:as:draws}--\ref{c38:as:init} and~\ref{c38:as:f2}, for every admissible policy, almost surely on the event that an $n$-th decision is taken, with configuration $x$ and action $a$, $\Law(\varphi_1(X'),\tau,R^{\mathrm{tok}}\mid\mathcal G^{\mathrm d}_n)=Q_1(\cdot\mid\varphi_1(x),\ell_1(x,a))$ ($\beta=0$).
+\end{corollary}
+
+% Assumptions: c38:as:draws (G1) after initialization, all simulator randomness is one i.i.d. uniform stream consumed in order of use (ideal form of simpn's single Python stream); c38:as:obs (G2) admissible policies are measurable in the observed history (times, kinds and elapsed-time configurations of all transitions; residuals excluded, D-013) and their own randomization; c38:as:init (G3) a G_0-measurable initial configuration without pending assignment or sa phase, initial residuals conditionally independent with laws F^{[a]}, innovations independent of the initial data; c38:as:f2 (G4) C-05's R2 kernel identity on this M1 at beta = 0 (assumed; C-35).
+% Model: c38:def:conf, c38:def:prim, c38:def:step define M1 = simpn bpmnopt @8776bf0 Fig. 1 under exact time, no firing cap, time in state, inert pending assignments dropped (C-05 (I1)-(I4)); constraints (d) idle resources are available now and (e) no pending assignment on a future-stamped or future-scheduled case.
+% Proof sketch: c38:lem:struct reads M1's primitives (measurability; firings keep clocks; the flow cannot create urgency; nothing reads the deleted coordinates except the exponential arrival law). c38:lem:tail (fresh tail of an i.i.d. stream at a stopping time) and the sequential reading of draws give fresh innovations at every transition; c38:lem:fin bounds drains (1+6|C|), transitions (1+23 K_u) and the step length (N <= D+16|C(x)|+1). c38:thm:ground is C-03's belief-invariant induction with immediate firings added (C-03 lem:race for timed firings). c38:lem:image and c38:lem:lump reduce exactness to lumping the firing kernel; c38:thm:r134 checks it for psi (memorylessness for e, c38:lem:r4 for the case-count reward). c38:cor:r2 combines c38:thm:ground with G4.
+% Scope: exact for simpn's M1 as formalized, not for the paper's Fig. 1 (C-34); simpn's conformance to M1 and C-05's F1, F2 are open (C-35); in simpn an appointment is not an event, so a scheduled patient's Bloodwork decision is offered only at a later firing (c38:rem:appt, C-34); the token reward is not a path integral of a count; uniform elapsed times are kept (no finite state count, C-20).

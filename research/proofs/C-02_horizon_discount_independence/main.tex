@@ -18,12 +18,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newcommand{\cem}{\diamond}
-\newcommand{\Seg}{\mathcal S}
-\newcommand{\Tr}{\mathcal T}
-\newcommand{\Qs}{Q^{\mathrm{seg}}}
 \newcommand{\Qz}{Q^{\mathrm{ini}}}
-\newcommand{\segend}{\mathrm{end}}
 
 \title{C-02: Level 1 exactness preserves optimal policies for every horizon and discount,\\ including $\gamma=1$ and the time horizon $H=200$}
 \author{ARIS project, research/proofs/C-02\_horizon\_discount\_independence}
@@ -306,7 +301,7 @@ The proof uses C-01's exponential model. To reuse the proof for the phase-type m
 
 \section{Scope and open items}\label{c02:sec:scope}
 \begin{itemize}
-\item \textbf{Inherited assumptions (C-31, C-36).} The result inherits every assumption of C-01, in particular A4 (observability: residual exclusion proved in C-03, the full-history part open in C-31) and A5 (sequential decisions with immediate epochs and optional $\noop$, as in simpn's \texttt{smdp\_env}; C-36).
+\item \textbf{Inherited assumptions (C-31, C-36).} The result inherits every assumption of C-01, in particular A4 (observability: residual exclusion proved in C-03, the full-history part replaced by C-31: Corollary \texttt{c31:cor:opt} shows the optimal value is reached by policies reading only the clock and the object valuation, for $J_{H,\beta}$) and A5 (sequential decisions with immediate epochs and optional $\noop$, as in simpn's \texttt{smdp\_env}; C-36).
 \item \textbf{Not re-proved.} Lemma~\ref{c02:lem:ini} reuses the induction of C-01's ``Conclusion at a decision'' from transition $0$; it is written out here, not re-proved from scratch. Not an open item: the induction is that of C-01 Proposition \texttt{c01:prop:ground}, which is checked.
 \item \textbf{simpn's horizon convention (C-30).} Corollary~\ref{c02:cor:simpn} was read from the code, not executed; it differs from the clipped $J_{200,0}$ by $\mathbb E\int_{200}^{T^\ast_{200}}n\,du$, which is policy-dependent. Both are covered, but numbers must say which one they report.
 \item \textbf{Evaluation metric (C-30).} The evaluation metric reported by simpn (average cycle time per patient) is not covered; experiments that compare abstractions should use the accrual objective, or record the difference term of C-01, Remark \texttt{c01:rem:lump}.

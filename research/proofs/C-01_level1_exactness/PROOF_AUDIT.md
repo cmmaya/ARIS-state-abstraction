@@ -177,3 +177,14 @@ Residual caveats (not gate issues): A4 observability is assumed pending C-03. Th
 - No mathematical change: every theorem/lemma/proposition/corollary/definition/assumption block equals the block at HEAD d668747 once the `cNN:` prefixes are removed, except cross-proof references that were rewritten as labels (checked by script). Not re-reviewed (README: renaming labels and macros needs no re-check; no Codex call, D-012).
 - Compiles clean (pdflatex twice; no undefined or multiply defined references). No label is shared with another research/proofs/*/main.tex.
 - main.tex sha256 after migration: 51879551d800785a0189010cf543c51a8c0b1994b7fc605e0c1ebcd60df17938.
+
+## Diff-only re-review (C-39) · 2026-11-08
+- **Route (D-012, 2026-11-08 amendment):** 1 fresh `mcp__codex__codex` call, `model: gpt-6-astra`, `model_reasoning_effort: xhigh`, `sandbox: read-only`, `features.shell_tool: false`. Material inline: per fix, the issue as the reviewer stated it (from this file), the before/after excerpt, and the full text of every statement the fix touches; not the whole proof. No retry, no second call.
+- **appliedCaps (as returned):** `features.multi_agent forced false` (effort xhigh as requested). Reviewer-Model line: `unavailable`, so the model is `gpt-6-astra` by route only.
+- **Fix covered:** R3-N2 (MINOR, Corrections item "Initialization", last sentence). Before-text: the sentence quoted verbatim in the round-3 fix table above (the pre-fix main.tex was never committed); after-text and touched statements (Assumption A7 c01:as:init, the whole Corrections item) from the current main.tex (sha256 51879551…7938, unchanged by C-39).
+- **threadId:** `01a1bea8-2ba5-7191-ba08-98b72072c3f0`
+- **Verdict: PASS.** R3-N2 **CLOSED**: the sentence now requires A7's independent exponential initialization, and with deterministic Y_init and G_0 = σ(Y_init) this gives (a) and (b). Counterexample attempts: the round-3 one (ρ⁰_A = ε₁/λ) and an enlarged G_0 revealing a future innovation; both fall outside the revised sentence. No new issue.
+- The round-1 items marked "fixed, not re-reviewed" in the first table were re-reviewed in rounds 2–3 (see above); R3-N2 was the only unreviewed fix. main.tex not changed.
+
+## C-31 wording update (2026-11-09)
+Scope/Corrections item on A4 (full-history part) now cites C-31 (checked: research/proofs/C-31_policy_information/). Wording only, no mathematical change, no Codex call (as for C-37). C-02 also states the record now; macros cem, Seg, Tr, Qs, segend moved to research/proofs/macros.tex (C-02 local definitions removed; same symbols).
