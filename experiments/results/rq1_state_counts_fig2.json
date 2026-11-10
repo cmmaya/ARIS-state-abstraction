@@ -1,0 +1,95 @@
+{
+  "_meta": {
+    "commit": "b9b1c2f (working tree uncommitted)",
+    "date": "2026-11-10",
+    "checklist": "C-20 (Fig. 2 part), C-23, C-36",
+    "hypothesis": "H-001",
+    "env": "BPMN+OPT Fig. 2 (simpn bpmnopt @8776bf0 fig2_problem.json)",
+    "script": "scripts/count_states_fig2.py",
+    "K": 5,
+    "conventions": "K-truncated model of c01:cor:count (an arrival of type k finding W_k >= K waiting is lost); no postpone action (D-016); decision state = some waiting patient and some idle oncologist; reachable = positive-probability reachability from the empty system under some admissible action sequence (exhaustive search of the finite abstract graph); simpn's start (first patient at t = 0, C-32) reaches the same set. s~ and simpn level 0: reachable / decision counts are images of phi's sets.",
+    "level0": "Level 0 (ground configurations, c01:def:config) is uncountable: ages, elapsed service times and the elapsed interarrival time are continuous. 'level0_skeleton' counts its timeless skeleton (queue as an ordered list of types, each oncologist's status). 'per_type_cap' uses C-01's truncation (W_k <= K): sum_{a,b<=K} C(a+b,a) = C(2K+2,K+1)-1 ordered queues. 'total_cap' (L <= K, 2^(K+1)-1 ordered queues) is a different truncation under which phi itself would have only 189 states, so it is not comparable with 324.",
+    "r5_bins": "Formula count, not an enumeration: (K+1)^2 * (1 + ceil(4/D) + ceil(5/D)) * (1 + ceil(6/D) + ceil(7/D)); each busy oncologist carries (type, bin of elapsed service time in [0, b) for U(a, b)); the exp(10) interarrival elapsed time is dropped by R3. Cartesian only.",
+    "objective": "none (state counts)"
+  },
+  "_reproduced": {
+    "_note": "Re-derived and asserted equal to the proof JSONs; cite those, not this file (README P4).",
+    "phi": {
+      "source": "experiments/results/proofs/c01_level1_exactness.json",
+      "cartesian": {
+        "states": 324,
+        "decision_states": 175
+      },
+      "reachable": {
+        "states": 291,
+        "decision_states": 142
+      },
+      "reachable_with_postpone": {
+        "states": 324,
+        "decision_states": 175
+      }
+    },
+    "erlang_r3b": {
+      "source": "experiments/results/proofs/c04_r3b_phase_type.json",
+      "per_oncologist_statuses": [
+        76,
+        184
+      ],
+      "cartesian": {
+        "states": 503424,
+        "decision_states": 9065
+      }
+    }
+  },
+  "paper_s_tilde": {
+    "cartesian": {
+      "states": 144,
+      "decision_states": 105
+    },
+    "reachable": {
+      "states": 111,
+      "decision_states": 72
+    }
+  },
+  "simpn_level0": {
+    "cartesian": {
+      "states": 108,
+      "decision_states": 70
+    },
+    "reachable": {
+      "states": 75,
+      "decision_states": 37
+    }
+  },
+  "level0_skeleton": {
+    "per_type_cap": {
+      "ordered_queues": 923,
+      "cartesian": {
+        "states": 8307,
+        "decision_states": 4610
+      },
+      "reachable": {
+        "states": 7387,
+        "decision_states": 3690
+      }
+    },
+    "total_cap": {
+      "ordered_queues": 63,
+      "cartesian": {
+        "states": 567,
+        "decision_states": 310
+      },
+      "reachable": {
+        "states": 507,
+        "decision_states": 250
+      }
+    }
+  },
+  "r5_bins": {
+    "delta": 0.5,
+    "queue_vectors": 36,
+    "statuses_o1": 19,
+    "statuses_o2": 27,
+    "formula_states": 18468
+  }
+}

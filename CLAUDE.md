@@ -13,8 +13,8 @@ baseline: "BPMN+OPT hand-made abstraction (n_P1, n_P2, I); FIFO/SPT policies"
 training_status: idle
 language: en
 active_tasks: ["Formalize Level 1 on Fig. 2, exponential durations (324 states)", "Verify chair release semantics in simpn (H-002)", "Abel bound for R6/R7 on uniformized safe-route model (H-003)"]
-next: "Commit S9–S13, then C-32 (simpn draws vs C-03 E2/E6, Fig. 2 timed events, C-31 wrapper rule); then C-20 + C-23 state-count script with our own phi adapter (closes C-36)."
-last_updated: "2026-11-09"
+next: "After the meeting with Arik, record C-27 (venue; BPM 2027 Foundations recommended) and C-44 (general Level 1 soundness theorem before Level 2) as D-ids; meanwhile run H-001 (value iteration on φ vs the paper's s̃, evaluated with experiments/simpn_wrapper.py) and fix the R5 wording (C-43)."
+last_updated: "2026-11-10"
 ```
 
 ## Rules
@@ -59,7 +59,7 @@ last_updated: "2026-11-09"
 - Every abstraction must carry a stated guarantee (zero loss, computed bound, or estimated a posteriori) derived from BPMN+OPT annotations.
 - Rules act on observable (elapsed) time, never on residual event times (latent in BPMN+OPT Def. 2).
 - Report discounted bounds as a proxy; evaluate on the undiscounted H = 200 flow-time objective in simpn (github.com/bpogroup/simpn, branch bpmnopt) (D-007).
-- Only Abel et al. 2016 has been re-read against the source; verify theorem numbers of other references before citing them.
+- Re-read against the source: Abel et al. 2016; Li, Walsh & Littman 2006 (Thms 2–6, finite MDPs only); Ravindran & Barto 2003 (definition only, Section 3; it proves no SMDP policy-lifting result). See their wiki pages. Verify theorem numbers of other references before citing them.
 
 ## Non-Goals
 

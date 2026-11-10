@@ -182,7 +182,8 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   - Optimal policies for (a) and (b) can differ near t = 200; solve and score with the same one. Value iteration after uniformization gives a stationary policy, while the finite-horizon optimum may depend on H − t (C-02 remark; C-06).
   - Every results JSON for Fig. 2 records which objective each number is ((a), (b) or (c)); experiments/results/README.md says so.
   - Evaluation in simpn still relies on simpn matching C-01's model (C-32, and C-30's timed-events check).
-- Links: C-30, D-007, C-02 (c02:cor:flow, c02:cor:simpn), C-01 (c01:rem:lump), H-001, C-21, C-22, C-34
+- Amendment 2026-11-10 (C-41; agent correction, objective unchanged): simpn's reward is not $\int_0^{T^\ast_{200}} n\,du$ of the real count. When a completion leaves a patient waiting, `step` charges the next interval at the count taken before the same-time drain, which still includes the finished patient (`done` flow); about 2.6–2.8% of simpn's cost under FIFO / SPT / Random (experiments/results/c41_reward_wrapper_fig2.json). So (a) is no longer computed by clipping simpn's cost: experiments/simpn_wrapper.py integrates the case count after all same-time firings along the path (`clipped` = (a), `to_stop` = (b)), checked against the per-case identity $\sum_c|[s_c,f_c)\cap[0,200]|$ (max gap $3\cdot10^{-14}$ over 6,000 episodes) and a hand-traced episode. simpn is still not changed. c02:cor:simpn covers (b) as the path integral (`to_stop`), not simpn's raw cost, and simpn's learners (Q-learning, EVI) are trained on the raw cost, a further reason to state the training target in C-22.
+- Links: C-30, D-007, C-02 (c02:cor:flow, c02:cor:simpn), C-01 (c01:rem:lump), H-001, C-21, C-22, C-34, C-41
 
 ### D-016 · Fig. 2 without a postpone action; sequential same-time decisions
 - Date: 2026-11-09

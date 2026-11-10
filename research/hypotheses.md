@@ -11,7 +11,7 @@ Added · Statement · Test (experiment + metric) · Supported if · Refuted if �
 - Test: solve both (value iteration after uniformization), evaluate in simpn on undiscounted H = 200; mean clipped accrual flow time E∫₀²⁰⁰ n du (D-015) with CIs over seeds.
 - Supported if: the exact-abstraction policy is better with non-overlapping CIs.
 - Refuted if: no difference, which would make the paper's abstraction value-preserving here although not model-exact.
-- Status: open (the state counts 324 vs 144 are computed; the value gap is untested)
+- Status: open. State counts at K = 5 computed by enumeration (C-20, 2026-11-10; experiments/results/rq1_state_counts_fig2.json): φ 324 Cartesian / 291 reachable / 142 decision states (experiments/results/proofs/c01_level1_exactness.json); paper's s̃ 144 / 111 / 72; simpn's level 0 (idle count) 108 / 75 / 37. The value gap is untested.
 - Evidence: —
 - Links: D-003, X-003; RQ1, RQ3
 

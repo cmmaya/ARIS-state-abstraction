@@ -1,0 +1,68 @@
+{
+  "_meta": {
+    "commit": "b9b1c2f (working tree uncommitted)",
+    "date": "2026-11-10",
+    "checklist": "C-23",
+    "hypothesis": "H-003",
+    "env": "BPMN+OPT Fig. 2 parameters (C-14; abstraction_rules.md 'Model parameters')",
+    "script": "scripts/level2_numbers_fig2.py",
+    "K": 5,
+    "objective": "none (model constants and bound arithmetic)",
+    "notes": "|S_A| = 18,468 is cited from rq1_state_counts_fig2.json (r5_bins.formula_states), not repeated here as a macro. Gap 0.035 traced to abstraction_rules.md R5 'Check on Fig. 2' and research/checklist.md 'Verified arithmetic on 2026-11-06' (r = 1.0 vs 1.4, two residuals in one Delta = 0.5 bin). 'race_bound' = Delta/10 bounds only the scalar race probability e^{-r/10}; it is NOT a valid eps_T for R5's abstract kernel: 'kernel_counterexample_gap' (0.1846, C-42) is a pair of states in one bin whose probabilities of one abstract next state differ by that much, so eps_T >= 0.1846 at Delta = 0.5. Vacuity: computed with eps_T = Delta/10, which is below the true eps_T, so the conclusion holds a fortiori. The brief's literal 'S_A eps_T ~ 923 > 1/(1-gamma) for every gamma' holds only for gamma < gamma_literal; the claim that holds is that Lemma 2's transition term 2 gamma S_A eps_T/(1-gamma)^3 is >= 1/(1-gamma) for every gamma >= gamma_vacuous_from (equality at gamma_vacuous_from, strict above).",
+    "S_A_source": "experiments/results/rq1_state_counts_fig2.json: r5_bins.formula_states",
+    "delta_sweep": [
+      {
+        "delta": 1.0,
+        "S_A": 5040,
+        "eps_T": 0.1,
+        "S_A_times_eps_T": 504.0
+      },
+      {
+        "delta": 0.5,
+        "S_A": 18468,
+        "eps_T": 0.05,
+        "S_A_times_eps_T": 923.4
+      },
+      {
+        "delta": 0.25,
+        "S_A": 70596,
+        "eps_T": 0.025,
+        "S_A_times_eps_T": 1764.9
+      },
+      {
+        "delta": 0.1,
+        "S_A": 429156,
+        "eps_T": 0.01,
+        "S_A_times_eps_T": 4291.56
+      }
+    ]
+  },
+  "_precision": 4,
+  "_format": {
+    "vacuity.gamma_vacuous_from": ".2e",
+    "vacuity.S_A_times_eps_T": ".1f",
+    "vacuity.gamma_literal": ".5f",
+    "r5_eps_T.example_gap": ".3f",
+    "r5_eps_T.kernel_counterexample_gap": ".3f",
+    "r6_tv.d_tv_phi_one_p_one_p_two": ".1f"
+  },
+  "r6_tv": {
+    "d_tv_phi_one_p_one_p_two": 0.5
+  },
+  "r5_eps_T": {
+    "_delta": 0.5,
+    "_arrival_mean": 10.0,
+    "race_bound": 0.05,
+    "example_r_low": 1.0,
+    "example_r_high": 1.4,
+    "example_p_low": 0.9048374180359595,
+    "example_p_high": 0.8693582353988059,
+    "example_gap": 0.03547918263715366,
+    "kernel_counterexample_gap": 0.184635577741446
+  },
+  "vacuity": {
+    "S_A_times_eps_T": 923.4000000000001,
+    "gamma_vacuous_from": 0.0005408915471889486,
+    "gamma_literal": 0.9989170457006714
+  }
+}

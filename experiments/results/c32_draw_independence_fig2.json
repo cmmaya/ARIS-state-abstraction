@@ -1,0 +1,254 @@
+{
+  "_meta": {
+    "date": "2026-11-10",
+    "simpn_commit": "8776bf0",
+    "simpn_branch": "bpmnopt",
+    "model": "er_paper/models/fig2_problem.json",
+    "policies": [
+      "FIFO (solvers.FIFOPolicy)",
+      "Random (solvers.RandomPolicy; shares the random stream)"
+    ],
+    "seeds": {
+      "FIFO": [
+        1000,
+        2999
+      ],
+      "Random": [
+        3000,
+        4999
+      ]
+    },
+    "checklist": "C-32",
+    "objective": "n/a (draw check, no objective computed)",
+    "timed_events": {
+      "Examination<task:complete>": 83065,
+      "arrival<start_event>": 82502
+    },
+    "notes": "Probability integral transform u = F(x) with the stated laws (Exp(mean 10), U(a,b) per oncologist x type). Under C-03 c03:as:dur the u's are i.i.d. U(0,1) in draw order. KS: asymptotic Kolmogorov p; correlations: z = r sqrt(n); chi-square: 10x10 grid on consecutive pairs, Wilson-Hilferty p. 'arrivalVsMark' pairs the interarrival with the mark drawn right after it in the same arrival firing. Seeds: inclusive range per policy, disjoint. timed_events: firings at which the clock had advanced (the t = 0 first arrival is not counted)."
+  },
+  "_format": {
+    "FIFO.ksPooled.n": ",d",
+    "FIFO.ksPooled.D": ".4f",
+    "FIFO.ksPooled.p": ".4f",
+    "FIFO.ksA.n": ",d",
+    "FIFO.ksA.D": ".4f",
+    "FIFO.ksA.p": ".4f",
+    "FIFO.ksPhi1XP1.n": ",d",
+    "FIFO.ksPhi1XP1.D": ".4f",
+    "FIFO.ksPhi1XP1.p": ".4f",
+    "FIFO.ksPhi1XP2.n": ",d",
+    "FIFO.ksPhi1XP2.D": ".4f",
+    "FIFO.ksPhi1XP2.p": ".4f",
+    "FIFO.ksPhi2XP1.n": ",d",
+    "FIFO.ksPhi2XP1.D": ".4f",
+    "FIFO.ksPhi2XP1.p": ".4f",
+    "FIFO.ksPhi2XP2.n": ",d",
+    "FIFO.ksPhi2XP2.D": ".4f",
+    "FIFO.ksPhi2XP2.p": ".4f",
+    "FIFO.lagPooled.n": ",d",
+    "FIFO.lagPooled.r": ".4f",
+    "FIFO.lagPooled.p": ".4f",
+    "FIFO.lagArrival.n": ",d",
+    "FIFO.lagArrival.r": ".4f",
+    "FIFO.lagArrival.p": ".4f",
+    "FIFO.lagService.n": ",d",
+    "FIFO.lagService.r": ".4f",
+    "FIFO.lagService.p": ".4f",
+    "FIFO.serviceAfterArrival.n": ",d",
+    "FIFO.serviceAfterArrival.r": ".4f",
+    "FIFO.serviceAfterArrival.p": ".4f",
+    "FIFO.arrivalVsMark.n": ",d",
+    "FIFO.arrivalVsMark.r": ".4f",
+    "FIFO.arrivalVsMark.p": ".4f",
+    "FIFO.chiPairs.n": ",d",
+    "FIFO.chiPairs.p": ".4f",
+    "FIFO.markShare.n": ",d",
+    "FIFO.markShare.p": ".4f",
+    "Random.ksPooled.n": ",d",
+    "Random.ksPooled.D": ".4f",
+    "Random.ksPooled.p": ".4f",
+    "Random.ksA.n": ",d",
+    "Random.ksA.D": ".4f",
+    "Random.ksA.p": ".4f",
+    "Random.ksPhi1XP1.n": ",d",
+    "Random.ksPhi1XP1.D": ".4f",
+    "Random.ksPhi1XP1.p": ".4f",
+    "Random.ksPhi1XP2.n": ",d",
+    "Random.ksPhi1XP2.D": ".4f",
+    "Random.ksPhi1XP2.p": ".4f",
+    "Random.ksPhi2XP1.n": ",d",
+    "Random.ksPhi2XP1.D": ".4f",
+    "Random.ksPhi2XP1.p": ".4f",
+    "Random.ksPhi2XP2.n": ",d",
+    "Random.ksPhi2XP2.D": ".4f",
+    "Random.ksPhi2XP2.p": ".4f",
+    "Random.lagPooled.n": ",d",
+    "Random.lagPooled.r": ".4f",
+    "Random.lagPooled.p": ".4f",
+    "Random.lagArrival.n": ",d",
+    "Random.lagArrival.r": ".4f",
+    "Random.lagArrival.p": ".4f",
+    "Random.lagService.n": ",d",
+    "Random.lagService.r": ".4f",
+    "Random.lagService.p": ".4f",
+    "Random.serviceAfterArrival.n": ",d",
+    "Random.serviceAfterArrival.r": ".4f",
+    "Random.serviceAfterArrival.p": ".4f",
+    "Random.arrivalVsMark.n": ",d",
+    "Random.arrivalVsMark.r": ".4f",
+    "Random.arrivalVsMark.p": ".4f",
+    "Random.chiPairs.n": ",d",
+    "Random.chiPairs.p": ".4f",
+    "Random.markShare.n": ",d",
+    "Random.markShare.p": ".4f",
+    "minP": ".4f",
+    "nTests": "d",
+    "nBelowOnePct": "d",
+    "firstArrivalAtZero": ",d",
+    "nEpisodesTotal": ",d",
+    "nEpisodesPerPolicy": ",d"
+  },
+  "_precision": 3,
+  "nEpisodesPerPolicy": 2000,
+  "FIFO": {
+    "ksPooled": {
+      "n": 85547,
+      "D": 0.002651799590845938,
+      "p": 0.5837548653694086
+    },
+    "ksA": {
+      "n": 43501,
+      "D": 0.0036054574946190465,
+      "p": 0.6230928286880175
+    },
+    "ksPhi1XP1": {
+      "n": 16226,
+      "D": 0.005414666218300057,
+      "p": 0.7271817529268715
+    },
+    "ksPhi1XP2": {
+      "n": 16486,
+      "D": 0.006123058353705302,
+      "p": 0.565550945610895
+    },
+    "ksPhi2XP1": {
+      "n": 4664,
+      "D": 0.021358787035410276,
+      "p": 0.027947228162637065
+    },
+    "ksPhi2XP2": {
+      "n": 4670,
+      "D": 0.010383460439436498,
+      "p": 0.6931199308818147
+    },
+    "lagPooled": {
+      "n": 83547,
+      "r": -0.0002470165419331931,
+      "p": 0.9430802920337251
+    },
+    "lagArrival": {
+      "n": 41501,
+      "r": 0.0015119162229356626,
+      "p": 0.758078937247258
+    },
+    "lagService": {
+      "n": 40046,
+      "r": -0.002925916421512999,
+      "p": 0.5581983458090141
+    },
+    "serviceAfterArrival": {
+      "n": 42046,
+      "r": -0.00024100429967924665,
+      "p": 0.9605860052411197
+    },
+    "arrivalVsMark": {
+      "n": 43501,
+      "r": -0.004920171745477987,
+      "p": 0.3047996902758944
+    },
+    "chiPairs": {
+      "n": 83547,
+      "chi2": 117.70250278286473,
+      "df": 99,
+      "p": 0.09669403011133709
+    },
+    "markShare": {
+      "n": 43501,
+      "pOne": 0.4978506241235834,
+      "p": 0.3699398348672381
+    }
+  },
+  "Random": {
+    "ksPooled": {
+      "n": 84570,
+      "D": 0.0032212885603395414,
+      "p": 0.3434963457843433
+    },
+    "ksA": {
+      "n": 43001,
+      "D": 0.006352144678442695,
+      "p": 0.06197177330025983
+    },
+    "ksPhi1XP1": {
+      "n": 11253,
+      "D": 0.008753925519580985,
+      "p": 0.35307917188349974
+    },
+    "ksPhi1XP2": {
+      "n": 11183,
+      "D": 0.007634754324398418,
+      "p": 0.5307038542907221
+    },
+    "ksPhi2XP1": {
+      "n": 9574,
+      "D": 0.01261748113038863,
+      "p": 0.09414807337954235
+    },
+    "ksPhi2XP2": {
+      "n": 9559,
+      "D": 0.01398839719108802,
+      "p": 0.047025739595008116
+    },
+    "lagPooled": {
+      "n": 82570,
+      "r": -0.005865922615268441,
+      "p": 0.09187814389246449
+    },
+    "lagArrival": {
+      "n": 41001,
+      "r": 0.0007673669424565423,
+      "p": 0.8765202855341785
+    },
+    "lagService": {
+      "n": 39569,
+      "r": 0.00023667520494172157,
+      "p": 0.9624499991258763
+    },
+    "serviceAfterArrival": {
+      "n": 41569,
+      "r": -0.007850778546321756,
+      "p": 0.10945353294215877
+    },
+    "arrivalVsMark": {
+      "n": 43001,
+      "r": -0.003560707012401433,
+      "p": 0.46028811668497777
+    },
+    "chiPairs": {
+      "n": 82570,
+      "chi2": 100.41056073634492,
+      "df": 99,
+      "p": 0.44150690702183304
+    },
+    "markShare": {
+      "n": 43001,
+      "pOne": 0.5015464756633566,
+      "p": 0.5212787496840455
+    }
+  },
+  "nTests": 26,
+  "minP": 0.027947228162637065,
+  "nBelowOnePct": 0,
+  "firstArrivalAtZero": 4000,
+  "nEpisodesTotal": 4000
+}

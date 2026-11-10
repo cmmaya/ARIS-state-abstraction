@@ -20,7 +20,7 @@ We derive abstractions from the model's annotations and attach a guarantee to ea
 - **Field**: RL / MDP theory applied to business process management (BPM).
 - **Sub-area**: state abstraction for SMDPs; model-derived abstractions.
 - **Key papers**: Dijkman et al. (BPMN+OPT); Li et al. 2006; Abel et al. 2016; Subramanian et al. 2022 (AIS); Puterman 1994 Ch. 11 (uniformization); Ravindran & Barto 2003; Buchholz et al. 2017 (CTMDP aggregation with phase-type sojourns); Braitling et al. 2015 (abstraction of Markov automata, time-bounded rewards); Wei 2017, Buchholz et al. 2011/2017 C&OR (finite-horizon CTMDPs); Rigter et al. 2022 (queue state abstraction).
-- **What was already done**: the proposal (2026-10-24) and a validation pass. Only Abel 2016 was re-read against the source; verify theorem numbers of the other references before citing them.
+- **What was already done**: the proposal (2026-10-24) and a validation pass. Abel 2016, Li et al. 2006 and Ravindran & Barto 2003 were re-read against the source; verify theorem numbers of the other references before citing them.
 - **What didn't work**: Abel Lemma 2 with time binning (R5) on Figure 2. With Δ = 0.5 and K = 5, |S_A| = 18,468 and |S_A|·ε_T ≈ 923, so the bound exceeds 1/(1−γ) for every γ. Finer bins make it worse, because ε_T falls like Δ while |S_A| grows like 1/Δ².
 
 **Non-goals**

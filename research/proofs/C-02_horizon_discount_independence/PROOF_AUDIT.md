@@ -58,3 +58,10 @@ No call. Every fix in this file was reviewed by the round-2 call (`01a1b4c8-…`
 
 ## C-31 wording update (2026-11-09)
 Scope/Corrections item on A4 (full-history part) now cites C-31 (checked: research/proofs/C-31_policy_information/). Wording only, no mathematical change, no Codex call (as for C-37). C-02 also states the record now; macros cem, Seg, Tr, Qs, segend moved to research/proofs/macros.tex (C-02 local definitions removed; same symbols).
+
+## Source check of Li, Walsh & Littman 2006 (C-17) · 2026-11-10
+- **Source:** literature/Li Walsh & Littman 2006.pdf (10 pp.), read in full. Theorem 3 (Section 3.4, p. 5): with φ_model, φ_Q^π, φ_Q*, φ_a*, the optimal abstract policy is optimal in the ground MDP. Setting: finite MDP ⟨S, A, P, R, γ⟩, γ ∈ [0,1] (Section 2, p. 2), abstract MDP via a fixed weighting w (Definition 1, p. 3). Proof is a sketch: the value-iteration operator of the abstract MDP is a contraction (which needs γ < 1, not stated).
+- **Verdict on the remark "Why no discount or contraction is needed"** ("Li et al. (2006) … state policy preservation for discounted MDPs via Bellman equations"): exact in substance. Reworded to name the theorem and the contraction argument.
+- **Wording fix (remark, no mathematical change):** before: "Li et al.\ (2006) and Abel et al.\ (2016) state policy preservation for discounted MDPs via Bellman equations." After: the same sentence followed by "(Li et al.: Theorem~3, finite MDPs, proof sketch by contraction of the abstract value-iteration operator)." The Abel part is unchanged. No definition, statement or proof touched; summary.tex unaffected (it has no such sentence). No Codex call (task rule; wording only).
+- Recompiled in a scratch directory: pdflatex twice, exit 0, no undefined or multiply defined references. main.tex sha256 before: 593cddfe…f9bb (working tree = HEAD); after: cc5e2647eca17394bd8578ba5d7b3f17fa1be101e6ae43237bd59b575380ae82.
+- **Gate:** unchanged, PASS.

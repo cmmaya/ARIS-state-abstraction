@@ -34,10 +34,17 @@ python scripts/make_results_tex.py
 ## Evaluation objective (D-015)
 
 Fig. 2 results report the clipped accrual flow time E∫₀²⁰⁰ n du ("objective": "clipped" in `_meta`).
-Compute it from a normal simpn run by clipping the last interval: simpn's cost ∫₀^{T*} n du minus
-n_last × (T* − 200), where T* is the first event after 200 and n_last the count during that interval.
+Compute it with `experiments/simpn_wrapper.py`: `run_episode(env, policy, seed)["clipped"]`. The wrapper runs
+simpn's normal loop and integrates the case count after all same-time firings along the path, clipped at 200.
 
-- simpn's own convention (pays up to T*) may be reported next to it as a check: `"objective": "simpn"`.
+**Do not use simpn's reward (C-41, D-015 amendment).** On Fig. 2 simpn's `step` charges a patient who
+finished at a decision time for the next interval (the count is taken before the same-time drain, while the
+patient is still in the `done` flow): about 2.6–2.8% of the cost under FIFO / SPT / Random
+(`c41_reward_wrapper_fig2.json`). The wrapper's `clipped` equals the per-case identity Σ_c |[s_c, f_c) ∩ [0, 200]|
+(checked on 6,000 episodes, `scripts/simpn_checks/c41_reward_check_fig2.py`).
+
+- simpn's horizon convention (b) (pays up to T*, the first event after 200) may be reported next to it as a check:
+  `"objective": "simpn"`, computed as the wrapper's `to_stop`, not simpn's raw cost.
 - Per-patient average cycle time only for the Table 1 reproduction (C-22): `"objective": "avg_cycle_time"`.
   It is not covered by C-02's guarantee; say so wherever it is quoted.
 - Every Fig. 2 JSON sets `_meta.objective`. Fig. 1's objective is open (C-34).

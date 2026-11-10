@@ -1,0 +1,139 @@
+{
+  "_meta": {
+    "date": "2026-11-10",
+    "simpn_commit": "8776bf0",
+    "simpn_branch": "bpmnopt",
+    "model": "er_paper/models/fig2_problem.json",
+    "objective": "clipped",
+    "policies": [
+      "FIFO (solvers.FIFOPolicy)",
+      "SPT (solvers.ShortestProcessingTimePolicy)",
+      "Random (solvers.RandomPolicy)"
+    ],
+    "seeds": {
+      "FIFO": [
+        1000,
+        2999
+      ],
+      "SPT": [
+        3000,
+        4999
+      ],
+      "Random": [
+        5000,
+        6999
+      ]
+    },
+    "checklist": "C-41",
+    "decision": "D-015",
+    "hand_trace": "H = 60, FIFO, seed 1166: at t = 56.7983 a completion leaves a patient waiting; simpn charges [56.7983, 58.9037) at n = 3 instead of 2, so its cost exceeds the path integral by 2.1054 (24.9588 vs 22.8534); clipped at 60: 21.7136 = per-case identity.",
+    "notes": "clipped = wrapper's int_0^200 n du of the real count (D-015 (a)); toStop = same up to the first event after 200 (simpn's convention (b)); simpn = simpn's own cost; overcharge = simpn - toStop (stale count, C-41). maxIdentityGap = max |clipped - sum_c |[s_c,f_c) n [0,200]||. CI: normal, 1.96 sd / sqrt(n), per policy over episodes. Disjoint seed ranges per policy."
+  },
+  "_format": {
+    "FIFO.overchargeShare": "pct1",
+    "FIFO.episodesWithOvercharge": ",d",
+    "FIFO.maxIdentityGap": ".1e",
+    "FIFO.minOvercharge": ".1e",
+    "SPT.overchargeShare": "pct1",
+    "SPT.episodesWithOvercharge": ",d",
+    "SPT.maxIdentityGap": ".1e",
+    "SPT.minOvercharge": ".1e",
+    "Random.overchargeShare": "pct1",
+    "Random.episodesWithOvercharge": ",d",
+    "Random.maxIdentityGap": ".1e",
+    "Random.minOvercharge": ".1e"
+  },
+  "_precision": 2,
+  "nEpisodesPerPolicy": 2000,
+  "horizon": 200,
+  "FIFO": {
+    "clipped": {
+      "mean": 84.19801873163473,
+      "std": 20.942201097402013,
+      "ci_low": 83.2801863006904,
+      "ci_high": 85.11585116257906
+    },
+    "toStop": {
+      "mean": 84.85097370678534,
+      "std": 21.071999760128133,
+      "ci_low": 83.92745259862943,
+      "ci_high": 85.77449481494125
+    },
+    "simpn": {
+      "mean": 87.26405948874867,
+      "std": 22.99165546720387,
+      "ci_low": 86.2564057597662,
+      "ci_high": 88.27171321773115
+    },
+    "overcharge": {
+      "mean": 2.413085781963321,
+      "std": 2.912228507298127,
+      "ci_low": 2.2854517401600263,
+      "ci_high": 2.5407198237666155
+    },
+    "overchargeShare": 0.027652687671199282,
+    "episodesWithOvercharge": 1182,
+    "minOvercharge": -1.4210854715202004e-14,
+    "maxIdentityGap": 2.842170943040401e-14
+  },
+  "SPT": {
+    "clipped": {
+      "mean": 84.13385448294564,
+      "std": 20.71078637536535,
+      "ci_low": 83.22616424937088,
+      "ci_high": 85.04154471652039
+    },
+    "toStop": {
+      "mean": 84.81521758819127,
+      "std": 20.831235173860364,
+      "ci_low": 83.90224845327216,
+      "ci_high": 85.72818672311038
+    },
+    "simpn": {
+      "mean": 87.22128946041398,
+      "std": 22.629091964371945,
+      "ci_low": 86.22952577754596,
+      "ci_high": 88.21305314328201
+    },
+    "overcharge": {
+      "mean": 2.406071872222719,
+      "std": 2.825334125864716,
+      "ci_low": 2.282246144596883,
+      "ci_high": 2.5298975998485544
+    },
+    "overchargeShare": 0.027585832393761296,
+    "episodesWithOvercharge": 1226,
+    "minOvercharge": -1.4210854715202004e-14,
+    "maxIdentityGap": 2.842170943040401e-14
+  },
+  "Random": {
+    "clipped": {
+      "mean": 94.89838016802676,
+      "std": 21.968922396658954,
+      "ci_low": 93.93554969214836,
+      "ci_high": 95.86121064390517
+    },
+    "toStop": {
+      "mean": 95.68552338798594,
+      "std": 22.064334632398587,
+      "ci_low": 94.71851128650556,
+      "ci_high": 96.65253548946632
+    },
+    "simpn": {
+      "mean": 98.21348985629363,
+      "std": 23.875758454998664,
+      "ci_low": 97.16708860546669,
+      "ci_high": 99.25989110712058
+    },
+    "overcharge": {
+      "mean": 2.527966468307683,
+      "std": 2.90600832526478,
+      "ci_low": 2.4006050380016246,
+      "ci_high": 2.6553278986137414
+    },
+    "overchargeShare": 0.025739503524481348,
+    "episodesWithOvercharge": 1353,
+    "minOvercharge": -1.4210854715202004e-14,
+    "maxIdentityGap": 2.842170943040401e-14
+  }
+}

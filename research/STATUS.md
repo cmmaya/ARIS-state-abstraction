@@ -1,8 +1,15 @@
 # STATUS
 <!-- Last 3 sessions only, newest first. Written by /stage-summarizer. Older sessions: research/log/. -->
 
-**Resume:** Commit S9–S13 (nothing committed since 9365728), then C-32: check simpn's draws against C-03 E2/E6, the Fig. 2 timed-events check and the C-31 wrapper rule; then the C-20 + C-23 state-count script with our own φ adapter (closes C-36).
-**Stage:** implementation · **Updated:** 2026-11-09
+**Resume:** After the meeting with Arik, record C-27 (venue; BPM 2027 Foundations recommended) and C-44 (general Level 1 soundness theorem before Level 2) as D-ids; meanwhile run H-001 (value iteration on φ vs the paper's s̃, evaluated with experiments/simpn_wrapper.py) and fix the R5 wording (C-43).
+**Stage:** implementation · **Updated:** 2026-11-10
+
+## S14 · 2026-11-10 · C-32, C-41; counts and references (side sessions)
+- Did: C-32 closed: simpn's draws are fresh draws from one stream (26 tests, min p 0.028), first arrival at t = 0 is covered by c03:as:init, only arrivals and examinations are timed, FIFO/SPT read no completion times. C-41 found and fixed: simpn's step charges a finished patient for the next interval; experiments/simpn_wrapper.py computes objective (a) (identity-checked, 6,000 episodes); D-015 amended. Side sessions: c20-c23-counts (C-20 Fig. 2, C-23, C-36; φ adapter; 1 Codex call, xhigh: CRITICAL on R5 → C-43) and c19-c17-refs (Li 2006, Ravindran & Barto 2003 checked against the PDFs → C-17, C-19; C-42). C-27 researched (BPM 2027 Foundations recommended); general Level 1 soundness theorem discussed (C-44).
+- Files: experiments/simpn_wrapper.py, experiments/phi_fig2.py, scripts/count_states_fig2.py, scripts/level2_numbers_fig2.py, scripts/simpn_checks/{c32_draw_independence_fig2,c41_reward_check_fig2,c41_stale_count_probe_fig2}.py, experiments/results/{c32_draw_independence_fig2,c41_reward_wrapper_fig2,rq1_state_counts_fig2,c20_phi_adapter_fig2,c23_level2_numbers_fig2}.json, experiments/results/README.md, paper/results.tex, research/{abstraction_rules,backlog,checklist,decisions,hypotheses,STATUS}.md, research/log/2026-11-10.md, research/proofs/{C-01,C-02,C-03,C-05,C-31}_*/main.tex, research/proofs/{C-01,C-02,C-05}_*/PROOF_AUDIT.md, research-wiki/papers/{li2006_towards_unified_theory,ravindran2003_smdp_homomorphisms_algebraic}.md, research-wiki/{log,query_pack}.md, RESEARCH_BRIEF.md, CLAUDE.md
+- Results: draws: min p = 0.028 over 26 tests, none < 1% (experiments/results/c32_draw_independence_fig2.json); simpn overcharge 2.8% / 2.8% / 2.6% (FIFO / SPT / Random), clipped (a) FIFO 84.20, SPT 84.13, Random 94.90 (experiments/results/c41_reward_wrapper_fig2.json); counts at K = 5: φ 324 / 291 / 142, paper's s̃ 144 / 111 / 72, simpn level 0 108 / 75 / 37, R5 18,468 (experiments/results/rq1_state_counts_fig2.json); φ adapter 0 violations, no queue > 5 (experiments/results/c20_phi_adapter_fig2.json); |S_A|·ε_T = 923.4, d_TV = 0.5 (experiments/results/c23_level2_numbers_fig2.json)
+- Decided/discarded: D-015 amended (objective (a) computed with the wrapper, not simpn's reward); B-008 (separate RNG streams / common random numbers); H-001 status updated with the counts
+- Unfinished: C-27 (venue) and C-44 (general Level 1 theorem before Level 2) wait for the meeting with the supervisor; C-42, C-43 open; the c20-c23 fixes made after its Codex call are not re-reviewed (C-20 note). Next: record C-27 and C-44 as D-ids after the meeting; meanwhile H-001.
 
 ## S13 · 2026-11-09 · C-36, C-26 decided; C-31 proved
 - Did: C-36: read simpn @8776bf0 (no ⊥; one assignment per epoch) and BPMN+OPT (sequential, p. 10/12; ⊥ ambiguous); user chose no ⊥ (291 / 142 reachable at K = 5); simpn's level 0 counts idle oncologists (108), its level 1 is the paper's s̃ (144), not φ. C-26: option (C). C-31: user chose to name the information; /proof-writer + /proof-checker (4 Codex calls, xhigh, D-012): clock + object valuation + action log suffice; PASS. Learning: K-10–K-16.
@@ -17,10 +24,3 @@
 - Results: —
 - Decided/discarded: —
 - Unfinished: C-39 done. Next C-26, then C-32. Nothing committed: the working tree also holds S9–S11.
-
-## S11 · 2026-11-08 · C-30: choose the evaluation objective
-- Did: explained C-30's three objectives: (a) clipped accrual ∫₀²⁰⁰ n du, (b) simpn's convention (pays until the first event after 200), (c) per-patient average cycle time; C-02 covers (a) and (b), not (c) (C-01 rem:lump: ages are deleted at Level 1 and (c) is a ratio). Linked the choice to H-001, C-21, C-22 (Table 1 targets are (c)). User chose (a); simpn's reason for (b) is not documented. Learning doc: K-08, K-09 new (1); open confusion K-09.
-- Files: research/{backlog,decisions,checklist,hypotheses,STATUS}.md, research/log/2026-11-08.md, experiments/results/README.md, CLAUDE.md, learning/{INDEX.md,log.md,areas/mdp.md}
-- Results: —
-- Decided/discarded: D-015 (Fig. 2 objective = (a), computed from simpn runs by clipping the interval that crosses 200; (b) only as a check; (c) only for the Table 1 reproduction in C-22, not covered by C-02; Fig. 1 left to C-34); H-001 test now names (a)
-- Unfinished: C-30 done; its timed-events check moved to C-32. Next C-26; C-39 any time. Nothing committed: the working tree also holds S9 and S10.

@@ -63,3 +63,7 @@ _Append-only timeline._
 - `2026-11-08T21:12:14Z` C-33 checked: claim paper_abstraction_not_exact unproven -> verified (research/proofs/C-33_paper_abstraction_not_exact/)
 - `2026-11-09T04:45:29Z` add_claim: added claim:c38-fig1-level1-markov-r134 [status=sound-modulo-imports] prov=research/proofs/C-38_fig1_level1_markov/PROOF_AUDIT.md
 - `2026-11-10T04:27:02Z` add_claim: added claim:c31-policy-information-fig2 [status=verified] prov=research/proofs/C-31_policy_information/PROOF_AUDIT.md
+- `2026-11-10T17:56:00Z` ingest_paper: skipped existing paper ravindran2003_smdp_homomorphisms_algebraic.md (slug dedup)
+- `2026-11-10T17:57:23Z` wiki-enrich: enriched paper:ravindran2003_smdp_homomorphisms_algebraic from local-pdf literature/ravindran_b_IJCAI03.pdf (filled 7/7 TODO sections; one-line thesis and Relevance rewritten after source check C-17: definition = Section 3 Eqs. (1)-(2); SMDP policy lifting not proved in this paper)
+- `2026-11-10T18:05:19Z` ingest_paper: skipped existing paper li2006_towards_unified_theory.md (slug dedup)
+- `2026-11-10T18:06:08Z` wiki-enrich: enriched paper:li2006_towards_unified_theory from local-pdf literature/Li Walsh & Littman 2006.pdf (filled 7/7 TODO sections; one-line thesis and Relevance rewritten after source check C-17: ladder = Thm 2, planning = Thm 3, Q-learning = Thm 4, model-based = Thm 5, coarsest = Thm 6)
