@@ -1,0 +1,19 @@
+% Summary of research/proofs/G1-02_r1_relevance_slicing/main.tex @ <commit of this session>
+% Results: g102:thm:r1, g102:prop:incomplete
+\begin{theorem}[G1-02: R1 is exact on $\MF$]\label{g102:thm:r1}
+Let $M\in\MF$ satisfy Assumption~\ref{g102:as:names}, with or without $\noop$, and fix $\beta\ge0$. Let $\mathcal Z=\mathcal Y^\circ(M^{\mathrm R})$, $\Gamma=\{(z,a):\Mom^{\mathrm R}(z),\ a\in A^{\mathrm R}(z)\}$ the feasible graph of $M^{\mathrm R}$, and $g_x=\mathrm{id}$. Then there is a probability kernel $Q_\beta$ on $\Gamma$ such that for every $x\in\mathcal Y^\circ(M)$ with $\Mom(x)$ and every $a\in A(x)$,
+\[
+P^{\mathrm{tri}}_M\big((\pR(X'),\tau,R)\in\cdot\mid x,a\big)=Q_\beta\big(\cdot\mid\pR(x),a\big)=P^{\mathrm{tri}}_{M^{\mathrm R}}\big(\cdot\mid\pR(x),a\big),
+\]
+and the law of the stopped abstract sequence up to the next epoch is a function of $(\pR(x),a)$. Consequently, under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$,
+\[
+\Law\big(\pR(X'),\tau,R\mid\mathcal G^{\mathrm d}_n\big)=Q_\beta\big(\cdot\mid\pR(x),a\big),
+\]
+and $R$ equals the negative weighted accrual cost of the epoch (G1-01 Lemma \texttt{g101:lem:accrual}).
+\end{theorem}
+\begin{proposition}[$\Reads$ is sufficient, not necessary]\label{g102:prop:incomplete}
+There are models in $\MF$ and attribute names $l\in\Reads(M)$ whose deletion is nonetheless exact in the sense of Theorem~\ref{g102:thm:r1}.
+\end{proposition}
+% Assumptions: g102:as:names (attributes are a finite product of named coordinates; each ptime annotation declares the coordinates it reads); G1-01 g101:as:dur, g101:as:obs, g101:as:init for the history-conditional form.
+% Proof sketch: psi_R1 projects attributes onto Reads(M) and lands on the ground space of the reduced model M^R in MF (g102:lem:image). Flow, arrival, departure and assignment maps commute with the projection; residual laws agree because ptime factors through the read coordinates; the arrival kernel maps to the pushed-forward mark law. So the inter-event kernel, Mom, the cost rate and the action effect factor through psi_R1 (K1)-(K3), and the lumpability lemma g102:lem:lump (C-03's c03:lem:lump on G1-01's ground model) gives the kernel identity; g101:thm:ground(b) gives the conditional form.
+% Scope: one-task class MF only (no updates or guards, so Reads is a union); Reads is syntactic and sufficient, not necessary; the (A+) fixpoint and the reachable-set refinement are C-44.

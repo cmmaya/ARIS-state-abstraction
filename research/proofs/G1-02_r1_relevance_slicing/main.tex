@@ -1,0 +1,162 @@
+% G1-id: G1-02   Status: checked
+% Links: C-44, G1-01 (g101:def:class, g101:thm:ground, g101:lem:real, g101:lem:accrual), C-03 (c03:lem:lump), C-01 (c01:as:r1, c01:def:abstractions, c01:lem:lump), rule R1 (research/abstraction_rules.md)
+% Assumptions: M in \MF with named attribute coordinates and declared read sets of the ptime selectors; G1-01 Assumptions M1--M3; elapsed-time state
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\input{../macros.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{A\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Reads}{\mathrm{Reads}}
+\newcommand{\pR}{\psi_{\mathrm{R1}}}
+
+\title{G1-02: R1 (relevance slicing) is exact on every model of $\MF$}
+\author{ARIS project, research/proofs/G1-02\_r1\_relevance\_slicing}
+\date{2026-11-19}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+research/checklist\_level1\_general.md (\S1, item G1-02);
+research/proofs/G1-01\_class\_ground\_smdp/main.tex (checked: Definitions \texttt{g101:def:class}, \texttt{g101:def:config}, \texttt{g101:def:dyn}, \texttt{g101:def:kappa}, \texttt{g101:def:step}, Assumptions M1--M3 = \texttt{g101:as:dur}, \texttt{g101:as:obs}, \texttt{g101:as:init}, Lemma \texttt{g101:lem:real}, Theorem \texttt{g101:thm:ground}, Lemma \texttt{g101:lem:accrual});
+research/proofs/C-03\_r3\_elapsed\_time/main.tex (checked: Lemma \texttt{c03:lem:lump}, hypotheses (K1)--(K3));
+research/proofs/C-01\_level1\_exactness/main.tex (checked: Assumption \texttt{c01:as:r1}, Definition \texttt{c01:def:abstractions} ($\psi_1$), Lemma \texttt{c01:lem:lump});
+research/abstraction\_rules.md, rule R1 (precondition: ``attribute is read by no condition, ptime, Con, Mom or Obj, directly or through a behavior that writes something read'').
+No theorem number of an external reference is cited. Standard facts used by name: Ionescu--Tulcea, $\pi$--$\lambda$, tower property, Lusin--Souslin is not needed (images below are explicit).
+
+\section{Claim and status}
+\textbf{Claim (G1-02).} Let $M\in\MF$ and let $\Reads(M)$ be the set of case-attribute coordinates read by some processing-time selector (Definition~\ref{g102:def:reads}; in $\MF$ authorization, $\Mom$, $\mathrm{Con}$ and the weights read only the case class). Deleting every attribute coordinate outside $\Reads(M)$ is an exact (model-irrelevance) abstraction of the ground SMDP of G1-01: the joint law of (next abstract state, holding time, reward) given $(x,a)$ depends only on $(\pR(x),a)$, also conditionally on the observed history under every admissible policy, for every $\beta\ge0$. The reduced model is again in $\MF$. $\Reads(M)$ is sufficient, not necessary (Proposition~\ref{g102:prop:incomplete}).
+
+Precise statement: Theorem~\ref{g102:thm:r1}. Test: \S\ref{g102:sec:fig2}.
+
+\textbf{Status: PROVABLE AS STATED.}
+
+\section{Read sets}\label{g102:sec:reads}
+
+G1-01 takes the kept attributes as one standard Borel space $\Xi$. R1 needs names for attribute coordinates, so we fix a product structure.
+
+\begin{assumption}[Named attributes and declared read sets]\label{g102:as:names}
+$M\in\MF$ (Definition \texttt{g101:def:class}) with $\Xi=\prod_{l\in\Lambda}\Xi_l$ for a finite set $\Lambda$ of attribute names and non-empty standard Borel spaces $\Xi_l$ ($\Lambda=\emptyset$ gives the singleton). For every $r\in\Rs$ and $\kappa\in\Kc$ the processing-time annotation of $(r,\kappa)$ declares a read set $\Lambda_{r,\kappa}\subseteq\Lambda$ and a probability kernel $\tilde F_{r,\kappa}$ from $\Xi_{\Lambda_{r,\kappa}}=\prod_{l\in\Lambda_{r,\kappa}}\Xi_l$ to $(0,\infty)$ with
+\[
+F_r(\kappa,\xi;\cdot)=\tilde F_{r,\kappa}(\xi_{\Lambda_{r,\kappa}};\cdot)\qquad\text{for all }\xi\in\Xi,
+\]
+where $\xi_S$ denotes the projection on the coordinates $S$.
+\end{assumption}
+Every $M\in\MF$ satisfies Assumption~\ref{g102:as:names} with $\Lambda=\{l_0\}$, $\Xi_{l_0}=\Xi$, $\Lambda_{r,\kappa}=\{l_0\}$; then R1 deletes nothing. The assumption only fixes \emph{which} decomposition the annotations declare. Read sets are syntactic: they are what the BPMN+OPT ptime expression mentions, not a property of the law. G1-01's tuple contains kernels, not expressions, so the read sets are additional presentation data $\mathfrak a=(\Lambda,(\Xi_l)_l,(\Lambda_{r,\kappa},\tilde F_{r,\kappa})_{r,\kappa})$ attached to $M$; strictly $\Reads(M)$ is $\Reads(M;\mathfrak a)$, and we drop $\mathfrak a$ when it is fixed. Two presentations with the same kernels $F_r$ give the same ground model (G1-01 reads only $F_r$), hence the same $P_M$.
+
+\begin{definition}[$\Reads(M)$; R1 map]\label{g102:def:reads}
+$\Reads(M)=\bigcup_{r\in\Rs,\kappa\in\Kc}\Lambda_{r,\kappa}$, and $D=\Lambda\setminus\Reads(M)$ (deleted names), $\Xi^{\mathrm R}=\Xi_{\Reads(M)}$, $\pi:\Xi\to\Xi^{\mathrm R}$ the projection. The \emph{R1-reduced model} is
+\[
+M^{\mathrm R}=\big(\Kc,\Xi^{\mathrm R},\Js,(F^j_{\mathsf A},\mu_j\circ(\mathrm{id}_{\Kc}\times\pi)^{-1})_j,\Rs,\auth,(F^{\mathrm R}_r)_r,(w_\kappa)_\kappa\big),\qquad F^{\mathrm R}_r(\kappa,\eta;\cdot)=\tilde F_{r,\kappa}(\eta_{\Lambda_{r,\kappa}};\cdot),
+\]
+and $\pR$ maps a configuration $y=(W,B,e,m)$ of $M$ to the configuration of $M^{\mathrm R}$ obtained by replacing $\xi$ by $\pi(\xi)$ in every waiting entry and every busy status, and $\pR(\dead)=\dead$ (cemetery, $N=\infty$). Abstract actions: $g_x(a)=a$ (labels and resources are kept).
+\end{definition}
+
+\begin{remark}[Why only ptime contributes, and why no fixpoint]\label{g102:rem:nofix}
+In $\MF$ (Definition \texttt{g101:def:class}(iii)--(vi)) $\auth\subseteq\Rs\times\Kc$, $\Mom$ and $\mathrm{Con}$ read classes, idle status and the waiting set, and the cost rate reads $w_{\kappa}$; none reads $\xi$. Arrival marks are drawn at arrival and never updated, there are no gateways or guards, and the only behaviour (the task) writes no attribute. So R1's clause ``through a behaviour that writes something read'' is vacuous and the read set is a union, not a least fixpoint. In scope (A+) (several tasks, updates, guards; research/scope/C-44\_scope\_risk\_llm.md) $\Reads$ becomes the least fixpoint containing $S_0$ (the attributes read directly by ptime, conditions, $\mathrm{Con}$, $\Mom$ or the objective) of the operator that propagates relevance backward to inputs: $S\mapsto S\cup\bigcup_{b:\,\mathrm{Writes}(b)\cap S\ne\emptyset}\mathrm{Reads}(b)$, where $\mathrm{Reads}(b)$ includes the right-hand side and guard of the update $b$ (and implicit readers as specified in C-44); that is not proved here (C-44). Unauthorized pairs are included in the union on purpose: G1-01's configuration space contains configurations with an unauthorized busy resource (they are not reachable, Assumption \texttt{g101:as:init} and Definition \texttt{g101:def:dyn}), and Theorem~\ref{g102:thm:r1} is proved on all of $\mathcal Y^\circ$.
+\end{remark}
+
+\section{Proof}\label{g102:sec:proof}
+
+\textbf{Strategy.} (1) $M^{\mathrm R}\in\MF$ and $\pR$ maps $\mathcal Y^\circ(M)$ onto $\mathcal Y^\circ(M^{\mathrm R})$ (Lemma~\ref{g102:lem:image}). (2) Restate C-03's lumpability lemma for the ground model of G1-01 (Lemma~\ref{g102:lem:lump}); its proof is C-03's with G1-01's kernel and non-explosion. (3) Check (K1)--(K3) for $\pR$ by commutation of flow, event maps and $\Delta$ with the projection (Theorem~\ref{g102:thm:r1}). (4) Conditional form from G1-01 Theorem \texttt{g101:thm:ground}(b).
+
+\textbf{Dependency map.} Lemma~\ref{g102:lem:image}: Assumption~\ref{g102:as:names}, G1-01 Definitions \texttt{g101:def:class}, \texttt{g101:def:config}. Lemma~\ref{g102:lem:lump}: G1-01 Definitions \texttt{g101:def:kappa}, \texttt{g101:def:step}, Lemma \texttt{g101:lem:real}(c); Ionescu--Tulcea, $\pi$--$\lambda$. Theorem~\ref{g102:thm:r1}: Lemmas~\ref{g102:lem:image}, \ref{g102:lem:lump}, G1-01 Theorem \texttt{g101:thm:ground}(b), Lemma \texttt{g101:lem:accrual}.
+
+\begin{lemma}[Reduced model and image]\label{g102:lem:image}
+Under Assumption~\ref{g102:as:names}: (a) $M^{\mathrm R}\in\MF$; (b) $\pR:\mathcal Y(M)\to\mathcal Y(M^{\mathrm R})$ is Borel and onto, and $\pR(\mathcal Y^\circ(M))=\mathcal Y^\circ(M^{\mathrm R})$; (c) for every $y\in\mathcal Y(M)$ the running clocks of $y$ and $\pR(y)$ coincide, with the same elapsed times and $F_i(y)=F^{\mathrm R}_i(\pR(y))$.
+\end{lemma}
+\begin{proof}
+(a) $\Xi^{\mathrm R}$ is a finite product of standard Borel spaces, hence standard Borel. The pushed-forward mark law is a probability on $\Kc\times\Xi^{\mathrm R}$ ($\pi$ is Borel). $F^{\mathrm R}_r(\kappa,\eta;\cdot)=\tilde F_{r,\kappa}(\eta_{\Lambda_{r,\kappa}};\cdot)$ is a kernel (composition of a kernel with a Borel projection, $\Lambda_{r,\kappa}\subseteq\Reads(M)$) and has no atoms: it equals $F_r(\kappa,\xi;\cdot)$ for any $\xi$ with $\pi(\xi)=\eta$ (such $\xi$ exist because every $\Xi_l$ is non-empty), and these have none. All other components are unchanged.
+(c) Running clocks are the streams and the busy resources; $\pR$ keeps busy status, served class, and every age and elapsed time. For a busy $r$ serving $(\kappa,\xi)$, $F_r(\kappa,\xi;\cdot)=\tilde F_{r,\kappa}(\xi_{\Lambda_{r,\kappa}};\cdot)=F^{\mathrm R}_r(\kappa,\pi(\xi);\cdot)$ because $\pi(\xi)_{\Lambda_{r,\kappa}}=\xi_{\Lambda_{r,\kappa}}$. Streams are untouched.
+(b) $\pR$ applies the Borel map $\pi$ to finitely many coordinates on each piece of the countable disjoint union, so it is Borel; the label constraint involves only labels and $m$, which are kept. Onto: fix $\xi^\ast_D\in\Xi_D$ and send each $\eta$ to $(\eta,\xi^\ast_D)$; this gives a preimage of every configuration of $M^{\mathrm R}$. Admissibility ($\bar F_i(a_i)>0$ for all running clocks) depends, by (c), only on $\pR(y)$, so $y\in\mathcal Y^\circ(M)$ iff $\pR(y)\in\mathcal Y^\circ(M^{\mathrm R})$; with surjectivity this gives the image identity.
+\end{proof}
+
+\begin{lemma}[Lumpability on $\MF$; C-03 \texttt{c03:lem:lump} for G1-01's ground model]\label{g102:lem:lump}
+Let $M\in\MF$, $\kappa_M$ the kernel of G1-01 Definition \texttt{g101:def:kappa}, and $\psi:\mathcal Y^\circ\to\mathcal Z$ Borel onto a standard Borel space $\mathcal Z$, $\psi(\dead)=\dead$. Assume (K1) there is a probability kernel $\bar\kappa$ from $\mathcal Z$ to $\Rp\times\mathcal Z$ with $\kappa_M(y,\{(s,y'):(s,\psi(y'))\in C\})=\bar\kappa(\psi(y),C)$ for all $y\in\mathcal Y^\circ$ and Borel $C$; (K2) $\Mom=\bar M\circ\psi$ and $\nw=\bar n\circ\psi$ on $\mathcal Y^\circ$ for Borel $\bar M,\bar n$; (K3) a Borel feasible graph $\Gamma\subseteq\mathcal Z\times\mathcal A$ and, for each $x\in\mathcal Y^\circ$ with $\Mom(x)$, a map $g_x$ from $A(x)$ onto $\Gamma_{\psi(x)}$ with $g_x(a)=\noop\iff a=\noop$, and a Borel $\bar\Delta:\Gamma\to\mathcal Z$ with $\psi(\Delta(x,a))=\bar\Delta(\psi(x),g_x(a))$. Fix $\beta\ge0$. Then there is a probability kernel $Q_\beta$ from $\Gamma$ to $(\mathcal Z\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with
+\[
+P^{\mathrm{tri}}_M\big((\psi(X'),\tau,R)\in\cdot\mid x,a\big)=Q_\beta\big(\cdot\mid\psi(x),g_x(a)\big)
+\]
+for every $x\in\mathcal Y^\circ$ with $\Mom(x)$ and every $a\in A(x)$, and the law of the stopped abstract sequence $(\psi(Y_0),E_1,\dots,E_N,\psi(Y_N))$ is likewise a function of $(\psi(x),g_x(a))$.
+\end{lemma}
+\begin{proof}
+C-03's proof of \texttt{c03:lem:lump} uses of the ground model only: that the evolution is the Markov chain with kernel $\kappa$ carried by $\Rp\times\mathcal Y^\circ$, the stopping rule and reward of the step definition, that $\Mom$ and the cost rate are constant on holding intervals, and non-explosion. For $M\in\MF$ these are G1-01 Definitions \texttt{g101:def:kappa} (carried by $\Rp\times\mathcal Y^\circ$), \texttt{g101:def:step}, the remark after \texttt{g101:def:dyn} ($\Mom$, $\nw$ flow-invariant) and Lemma \texttt{g101:lem:real}(c). We repeat the argument. Let $\mathbb H_z$ be the law of the $\bar\kappa$-chain from $z$ (Ionescu--Tulcea; $z\mapsto\mathbb H_z(C)$ Borel). Let $F$ map $(Z_0,E_1,Z_1,\dots)$ to $(Z_N\text{ or }\dead,\ S_N,\ -\sum_{i<N}\bar n(Z_i)h_\beta(S_i,E_{i+1}))$ with $N=\inf\{i\ge1:\bar M(Z_i)\}$, $S_i=\sum_{l\le i}E_l$, $S_\infty=\infty$, $h_\beta$ as in \texttt{g101:def:step}; $F$ is Borel (measurable index, series of non-positive Borel terms). Put $Q_\beta(\cdot\mid z,\bar a)=\delta_{(\bar\Delta(z,\bar a),0,0)}$ if $\bar a\ne\noop$ and $\bar M(\bar\Delta(z,\bar a))$, and $\mathbb H_{\bar\Delta(z,\bar a)}\circ F^{-1}$ otherwise; the branch set is Borel, so $Q_\beta$ is a kernel on $\Gamma$.
+Fix $(x,a)$, $y=\Delta(x,a)\in\mathcal Y^\circ$, $\bar y=\psi(y)=\bar\Delta(\psi(x),g_x(a))$. By (K2)--(K3) the step is immediate iff $g_x(a)\ne\noop$ and $\bar M(\bar y)$, and then both sides are $\delta_{(\bar y,0,0)}$. Otherwise let $(Y_0,E_1,\dots)$ be the $\kappa_M$-chain from $y$ (a.s.\ in $\mathcal Y^\circ$), $\mathcal F_r=\sigma(Y_0,E_1,\dots,Y_r)$, $V_r=(\psi(Y_0),E_1,\dots,\psi(Y_r))$. By the Markov property and (K1), $\Law((E_{r+1},\psi(Y_{r+1}))\mid\mathcal F_r)=\bar\kappa(\psi(Y_r),\cdot)$; as $V_r$ is $\mathcal F_r$-measurable, the tower property gives $\Law(V_{r+1})=\Law(V_r)\otimes\bar\kappa$, and by induction and $\pi$--$\lambda$ on cylinders $\Law(V_\infty)=\mathbb H_{\bar y}$. By (K2), $N=\inf\{i\ge1:\bar M(\psi(Y_i))\}$, $\psi(X')=\psi(Y_N)$ (or $\dead$), $\tau=S_N$, and the reward series of \texttt{g101:def:step} equals $-\sum_{i<N}\bar n(\psi(Y_i))h_\beta(S_i,E_{i+1})$ term by term. Hence $(\psi(X'),\tau,R)=F(V_\infty)$ on every sequence, with law $Q_\beta(\cdot\mid\psi(x),g_x(a))$; the stopped abstract sequence is a Borel function of $V_\infty$.
+\end{proof}
+(The reward is used in the series form of \texttt{g101:def:step}, defined on every sequence, so non-explosion is needed only to identify it with the integral, G1-01 Lemma \texttt{g101:lem:accrual}.)
+
+\begin{theorem}[G1-02: R1 is exact on $\MF$]\label{g102:thm:r1}
+Let $M\in\MF$ satisfy Assumption~\ref{g102:as:names}, with or without $\noop$, and fix $\beta\ge0$. Let $\mathcal Z=\mathcal Y^\circ(M^{\mathrm R})$, $\Gamma=\{(z,a):\Mom^{\mathrm R}(z),\ a\in A^{\mathrm R}(z)\}$ the feasible graph of $M^{\mathrm R}$, and $g_x=\mathrm{id}$. Then there is a probability kernel $Q_\beta$ on $\Gamma$ such that for every $x\in\mathcal Y^\circ(M)$ with $\Mom(x)$ and every $a\in A(x)$,
+\[
+P^{\mathrm{tri}}_M\big((\pR(X'),\tau,R)\in\cdot\mid x,a\big)=Q_\beta\big(\cdot\mid\pR(x),a\big)=P^{\mathrm{tri}}_{M^{\mathrm R}}\big(\cdot\mid\pR(x),a\big),
+\]
+and the law of the stopped abstract sequence up to the next epoch is a function of $(\pR(x),a)$. Consequently, under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$,
+\[
+\Law\big(\pR(X'),\tau,R\mid\mathcal G^{\mathrm d}_n\big)=Q_\beta\big(\cdot\mid\pR(x),a\big),
+\]
+and $R$ equals the negative weighted accrual cost of the epoch (G1-01 Lemma \texttt{g101:lem:accrual}).
+\end{theorem}
+\begin{proof}
+$\mathcal Z$ is standard Borel (G1-01 Definition \texttt{g101:def:config} for $M^{\mathrm R}$) and $\pR:\mathcal Y^\circ(M)\to\mathcal Z$ is Borel and onto (Lemma~\ref{g102:lem:image}(b)). Write $\theta^{\mathrm R},\mathrm{arr}^{\mathrm R}_j,\mathrm{dep}^{\mathrm R},\Delta^{\mathrm R},\Jk^{\mathrm R}$ for the objects of G1-01 Definition \texttt{g101:def:dyn} for $M^{\mathrm R}$.
+
+\emph{Commutation.} For all $y\in\mathcal Y(M)$, $u\ge0$, $j$, $(\kappa,\xi)$, $r\in\mathrm{busy}(y)$, and $x$ with $\Mom(x)$, $(c,r')\in A(x)$:
+\[
+\pR(\theta_uy)=\theta^{\mathrm R}_u\pR(y),\quad \pR(\mathrm{arr}_j(y,\kappa,\xi))=\mathrm{arr}^{\mathrm R}_j(\pR(y),\kappa,\pi(\xi)),\quad \pR(\mathrm{dep}(y,r))=\mathrm{dep}^{\mathrm R}(\pR(y),r),
+\]
+\[
+\pR(\Delta(x,(c,r')))=\Delta^{\mathrm R}(\pR(x),(c,r')),\qquad \pR(\Delta(x,\noop))=\pR(x)=\Delta^{\mathrm R}(\pR(x),\noop).
+\]
+Each map acts coordinatewise: the flow changes only ages and elapsed times; $\mathrm{arr}_j$ appends the entry $(m+1,\kappa,\xi,0)$ (image entry $(m+1,\kappa,\pi(\xi),0)$) and resets $e_j$, $m$; $\mathrm{dep}$ sets $B_r=\idle$; $\Delta$ moves the entry of $c$ to $B_{r'}$ with elapsed $0$, carrying its attribute along, which $\pR$ projects in both places. None of them reads $\xi$ except to copy it.
+
+\emph{(K1).} Fix $y\in\mathcal Y^\circ(M)$, $z=\pR(y)$. By Lemma~\ref{g102:lem:image}(c), $G_i(y)=F_i(y)^{[a_i(y)]}=F^{\mathrm R}_i(z)^{[a_i(z)]}=G^{\mathrm R}_i(z)$ for every running clock, and the clock sets coincide. For an arrival of stream $j$, by the commutation and the definition of the reduced mark law,
+\[
+\Jk_{\mathsf A_j}(\theta_sy,\pR^{-1}(B))=\int\mu_j(d\kappa\,d\xi)\,\mathbf 1_B\big(\mathrm{arr}^{\mathrm R}_j(\theta^{\mathrm R}_sz,\kappa,\pi(\xi))\big)=\Jk^{\mathrm R}_{\mathsf A_j}(\theta^{\mathrm R}_sz,B);
+\]
+for a departure, $\Jk_r(\theta_sy,\pR^{-1}(B))=\mathbf 1_B(\mathrm{dep}^{\mathrm R}(\theta^{\mathrm R}_sz,r))=\Jk^{\mathrm R}_r(\theta^{\mathrm R}_sz,B)$. Substituting in Definition \texttt{g101:def:kappa}, for Borel $C\subseteq\Rp\times\mathcal Z$ with sections $C_s$,
+\[
+\kappa_M(y,\{(s,y'):(s,\pR(y'))\in C\})=\sum_{i\in\mathcal C(z)}\int G^{\mathrm R}_i(z,ds)\prod_{h\ne i}\bar G^{\mathrm R}_h(z,s)\,\Jk^{\mathrm R}_i(\theta^{\mathrm R}_sz,C_s)=\kappa_{M^{\mathrm R}}(z,C).
+\]
+($\kappa_M(y,\cdot)$ is carried by $\Rp\times\mathcal Y^\circ(M)$, whose image is in $\mathcal Z$, so $\pR(y')$ is defined where needed.) $\bar\kappa=\kappa_{M^{\mathrm R}}$ is a probability kernel on $\mathcal Z$ by G1-01 for $M^{\mathrm R}\in\MF$ (Lemma~\ref{g102:lem:image}(a)).
+
+\emph{(K2).} $\Mom$ and $\nw$ read waiting classes, busy status, served classes, $\auth$ and $w$ (Definition \texttt{g101:def:config}); all are kept and unchanged in $M^{\mathrm R}$, so $\Mom=\Mom^{\mathrm R}\circ\pR$, $\nw=\nw^{\mathrm R}\circ\pR$ (Borel by G1-01).
+
+\emph{(K3).} $A(x)$ depends on waiting labels and classes, idle status and $\auth$, so $A(x)=A^{\mathrm R}(\pR(x))=\Gamma_{\pR(x)}$, and $g_x=\mathrm{id}$ is onto with $g_x(a)=\noop\iff a=\noop$. $\Gamma$ is Borel (finitely many coordinate conditions on each piece, as in G1-01). $\bar\Delta=\Delta^{\mathrm R}$ is Borel and satisfies the commutation above.
+
+Lemma~\ref{g102:lem:lump} gives $Q_\beta$, which by its construction from $\bar\kappa=\kappa_{M^{\mathrm R}}$, $\bar M=\Mom^{\mathrm R}$, $\bar n=\nw^{\mathrm R}$, $\bar\Delta=\Delta^{\mathrm R}$ is $P^{\mathrm{tri}}_{M^{\mathrm R}}$ (the step of Definition \texttt{g101:def:step} for $M^{\mathrm R}$, with the reward in series form). The conditional statement: by G1-01 Theorem \texttt{g101:thm:ground}(b), $\Law(\text{stopped sequence}\mid\mathcal G^{\mathrm d}_n)=P_M(\cdot\mid x,a)$ on the event of an $n$-th decision; $(\pR(X'),\tau,R)$ is a Borel function of the stopped sequence (\texttt{g101:def:step}), so its conditional law is $P^{\mathrm{tri}}_M((\pR(X'),\tau,R)\in\cdot\mid x,a)=Q_\beta(\cdot\mid\pR(x),a)$. The last sentence is Lemma \texttt{g101:lem:accrual} (on the non-explosion event, probability one by \texttt{g101:thm:ground}(c)).
+\end{proof}
+
+\begin{remark}[Composition with later rules]
+Since $\pR$ lands on the ground configuration space of $M^{\mathrm R}\in\MF$, every later rule (G1-03--G1-05) can be applied to $M^{\mathrm R}$ as a model of the class; Lemma C (composition) is G1-05's job. $\pR$ also deletes coordinates read by nothing at all; it never deletes ages, elapsed times, classes or labels.
+\end{remark}
+
+\begin{proposition}[$\Reads$ is sufficient, not necessary]\label{g102:prop:incomplete}
+There are models in $\MF$ and attribute names $l\in\Reads(M)$ whose deletion is nonetheless exact in the sense of Theorem~\ref{g102:thm:r1}.
+\end{proposition}
+\begin{proof}
+Take $\Kc=\{1\}$, $\Js=\{1\}$ with $F^1_{\mathsf A}=\Exp(1)$, $\Rs=\{r\}$, $\auth=\{(r,1)\}$, $w_1=1$, $\Lambda=\{l\}$, $\Xi_l=\{0,1\}$, $\mu_1=\delta_1\otimes\mathrm{Bernoulli}(1/2)$, and the ptime annotation ``if $\xi_l=0$ then $\mathrm U(1,2)$ else $\mathrm U(1,2)$'', i.e.\ $\Lambda_{r,1}=\{l\}$, $\tilde F_{r,1}(0;\cdot)=\tilde F_{r,1}(1;\cdot)=\mathrm U(1,2)$. Then $\Reads(M;\mathfrak a)=\{l\}$ and R1 deletes nothing. Let $\mathfrak a'$ be the presentation with the simplified expression ``$\mathrm U(1,2)$'', i.e.\ $\Lambda'_{r,1}=\emptyset$, $\tilde F'_{r,1}=\mathrm U(1,2)$. It induces the same kernel $F_r(1,\xi;\cdot)=\mathrm U(1,2)$, so the ground model and $P_M$ are unchanged (remark after Assumption~\ref{g102:as:names}), while $\Reads(M;\mathfrak a')=\emptyset$. Theorem~\ref{g102:thm:r1} applied to $(M,\mathfrak a')$ shows that deleting $l$ is exact for this ground model, which is the ground model of $(M,\mathfrak a)$. The condition reads $l$ but its outcome never changes the law. A second instance: add a class $2$ that $r$ is not authorized for and let only $\tilde F_{r,2}$ read $l$; $l\in\Reads(M)$ through a pair that no reachable configuration uses (Remark~\ref{g102:rem:nofix}). Exactness of deleting $l$ then holds on the reachable set but is not claimed by Theorem~\ref{g102:thm:r1}, which is stated on all of $\mathcal Y^\circ$.
+\end{proof}
+The general semantic criterion (``$F_r(\kappa,\xi;\cdot)$ does not depend on $\xi_D$ for every $r,\kappa$'') is exactly what the proof of Theorem~\ref{g102:thm:r1} uses; R1 is its syntactic, checkable sufficient condition. Deciding the semantic condition from a BPMN+OPT expression is not attempted.
+
+\section{Test: Fig.~2}\label{g102:sec:fig2}
+Fig.~2 as the G1-01 instance (\S\texttt{g101:sec:fig2}) with an optional patient attribute: $\Lambda=\{\xi\}$, $\Xi_\xi=\Xi$ (C-01's attribute space), mark law $p_k\nu_k(d\xi)$, $F_o(k,\xi;\cdot)=F_{o,k}$, declared read sets $\Lambda_{o,k}=\emptyset$ (Fig.~2's ptime reads only the patient type). $\auth$, $\Mom$, $\mathrm{Con}$, $w\equiv1$ do not read $\xi$. This is C-01 Assumption \texttt{c01:as:r1}. So $\Reads(M)=\emptyset$, $D=\{\xi\}$, $\Xi^{\mathrm R}$ a singleton, and $\pR$ deletes $\xi$ from every waiting and in-service patient, which is C-01's $\psi_1$ (Definition \texttt{c01:def:abstractions}) with abstract actions $g^{(1)}_x(c,o)=(c,o)$ (\texttt{c01:def:actions}). $M^{\mathrm R}$ is Fig.~2 without attribute, with mark law $p_k$. With exponential durations Theorem~\ref{g102:thm:r1} gives C-01's $j=1$ case of \texttt{c01:thm:main}; for non-exponential durations (e.g.\ simpn's uniform examinations) it is new (C-01 is exponential only). On Fig.~1-type attributes (\texttt{complications}, \texttt{measurements}) the class does not apply (several tasks; C-38, C-16).
+
+\section{Scope and open items}\label{g102:sec:scope}
+\begin{itemize}
+\item \textbf{Fixpoint read sets} (updates, guards, several tasks): scope (A+), C-44.
+\item \textbf{Reachable-set refinement} (ignoring read sets of unauthorized pairs, Proposition~\ref{g102:prop:incomplete}): not claimed; C-44.
+\item \textbf{Composition and order} with R2--R4: G1-05.
+\item \textbf{Policy preservation} from this exactness: G1-06.
+\end{itemize}
+
+\end{document}

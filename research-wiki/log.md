@@ -69,3 +69,4 @@ _Append-only timeline._
 - `2026-11-10T18:06:08Z` wiki-enrich: enriched paper:li2006_towards_unified_theory from local-pdf literature/Li Walsh & Littman 2006.pdf (filled 7/7 TODO sections; one-line thesis and Relevance rewritten after source check C-17: ladder = Thm 2, planning = Thm 3, Q-learning = Thm 4, model-based = Thm 5, coarsest = Thm 6)
 - `2026-11-10T18:20:40Z` add_claim: updated claim:abel_lemma2_vacuous_time_bins [status=verified]
 - `2026-11-19T20:37:35Z` add_claim: added claim:g101-class-ground-smdp [status=verified] prov=research/proofs/G1-01_class_ground_smdp/PROOF_AUDIT.md
+- `2026-11-19T23:14:40Z` add_claim: added claim:g102-r1-relevance-slicing [status=verified] prov=research/proofs/G1-02_r1_relevance_slicing/PROOF_AUDIT.md
