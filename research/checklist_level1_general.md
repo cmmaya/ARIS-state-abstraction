@@ -1,0 +1,103 @@
+# CHECKLIST: general Level 1 for Fig. 2-type models (scope A, single-stage assignment)
+<!-- Written 2026-11-19. Sub-plan of C-44 (research/checklist.md), scope (A) restricted to Fig. 2-type models.
+Same conventions as research/checklist.md: stable ids, never delete, tick [x] with date + evidence.
+This is a self-contained sub-checklist: ids are G1-## and are NOT copied into research/checklist.md. Progress, ticks and evidence are recorded here only.
+Proof folder per item: research/proofs/G1-##_<slug>/ (research/proofs/README.md conventions, with the G1-id in place of the C-id; P1 label prefix g1NN:, e.g. g101:thm:ground).
+Open items found during a proof go to a new G1-## here if they are within this plan, otherwise to research/checklist.md as a C-##.
+One item = one LLM proof session: gather → /proof-writer → /proof-checker (D-012: ≤ 5 Codex calls) → tests → summary.tex → tick.
+If an item's round 1 returns > 15 issues or a FATAL on the definitions, split it instead of extending the session. -->
+
+## 1. Objective
+
+Prove Level 1 (zero-loss) exactness of R1–R4 (and R3b on the phase-augmented model) **for every model in a class 𝔐_F2 of Fig. 2-type BPMN+OPT models**, then recover Fig. 2 as a corollary. Concretely, for every M ∈ 𝔐_F2 whose annotations pass the rule preconditions:
+
+1. φ = ψ_R4 ∘ ψ_R3 ∘ ψ_R2 ∘ ψ_R1 is exact in the C-42 sense: Mom = M̄ ∘ φ, and the joint law of (next abstract state, holding time τ, reward) given (x, a) depends only on (φ(x), g_x(a)), also conditionally on the observed history under every admissible policy;
+2. optimal and ε-optimal policies on φ lift to the ground model for every measurable trajectory cost, including flow time on [0, H] for every H ∈ (0, ∞], β ≥ 0 (H = 200, β = 0 included);
+3. the policy information "clock + object valuation + action log" determines φ (C-31's result, for the class);
+4. the precondition of R2 is also necessary in the sense of C-33: when a resource's duration law depends on the case class, any state keeping only idle/busy status is not exact;
+5. Fig. 2 is an instance, and the general count formula plus enumeration reproduce 324 / 291 / 142 at K = 5.
+
+### The class 𝔐_F2 (to be fixed formally in G1-01)
+
+A **single-stage assignment model**: the Fig. 2 constructs, with every number left free.
+
+- **Cases:** finitely many case classes κ ∈ 𝒦 (Fig. 2: P1, P2). Arrivals come from one or more start events, each with a non-atomic interarrival law F_A^j and a mark law over (class, attributes ξ) (Fig. 2: one stream, exp(10), P(P1) = 0.5). Identifiers in arrival order, never reused.
+- **Resources:** one or more lanes with finitely many resources r ∈ 𝓡, an authorization relation auth(r, κ) (Fig. 2: all authorized).
+- **One task** ("Examination") with non-atomic ptime F_{r,κ}, possibly reading kept case attributes. One resource per case, no preemption; the case leaves at completion.
+- **Decisions:** assignment only, x(c, r) for a waiting case c and an idle authorized r. Mom = "some waiting case has an idle authorized resource"; Con = one case per resource, one resource per case. Sequential decisions, no ⊥ (D-016; ⊥ as an option, all results with or without it). Information per D-013 / D-018.
+- **Objective:** accrual E ∫₀^H e^{−βu} Σ_c w_{κ(c)} du over cases in the system (flow time: w ≡ 1).
+- **Queues:** unbounded (D-010); K-truncation (R7) only for counts.
+- **Durations:** independent non-atomic laws; exponential ones are where R3 applies; phase-type ones are where R3b applies.
+
+**Out of scope (each stated in the paper with its reason):** several tasks in sequence, gateways (XOR/AND), loops, scheduling and routing decisions, uncontrolled tasks, waits (these belong to scope (A)/(A+), research/scope/C-44_scope_risk_llm.md §4); atoms in durations; terminal objectives; joint decisions; multi-resource tasks and batching (BPMN+OPT p. 12–13).
+
+## 2. Context: what is already done
+
+The Fig. 2 Level 1 theory is complete and checked; this plan lifts it from one model to 𝔐_F2. Overview: docs/outputs/fig2_level1_walkthrough.tex (plain language); scope analysis and risk register: research/scope/C-44_scope_risk_llm.md (§3 table "general vs model-specific", §5 formal sketch, §6 risks K1–K14). Full statements live in each proof's `main.tex`; read `summary.tex` first.
+
+| Result (checked) | Label | What carries over to 𝔐_F2 |
+|---|---|---|
+| Exactness of R1–R4, exponential Fig. 2 | `c01:thm:main`, `c01:lem:lump` (L0–L5) | The lumpability lemma is already model-free (kernel-level hypotheses). The rest is per model. |
+| Policy preservation, any horizon/discount | `c02:thm:main`, `c02:lem:charac`, `c02:lem:lift` | Proof uses only conditional exactness; assumption B1 (= C-01) must be replaced by the class theorem. |
+| R3 on elapsed time, any non-atomic laws; latency of residuals | `c03:thm:r3`, `c03:prop:ground`, `c03:prop:latent`, `c03:lem:race`, `c03:lem:memo`, `c03:cor:info` | Race, memorylessness and info corollary are general; ground kernel and latency are stated for Fig. 2 but the argument has no Fig. 2-specific step except the event list. |
+| R3b phase-type | `c04:thm:r3b`, `c04:prop:markov`, `c04:prop:obs` | PH-generic argument, Fig. 2 statement; caveat D-017. |
+| R2 with identity-bound actions, any non-atomic laws | `c05:thm:f2`, `c05:thm:sym` (S0–S7), `c05:prop:f2pool`, `c05:prop:con2` | `c05:thm:sym` is general; (S6) kernel equivariance checked only for Fig. 2. |
+| Policy information | `c31:thm:main`, `c31:lem:det` | In 𝔐_F2 every task start is a policy action, so the C-31 argument should lift (risk K7 does not arise). |
+| Paper's (n_P1, n_P2, I) not exact | `c33:thm:main` | Witness construction generalizes to "ptime depends on κ for some r". |
+| Counts 324 / 291 / 142 (K = 5) | `c01:cor:count`; scripts/count_states_fig2.py; experiments/results/rq1_state_counts_fig2.json | Script is Fig. 2-specific. |
+| Decisions fixing semantics | D-009, D-010, D-011, D-013, D-015, D-016, D-017, D-018 | Reused unchanged. |
+
+Estimated: ≈ 60 % of the mathematics exists; what is missing is the class definition, the class-level ground kernel, general (S6), composition, and instance tests.
+
+## 3. What is left
+
+Order = dependency order. Each item lists: **Read** (files to pass to /proof-writer), **Deliverable**, **Test**, **Done when**.
+
+- [x] **G1-01 · Class 𝔐_F2 and its ground SMDP.** Define 𝔐_F2 formally (§1): annotations, configuration space (kept/deleted coordinates, elapsed times, no residuals), events (arrivals per stream, completions per busy resource), urgent/same-time semantics (D-016), one SMDP step, admissible policies (c03:as:obs form), initial condition (c03:as:init form), accrual reward. Prove the ground theorem: belief invariant (residuals given the observed history are independent with laws F^{[a]}), controlled kernel P_M(· | x, a), finitely many transitions in bounded time, and latency of residuals (generalize `c03:prop:ground`, `c03:prop:latent`). Add the shared class notation to research/proofs/macros.tex (P2).
+  - Read: C-03 main.tex (§§ assumptions, model, `c03:prop:ground`, `c03:prop:latent`), C-01 `c01:def:step`, D-010, D-013, D-016, BPMN OPT.pdf Def. 1–3 (p. 6–11), this file §1.
+  - Test: instantiate the definition on Fig. 2 and check, symbol by symbol, that it equals C-03's `c03:def:config` / `c03:def:step` (table in the proof); one instance with 3 classes, 3 resources, 2 arrival streams written out.
+  - Done when: proof folder checked; the Fig. 2 instance table is in main.tex.
+  - Done 2026-11-19. Evidence: research/proofs/G1-01_class_ground_smdp/main.tex (Status: checked; g101:thm:ground, g101:prop:latent, g101:lem:accrual) + PROOF_AUDIT.md (4 Codex calls, xhigh, PASS) + summary.tex. Test: Fig. 2 table (§6) equals C-03 symbol by symbol; 3-class/3-resource/2-stream instance (§7) written out, numbers confirmed by both reviewers. Shared notation added to research/proofs/macros.tex (\MF, \Kc, \Rs, \Js, uth, 
+w); all other proofs still compile.
+
+- [ ] **G1-02 · R1 on 𝔐_F2: relevance slicing.** Define Reads(M): case attributes read by ptime selectors, auth, Mom, Con or w (in 𝔐_F2 there are no updates or guards, so no fixpoint is needed; say so and point to scope (A+) for the fixpoint). Prove: ξ ∉ Reads(M) ⇒ deleting ξ is exact (L0–L5 of `c01:lem:lump`, or C-03's K1–K3). Give the incompleteness example (an attribute read only through a condition that never changes the outcome).
+  - Read: G1-01 main.tex, `c01:lem:lump`, `c03:lem:lump`, abstraction_rules.md R1.
+  - Test: Fig. 2 instance: ξ (unread attribute) deleted, matches C-01's R1 step.
+  - Done when: checked.
+
+- [ ] **G1-03 · R2 on 𝔐_F2: exchangeable resources and counted cases.** Partition resources into classes with equal auth and equal ptime per κ (and per kept attribute value); define φ_R2 = (waiting counts per (κ, kept attributes), per resource class the multiset of busy statuses (κ, elapsed time) and the idle count), action labels (κ, resource class), and the transportation form of Con (generalize `c05:prop:con2`). Prove (S0)–(S7) of `c05:thm:sym` for the class, in particular (S6) kernel equivariance once for 𝔐_F2 by the relabelling coupling of draws (C-05 `rem:inspect`). Pooling (`c05:prop:f2pool`) becomes the case of a class with > 1 resource. Lane order: show 𝔐_F2 has no order-dependent selection (all starts are decisions), so the C-05 R3-01 issue does not arise, or keep the order as a label.
+  - Read: C-05 main.tex (§§ hom, f2, sym), G1-01, G1-02, D-009, risk K3/K4 in the scope brief.
+  - Test: Fig. 2 instance gives `c05:def:f2abs`; a 3-resource instance with two exchangeable resources gives the pooled form.
+  - Done when: checked.
+
+- [ ] **G1-04 · R3 and R3b on 𝔐_F2.** R3: for every exponential family (arrival stream or (resource class, κ) service), deleting its elapsed time after R1–R2 is exact, whatever the other non-atomic laws (lift `c03:thm:r3`). R3b: on the phase-augmented model, keep phases, delete elapsed times (lift `c04:thm:r3b`); state the D-017 caveat and the history-only belief (`c04:prop:obs`).
+  - Read: C-03 `c03:thm:r3`, `c03:prop:counter`; C-04 main.tex; D-017; G1-01, G1-03.
+  - Test: Fig. 2 all-exponential gives C-01's φ after R3; simpn's Fig. 2 (only arrivals exponential) gives C-05's φ; Erlang instance matches `c04:cor:count`.
+  - Done when: checked.
+
+- [ ] **G1-05 · R4, composition, and the main theorem.** R4: for accrual w reading only κ, deleting arrival times is exact (lift `c01:lem:r4`; the lump-sum counterexample `c01:rem:lump` as the reason terminal objectives are excluded). Lemma C (composition of exact abstractions) and Lemma S (each rule's precondition, checked on M, holds on the reduced model) for the order R1 → R2 → R3/R3b → R4. Main theorem: exactness of φ for every M ∈ 𝔐_F2 passing the preconditions, conditionally on the observed history.
+  - Read: G1-01–G1-04 main.tex, `c01:thm:main`, `c01:lem:r4`, `c01:rem:lump`, scope brief §5.4.
+  - Test: Fig. 2 corollary restates `c01:thm:main` exactly; check that no other order is claimed.
+  - Done when: checked.
+
+- [ ] **G1-06 · Policy preservation and policy information for the class.** Restate `c02:thm:main` with B1 replaced by G1-05's theorem (every H ∈ (0, ∞], β ≥ 0, clipped objective (a) of D-015, simpn's convention (b)); restate `c03:cor:info` and lift `c31:thm:main`: clock + object valuation + action log determine φ and the labels on 𝔐_F2 (elapsed service time = clock − time of last assignment to r).
+  - Read: C-02 main.tex (assumptions, `c02:lem:charac`, `c02:lem:lift`, `c02:cor:flow`, `c02:cor:simpn`), C-31 main.tex, D-015, D-018, G1-05.
+  - Test: Fig. 2 instance gives `c02:cor:flow` and `c31:thm:main`.
+  - Done when: checked.
+
+- [ ] **G1-07 · Necessity: when the idle-set state fails.** Generalize `c33:thm:main`: for M ∈ 𝔐_F2, if some resource r has F_{r,κ} ≠ F_{r,κ'} for two authorized classes, no abstraction keeping only waiting counts and the idle set (or idle count) is exact, for any surjective state-dependent action labels; conversely, if every r's law is the same for all κ, the type of the served case can be dropped (exact). This gives the paper's precise statement "R2 must keep the class being served exactly when durations depend on it".
+  - Read: C-33 main.tex, G1-03, G1-05.
+  - Test: Fig. 2 numbers 16/19 vs 5/6 and 2/3 vs 5/8 recovered (experiments/results/proofs/c33_paper_abstraction_not_exact.json).
+  - Done when: checked; numbers via results JSON (P4).
+
+- [ ] **G1-08 · Counts and an empirical exactness test.** Closed-form count of φ at cap K for 𝔐_F2 (exponential case: Π_κ (K+1) × Π_classes (number of multisets of statuses)), and a general enumerator replacing scripts/count_states_fig2.py (Cartesian / reachable / decision, with and without ⊥). Empirical test on Fig. 2 and on one non-trivial instance (e.g. 3 classes, 3 resources with 2 exchangeable): pick pairs of ground states with equal φ, simulate the next (φ', τ, R) from each (Monte Carlo, ≥ 10⁵ runs), and check equality within CI; one negative pair (G1-07) must differ.
+  - Read: scripts/count_states_fig2.py, experiments/results/README.md, G1-05, G1-07.
+  - Test: reproduces 324 / 291 / 142 (and 175) and asserts equality with experiments/results/proofs/c01_level1_exactness.json; results JSON per run; `python scripts/make_results_tex.py`.
+  - Done when: scripts and JSONs exist, macros generated, counts in the proof's corollary match.
+
+- [ ] **G1-09 · General walkthrough document.** Write docs/outputs/level1_general_walkthrough.tex, the general version of docs/outputs/fig2_level1_walkthrough.tex: same structure (summary, the model class, the method and rule table with preconditions stated on annotations, walkthrough, why the rules are exact, key results, scope), stated for any M ∈ 𝔐_F2, with Fig. 2 as the running example in every section (each general step followed by "on Fig. 2: …"), plus the second instance from G1-08. Only checked results; numbers from the results JSONs; a "where each statement comes from" table pointing to the G1 proof folders. Compiles with pdflatex.
+  - Read: docs/outputs/fig2_level1_walkthrough.tex, summary.tex of G1-01–G1-07, G1-08 JSONs.
+  - Test: compiles twice without warnings about undefined references; every theorem cited is `Status: checked`; every number traceable to a JSON.
+  - Done when: PDF built and the user has read it.
+
+**After G1-09:** add one progress note to C-44 in research/checklist.md pointing to this file (no G1 items copied there).

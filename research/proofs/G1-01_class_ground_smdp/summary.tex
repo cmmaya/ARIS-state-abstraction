@@ -1,0 +1,31 @@
+% Summary of research/proofs/G1-01_class_ground_smdp/main.tex @ bd65a9d (working tree; main.tex not yet committed, sha256:960a68d4...)
+% Results: g101:thm:ground, g101:prop:latent, g101:lem:accrual
+\begin{theorem}[Ground SMDP of a model in $\MF$]\label{g101:thm:ground}
+Let $M\in\MF$, with or without $\noop$. Assume \ref{g101:as:dur}--\ref{g101:as:init} and fix an admissible policy. Index by $\ell=0,1,\dots$ the transition points (time $0$, every event, every decision); let $\mathcal G_\ell$ be the observed history up to transition $\ell$, $\mathcal H_\ell=\mathcal G_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$ with $d(\ell)$ the number of decisions so far, and $Y^\ast_\ell$ the configuration right after transition $\ell$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Belief invariant.)} For every $\ell$, $Y^\ast_\ell\in\mathcal Y^\circ$ a.s.; conditionally on $\mathcal H_\ell$ the residuals of the clocks in $\mathcal C(Y^\ast_\ell)$ are independent, that of clock $i$ with law $F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$; and the unused innovations (re-indexed tails beyond the $\mathcal H_\ell$-measurable counters of Lemma~\ref{g101:lem:real}(a)) have their original laws and are independent of each other, of the residuals and of $\mathcal H_\ell$.
+\item \emph{(Controlled kernel.)} On the event that an $n$-th decision is taken, with configuration $x$ and action $a=a_n$,
+\[
+\Law(\text{evolution up to the next decision epoch}\mid\mathcal G^{\mathrm d}_n)=P_M(\cdot\mid x,a)\quad\text{a.s.},
+\]
+and $(x,a)\mapsto P_M(C\mid x,a)$ is measurable.
+\item \emph{(Finiteness.)} Every bounded time interval contains finitely many transition points a.s.
+\end{enumerate}
+\end{theorem}
+\begin{proposition}[Residuals are latent on $\MF$; form of C-03 \texttt{c03:prop:latent}]\label{g101:prop:latent}
+Under the hypotheses of Theorem~\ref{g101:thm:ground}, at every transition point $\ell$ and for every clock slot $i$ (a stream $\mathsf A_j$ or a resource $r$), on the $\mathcal G_\ell$-measurable event $\{i\in\mathcal C(Y^\ast_\ell)\}$ let $\rho_i$ be the residual of clock $i$. Then on that event $\Law(\rho_i\mid\mathcal G_\ell)=F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$, a law without atoms, and for every $\mathcal H_\ell$-measurable $Z$,
+\[
+\Pr\big(i\in\mathcal C(Y^\ast_\ell),\ \rho_i=Z\big)=0 .
+\]
+If the family of clock $i$ is exponential with rate $\lambda$, the conditional law is $\Exp(\lambda)$; for a stream $\mathsf A_j$ with exponential $F^j_{\mathsf A}$, $\rho_{\mathsf A_j}$ is independent of $\mathcal H_\ell$.
+\end{proposition}
+\begin{lemma}[Epoch reward = negative weighted accrual cost; form of C-01 \texttt{c01:lem:r4}]\label{g101:lem:accrual}
+In the non-immediate case of Definition~\ref{g101:def:step} (weights inside the integrals, so a case with $w_\kappa=0$ and infinite presence contributes $0$), pathwise on the non-explosion event of Lemma~\ref{g101:lem:real}(c),
+\[
+R=-\sum_{c}\int_0^\tau w_{\kappa_c}e^{-\beta u}\mathbf 1\{c\text{ present at }u\}\,du ,
+\]
+the sum over all cases present at some time in $[0,\tau)$ (initial ones and arrivals), where ``present'' means waiting or in service; with absolute arrival time $s_c$ and departure time $f_c\in(s_c,\infty]$, $\mathbf 1\{c\text{ present at }u\}=\mathbf 1\{s_c\le u<f_c\}$ in absolute time. In the immediate case both sides are $0$.
+\end{lemma}
+% Assumptions: g101:def:class (single-stage assignment model: finite classes, finitely many arrival streams with atomless interarrival and mark laws, finite resources with authorization, one task with atomless class/attribute-dependent ptime, assignment-only sequential decisions, optional postpone, accrual weights, unbounded queues); g101:as:dur (independent innovations); g101:as:obs (policy sees the event history and its own actions; D-013 reading); g101:as:init (finite start, authorized initial services, independent initial residuals with laws F^{[a]}).
+% Proof sketch: Lemma g101:lem:real lifts C-03's event step to several streams and attribute-dependent service laws, using C-03's race lemma (c03:lem:race) and residual-law identity; it also gives non-explosion (second Borel-Cantelli per stream). Theorem g101:thm:ground propagates the belief invariant over transition points (decision step: fresh service uniform; event step: Lemma g101:lem:real) and identifies the conditional law of the evolution with P_M by the tower property, pi-lambda and Ionescu-Tulcea. Proposition g101:prop:latent: an atomless conditional law gives no atom to any history-measurable guess. Lemma g101:lem:accrual: Tonelli on the piecewise-constant weighted count.
+% Scope: ground model only, for every model in the class under M1-M3 with full event-history information; on Fig. 2 it is C-03's c03:prop:ground and c03:prop:latent. Horizon objective and reduced policy information are G1-06; abstractions R1-R4 are G1-02..G1-05.

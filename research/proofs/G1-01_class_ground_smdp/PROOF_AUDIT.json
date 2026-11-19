@@ -1,0 +1,32 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "all_proofs_complete",
+  "summary": "G1-01: round 1 (2 Codex calls, xhigh): pass A WARN, pass B FAIL; merged 2 CRITICAL (A-01=B-02 bot in A(x); B-01 event-step posterior and kernel measurability), 4 MAJOR (A-02, A-03, A-04, B-04), 5 MINOR; all fixed. Round 2 (1 call, not blind) closed them and raised 2 MINOR; fixed; diff-only call PASS. Acceptance gate PASS.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:a4642d0a8d35dbe59bbad964253eb91a522bd599bf4f4bcf800d049babe10fcd (round 1 input)",
+    "main.tex_final": "sha256:960a68d46249a66c144e0b31716c08a34512d0cd8eaad020799f6daa4d926413"
+  },
+  "trace_path": "research/proofs/G1-01_class_ground_smdp/PROOF_AUDIT.md",
+  "thread_id": "01a1f581-b530-7e63-b06e-b07e8d3c407f",
+  "round1_thread_ids": ["01a1f569-9749-7092-87a8-8ff456c5e673", "01a1f575-ce4e-7180-b5cc-71ea1ad7bbc6"],
+  "diff_only_thread_id": "01a1f585-8908-7c82-82fb-ca01409e0ce3",
+  "reviewer_model": "gpt-6-astra (requested; exact runtime ID not exposed)",
+  "reviewer_reasoning": "xhigh (D-012); appliedCaps: features.multi_agent forced false",
+  "phase_3_5": "inside the round-2 call, not blind (D-012); no round-1 FATAL, so no blind round 3",
+  "acceptance_gate": "PASS",
+  "codex_calls": 4,
+  "generated_at": "2026-11-19T12:00:00Z",
+  "details": {
+    "theorems_audited": 4,
+    "issues": [
+      {"id": "A-01/B-02", "severity": "CRITICAL", "category": "case_incomplete", "location": "g101:def:dyn", "note": "A(x) nonempty although Mom fails, with bot; fixed via A_asg and decision configurations"},
+      {"id": "B-01", "severity": "CRITICAL", "category": "missing_derivation", "location": "g101:lem:real(a), g101:def:kappa", "note": "survivor posterior and parameterized kernel measurability; fixed"},
+      {"id": "A-02", "severity": "MAJOR", "category": "scope_overclaim", "location": "Claim", "note": "M1-M3 added to headline"},
+      {"id": "A-03", "severity": "MAJOR", "category": "regularity_gap", "location": "g101:def:kappa", "note": "kernel measurability without densities; fixed"},
+      {"id": "A-04", "severity": "MAJOR", "category": "unjustified_assertion", "location": "g101:def:step", "note": "stopping and reward maps Borel; fixed"},
+      {"id": "B-04", "severity": "MAJOR", "category": "reference_mismatch", "location": "note after g101:as:obs", "note": "D-013 extension made explicit; fixed"},
+      {"id": "A-05,A-06,A-07,B-03,B-05,R2-01,R2-02", "severity": "MINOR", "category": "various", "location": "various", "note": "all fixed and closed"}
+    ]
+  }
+}

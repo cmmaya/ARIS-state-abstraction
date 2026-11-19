@@ -1,0 +1,274 @@
+% G1-id: G1-01   Status: checked
+% Links: C-44, D-010, D-013, D-016, D-018; C-03 (c03:prop:ground, c03:prop:latent), C-01 (c01:def:step, c01:lem:r4)
+% Assumptions: single-stage assignment models (class \MF); independent non-atomic durations; elapsed-time state; policies measurable w.r.t. the observed event history; conditional product-law initialization (g101:as:init)
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs,longtable}
+\input{../macros.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{M\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{G1-01: the class $\MF$ of single-stage assignment models\\ and its ground SMDP on elapsed-time states}
+\author{ARIS project, research/proofs/G1-01\_class\_ground\_smdp}
+\date{2026-11-19}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+research/checklist\_level1\_general.md (\S1 ``The class $\MF$'', item G1-01);
+research/proofs/C-03\_r3\_elapsed\_time/main.tex (checked: Definition \texttt{c03:def:resid}, Lemmas \texttt{c03:lem:memo}, \texttt{c03:lem:race}, \texttt{c03:lem:real}, Propositions \texttt{c03:prop:ground}, \texttt{c03:prop:latent}, Remark \texttt{c03:rem:a4}, and its verbatim quotation of BPMN+OPT Def.~2 and the latency paragraph, printed p.~8);
+research/proofs/C-01\_level1\_exactness/main.tex (checked: Definitions \texttt{c01:def:jh}, \texttt{c01:def:step}, Lemma \texttt{c01:lem:r4});
+research/decisions.md D-010 (unbounded queues), D-013 (``operationally known''), D-016 (no postpone, sequential same-time decisions), D-018 (policy information; its reading of BPMN+OPT Def.~1, p.~6--7: resource \texttt{loc} $\in\{\mathsf{idle}\}\cup(\{\mathsf{executing}\}\times T\times C)$, case \texttt{loc} waiting/executing).
+BPMN+OPT's sequential decision semantics (one assignment per primitive action, decision moments re-evaluated after it; p.~10, p.~12) is taken as quoted in D-016.
+No theorem number of any other reference is cited. Standard facts are used by name (Tonelli/Fubini, $\pi$--$\lambda$, Ionescu--Tulcea, second Borel--Cantelli lemma, regular conditional laws on standard Borel spaces).
+Conventions: $\N=\{0,1,\dots\}$; conditional-law identities hold almost surely.
+
+\section{Claim and status}
+\textbf{Claim (G1-01).} For every model $M$ in the class $\MF$ (Definition~\ref{g101:def:class}), under Assumptions~\ref{g101:as:dur}--\ref{g101:as:init} and any admissible policy, on configurations that carry elapsed times and no residuals: (a) conditionally on the observed history, the residuals of the running clocks are independent with laws $F^{[a]}$ given by their elapsed times; (b) the conditional law of the evolution up to the next decision epoch, given the history up to and including an action, is a controlled kernel $P_M(\cdot\mid x,a)$ of the current configuration and action only; (c) bounded time intervals contain finitely many transitions; (d) no residual is a function of the information available to the policy. The epoch reward of Definition~\ref{g101:def:step} equals the negative of the weighted accrual cost of the epoch.
+
+Precise statements: Theorem~\ref{g101:thm:ground}, Proposition~\ref{g101:prop:latent}, Lemma~\ref{g101:lem:accrual}. Tests: \S\ref{g101:sec:fig2} (Fig.~2 table) and \S\ref{g101:sec:inst} (instance with 3 classes, 3 resources, 2 streams).
+
+\textbf{Status: PROVABLE AS STATED.} The argument is C-03's with three changes, each handled explicitly below: several arrival streams with their own mark laws; authorization in $\Mom$ and in the action set; service laws that may depend on the case class and kept attributes. C-03's Lemmas \texttt{c03:lem:memo} and \texttt{c03:lem:race} and Definition \texttt{c03:def:resid} are statements about laws on $(0,\infty)$ only (no model enters) and are cited as such. Lemma \texttt{c03:lem:real} uses Fig.~2's event list, so it is restated and reproved for the class (Lemma~\ref{g101:lem:real}).
+
+\section{The class $\MF$}\label{g101:sec:class}
+
+\begin{definition}[Single-stage assignment model; the class $\MF$]\label{g101:def:class}
+A model $M\in\MF$ is a tuple
+\[
+M=\big(\Kc,\Xi,\Js,(F_{\mathsf A}^j,\mu_j)_{j\in\Js},\Rs,\auth,(F_{r})_{r\in\Rs},(w_\kappa)_{\kappa\in\Kc}\big)
+\]
+with:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Cases.} A finite non-empty set $\Kc$ of case classes and a standard Borel space $\Xi$ of kept case attributes (a singleton if there is none). Every case $c$ has a label $c\in\{1,2,\dots\}$, a class $\kappa_c\in\Kc$ and an attribute $\xi_c\in\Xi$, fixed at arrival.
+\item \emph{Arrivals.} A finite non-empty set $\Js$ of arrival streams (start events). Stream $j$ has an interarrival law $F^j_{\mathsf A}$ on $(0,\infty)$ without atoms and a mark law $\mu_j$ on $\Kc\times\Xi$. Labels are global, in arrival order, never reused.
+\item \emph{Resources.} A finite non-empty set $\Rs$ of resources (in one or more lanes; lanes play no role in this item) and an authorization relation $\auth\subseteq\Rs\times\Kc$.
+\item \emph{One task.} For each $r\in\Rs$, a probability kernel $F_r$ from $\Kc\times\Xi$ to $(0,\infty)$: $F_r(\kappa,\xi;\cdot)$ is the processing-time law when $r$ serves a case with class $\kappa$ and attribute $\xi$. Each $F_r(\kappa,\xi;\cdot)$ has no atoms. One resource per case, no preemption; the case leaves at completion and $r$ becomes idle.
+\item \emph{Decisions.} Assignment only: $x(c,r)=1$ for a waiting case $c$ and an idle resource $r$ with $(r,\kappa_c)\in\auth$. Decision moment $\Mom$: some waiting case has an idle authorized resource. Constraint $\mathrm{Con}$: one case per resource and one resource per case. Decisions are sequential (one pair per epoch, $\Mom$ re-evaluated after it; D-016). Default: no postpone action. Variant: a postpone action $\noop$ is added; every result below is stated for both.
+\item \emph{Objective.} Weights $w_\kappa\ge0$; the cost accrues at rate $\sum_{c\text{ present}}w_{\kappa_c}$, discounted at rate $\beta\ge0$ (flow time: $w\equiv1$). The horizon-$H$ objective $\mathbb E\int_0^He^{-\beta u}\sum_cw_{\kappa_c}\mathbf 1\{c\text{ present at }u\}\,du$ is built from the epoch rewards in G1-06 (C-02's construction); here only the epoch reward is defined.
+\item \emph{Queues} are unbounded (D-010).
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[What is a ``family'']\label{g101:rem:family}
+A \emph{duration family} is either an arrival stream $\mathsf A_j$, $j\in\Js$, with law $F^j_{\mathsf A}$, or a triple $(r,\kappa,\xi)$ with law $F_r(\kappa,\xi;\cdot)$. A family is \emph{exponential} if its law is $\Exp(\lambda)$ for some $\lambda>0$. R3 (G1-04) deletes the elapsed times of exponential families; nothing in this item depends on which families are exponential.
+\end{remark}
+
+\section{Assumptions}\label{g101:sec:assumptions}
+
+\begin{assumption}[Primitive innovations]\label{g101:as:dur}
+Fix $M\in\MF$. The model is driven by the following families, all mutually independent:
+\begin{itemize}
+\item for each $j\in\Js$, $(D^{j}_i)_{i\ge1}$ i.i.d.\ $F^j_{\mathsf A}$: the interarrival time of stream $j$ that starts at its $i$-th arrival;
+\item for each $j\in\Js$, $(\kappa^j_i,\xi^j_i)_{i\ge1}$ i.i.d.\ $\mu_j$: the mark of the $i$-th arrival of stream $j$;
+\item $(V_s)_{s\ge1}$ i.i.d.\ uniform on $(0,1)$: if the $s$-th service start assigns case $c$ to $r$, its duration is $q_r(\kappa_c,\xi_c,V_s)$, with $q_r(\kappa,\xi,v)=\inf\{d\in\mathbb Q_{>0}:F_r(\kappa,\xi;(0,d])\ge v\}$;
+\item $(U_n)_{n\ge1}$ i.i.d.\ uniform on $[0,1]$: the policy's randomization at the $n$-th decision.
+\end{itemize}
+\end{assumption}
+The quantile $q_r(\kappa,\xi,v)$ equals the real infimum because $d\mapsto F_r(\kappa,\xi;(0,d])$ is right-continuous, so $q_r(\kappa,\xi,V)$ has law $F_r(\kappa,\xi;\cdot)$ when $V$ is uniform. It is jointly Borel: $\{q_r\le t\}=\bigcap_{\text{rational }d>t}\{F_r(\kappa,\xi;(0,d])\ge v\}$ up to the infimum over rationals, and each set $\{(\kappa,\xi,v):F_r(\kappa,\xi;(0,d])\ge v\}$ is Borel because $\xi\mapsto F_r(\kappa,\xi;(0,d])$ is Borel (kernel) and $\Kc$ is finite.
+
+\begin{assumption}[Observability and admissible policies; form of C-03 \texttt{c03:as:obs}]\label{g101:as:obs}
+The decision maker observes the history of events that have occurred (their times, which clock fired: stream $j$ or resource $r$, and the class and attribute of each arrived case) and its own actions, and nothing else. An admissible policy chooses the $n$-th action as $a_n=\pi_n(\mathcal G^-_n,U_n)$, a measurable function of the observed history $\mathcal G^-_n$ just before that decision and of $U_n$, with values in the feasible set $A(x)$ of the current configuration.
+\end{assumption}
+As in C-03 (Interpretation \texttt{c03:int:known}, D-013), an event time is operationally known iff it is determined by events that have occurred and by deterministic annotations. In $\MF$ the only decision variables are assignments (no scheduling variable, no appointment attribute), so no annotation fixes a future event time. Assumption~\ref{g101:as:obs} is our formal reading on $\MF$ of the latency paragraph after BPMN+OPT Def.~2; that no future arrival or completion time can be recovered from the observed information is then a consequence, Proposition~\ref{g101:prop:latent}, which uses Assumptions~\ref{g101:as:dur}--\ref{g101:as:init} and not only the absence of scheduling variables. D-013 states the reading for Fig.~2; its use on $\MF$ is this extension. The ``whole event history'' part is an assumption (C-03 Remark \texttt{c03:rem:a4}); D-018/C-31 replace it on Fig.~2 by the information ``clock + object valuation + action log'', and G1-06 lifts that to $\MF$. Notation for histories is C-03's: $\mathcal G_\ell$ up to transition point $\ell$, $\mathcal G^{\mathrm d}_n=\mathcal G^-_n\vee\sigma(a_n)$.
+
+\begin{assumption}[Initial condition; form of C-03 \texttt{c03:as:init}]\label{g101:as:init}
+The initial configuration $Y_{\mathrm{init}}$ (Definition~\ref{g101:def:config}) has finitely many cases, and every case in service in it is served by an authorized resource ($B_r=(c,\kappa,\xi,\alpha,\sigma)\Rightarrow(r,\kappa)\in\auth$). Let $\mathcal G_0\supseteq\sigma(Y_{\mathrm{init}})$ be the information at time $0$, part of every later observed history. Let $\rho^0$ be the vector of residuals at time $0$ of the clocks running in $Y_{\mathrm{init}}$ (all arrival streams and the services in progress), $a_i$ the elapsed time of clock $i$ in $Y_{\mathrm{init}}$ and $F_i$ the law of its family. The innovations of Assumption~\ref{g101:as:dur} index only durations and marks that start after time $0$; write $\mathcal I$ for their whole family. Assume (a) $\mathcal I$ is independent of $\mathcal G_0\vee\sigma(\rho^0)$; (b) $\bar F_i(a_i)>0$ for every running clock $i$, and conditionally on $\mathcal G_0$ the components of $\rho^0$ are independent, that of clock $i$ with law $F_i^{[a_i]}$ (C-03 Definition \texttt{c03:def:resid}).
+The empty start in which every stream's first interarrival time is drawn at time $0$ ($a_{\mathsf A_j}=0$), independently across streams and of $\mathcal I$, satisfies (a)--(b).
+\end{assumption}
+
+\section{The ground model}\label{g101:sec:model}
+
+Survival functions and residual laws are C-03's Definition \texttt{c03:def:resid}: $\bar F(a)=F((a,\infty))$, $F^{[a]}(B)=F(\{d>a,\,d-a\in B\})/\bar F(a)$; $F^{[0]}=F$, $F^{[a]}$ has no atoms if $F$ has none, and $(F^{[a]})^{[t]}=F^{[a+t]}$ when both are defined.
+
+\begin{definition}[Ground configurations]\label{g101:def:config}
+A ground configuration of $M$ is $y=(W,B,e,m)$ with
+\begin{itemize}
+\item $W=((c_i,\kappa_i,\xi_i,\alpha_i))_{i\le L}$, $L\in\N$: the waiting cases in arrival order (label, class, attribute, age $\alpha_i\ge0$);
+\item $B=(B_r)_{r\in\Rs}$, $B_r=\idle$ or $B_r=(c,\kappa,\xi,\alpha,\sigma)$ with $\sigma\ge0$ the elapsed service time;
+\item $e=(e_j)_{j\in\Js}\in\Rp^{\Js}$: $e_j$ is the time since the last arrival of stream $j$ (or since time $0$);
+\item $m\in\N$: the number of arrivals so far (all streams);
+\end{itemize}
+and the label constraint: the labels of present cases are pairwise distinct elements of $\{1,\dots,m\}$. For fixed $L$ and busy set, the configurations form a Borel subset of a finite product of standard Borel spaces ($\N$, $\Kc$, $\Xi$, $\Rp$); $\mathcal Y$, the countable disjoint union over $L$, busy sets and label tuples, is standard Borel.
+The \emph{running clocks} of $y$ are $\mathcal C(y)=\{\mathsf A_j:j\in\Js\}\cup\mathrm{busy}(y)$. Clock $\mathsf A_j$ has law $F^j_{\mathsf A}$ and elapsed time $a_{\mathsf A_j}(y)=e_j$; clock $r\in\mathrm{busy}(y)$ has law $F_r(\kappa,\xi;\cdot)$ with $(\kappa,\xi)$ read from $B_r$, and elapsed time $a_r(y)=\sigma$. Write $F_i(y)$ for the law of clock $i$. The configuration is \emph{admissible} if $\bar F_i(y)(a_i(y))>0$ for every $i\in\mathcal C(y)$; $\mathcal Y^\circ$ denotes the admissible configurations. Further:
+\[
+\Mom(y)\iff\exists\,c\in W,\ r\in\Rs:\ B_r=\idle,\ (r,\kappa_c)\in\auth;\qquad \nw(y)=\sum_{c\in W}w_{\kappa_c}+\sum_{r\in\mathrm{busy}(y)}w_{\kappa(B_r)}.
+\]
+\end{definition}
+$\mathcal Y^\circ$ is Borel: $(\xi,\sigma)\mapsto\bar F_r(\kappa,\xi;\sigma)$ is Borel in $\xi$ for fixed $\sigma$ and right-continuous in $\sigma$, hence jointly Borel (it is the limit of the Borel functions obtained by evaluating at dyadic upper grid points), and $\mathcal Y^\circ$ is a finite intersection of the sets where these functions are positive. Ages and elapsed times are differences of observed event times (Assumption~\ref{g101:as:obs}); residuals are not coordinates of $y$.
+
+\begin{definition}[Flow, event maps, actions]\label{g101:def:dyn}
+$\theta_uy$ adds $u\ge0$ to every age, every elapsed service time and every $e_j$. For $j\in\Js$, $\mathrm{arr}_j(y,\kappa,\xi)$ appends $(m+1,\kappa,\xi,0)$ to $W$, sets $m\leftarrow m+1$ and $e_j\leftarrow0$ (other $e_{j'}$ unchanged). For $r\in\mathrm{busy}(y)$, $\mathrm{dep}(y,r)$ sets $B_r\leftarrow\idle$. Event kernels:
+\[
+\Jk_{\mathsf A_j}(y,\cdot)=\int_{\Kc\times\Xi}\mu_j(d\kappa\,d\xi)\,\delta_{\mathrm{arr}_j(y,\kappa,\xi)},\qquad \Jk_r(y,\cdot)=\delta_{\mathrm{dep}(y,r)}.
+\]
+Decision configurations are those with $\Mom(x)$; actions are defined only there. For every $x$ let $A_{\mathrm{asg}}(x)=\{(c,r):c\in W(x),\ B_r(x)=\idle,\ (r,\kappa_c)\in\auth\}$; at a decision configuration the feasible set is $A(x)=A_{\mathrm{asg}}(x)$, or $A_{\mathrm{asg}}(x)\cup\{\noop\}$ in the variant with postpone. $\Delta(x,(c,r))$ removes $c$ from $W$ and sets $B_r\leftarrow(c,\kappa_c,\xi_c,\alpha_c,0)$; $\Delta(x,\noop)=x$.
+\end{definition}
+$\mathrm{Con}$ holds by construction: an action uses one waiting case and one idle resource, and the case leaves $W$. $\Mom$ and $\nw$ are invariant under the flow (it changes neither $W$'s classes nor the busy set). $A_{\mathrm{asg}}(x)\ne\emptyset$ iff $\Mom(x)$; in particular $A(x)\ne\emptyset$ at every decision configuration, in both variants. $\Delta(x,a)\in\mathcal Y^\circ$ if $x\in\mathcal Y^\circ$, since the new clock has elapsed $0$ and $\bar F(0)=1$.
+
+\begin{definition}[Inter-event kernel]\label{g101:def:kappa}
+For $y\in\mathcal Y^\circ$ put $G_i=F_i(y)^{[a_i(y)]}$, $i\in\mathcal C(y)$, and
+\[
+\kappa_M(y,ds\,dy')=\sum_{i\in\mathcal C(y)}G_i(ds)\prod_{j\in\mathcal C(y)\setminus\{i\}}\bar G_j(s)\;\Jk_i(\theta_sy,dy').
+\]
+\end{definition}
+By C-03 Lemma \texttt{c03:lem:race} (a statement about independent non-atomic laws only), $\sum_iG_i(ds)\prod_{j\ne i}\bar G_j(s)$ is the law of the minimum of independent residuals with laws $G_i$, split by the index of the minimizer, so $\kappa_M(y,\cdot)$ is a probability measure. It is carried by $\Rp\times\mathcal Y^\circ$: after an event at time $s$, the fired clock is removed (departure) or restarted with elapsed $0$ (arrival), every other clock $j$ has elapsed $a_j+s$ and $\bar F_j(a_j+s)=\bar F_j(a_j)\bar G_j(s)>0$ wherever the integrand is non-zero; a departure also leaves $\mathrm{dep}(\theta_sy,r)$ with one clock fewer. Measurability of $y\mapsto\kappa_M(y,C)$ (no densities are assumed). Fix a clock pattern (which resources are busy and their served classes); on it $F_i(y,\cdot)$ is either a fixed law $F^j_{\mathsf A}$ or $F_r(\kappa,\xi(y);\cdot)$ with $\xi(y)$ a Borel coordinate, so $y\mapsto F_i(y,\cdot)$ is a probability kernel. Then
+\[
+G_i(y,B)=\frac{\int\mathbf 1\{d>a_i(y)\}\,\mathbf 1_B(d-a_i(y))\,F_i(y,dd)}{\bar F_i(y)(a_i(y))}
+\]
+is a kernel on $\mathcal Y^\circ$: the numerator integrates a jointly Borel function of $(y,d)$ against a kernel, hence is Borel in $y$, and the denominator is Borel and positive on $\mathcal Y^\circ$. $\bar G_j(y,s)=G_j(y,(s,\infty))$ is Borel in $y$ and right-continuous in $s$, hence jointly Borel. $(y,s)\mapsto\Jk_i(\theta_sy,C_s)$ is jointly Borel ($\theta$, $\mathrm{arr}_j$, $\mathrm{dep}$ are Borel and $\mu_j$ is a fixed law). Integrating the non-negative jointly Borel function $s\mapsto\prod_{j\ne i}\bar G_j(y,s)\,\Jk_i(\theta_sy,C_s)$ against the kernel $G_i(y,ds)$ gives a Borel function of $y$; there are countably many patterns, each a Borel piece.
+
+\begin{definition}[Jump--hold evolution and one SMDP step; form of C-01 \texttt{c01:def:step}]\label{g101:def:step}
+For $y\in\mathcal Y^\circ$, the \emph{evolution from $y$} is the Markov chain $(Y_0,E_1,Y_1,\dots)$ with $Y_0=y$ and kernel $\kappa_M$ (Ionescu--Tulcea), $S_i=\sum_{l\le i}E_l$, path $Y(u)=\theta_{u-S_i}Y_i$ on $[S_i,S_{i+1})$. For $x\in\mathcal Y^\circ$ with $\Mom(x)$, $a\in A(x)$ and $y=\Delta(x,a)$:
+\begin{itemize}
+\item \emph{Immediate case}: $a\ne\noop$ and $\Mom(y)$. Then $N=0$, $X'=y$, $\tau=0$, $R=0$.
+\item \emph{Otherwise} (always when $a=\noop$): $N=\inf\{i\ge1:\Mom(Y_i)\}$, $\tau=S_N$, $X'=Y_N$ ($X'=\dead$, $\tau=\infty$ if $N=\infty$), and $R=-\int_0^\tau e^{-\beta u}\nw(Y(u))\,du\in[-\infty,0]$.
+\end{itemize}
+$P_M(\cdot\mid x,a)$ is the law of the stopped sequence $(Y_0,E_1,\dots,E_N,Y_N)$ (in the standard Borel disjoint union of finite and infinite sequence spaces) and $P_M^{\mathrm{tri}}(\cdot\mid x,a)$ the law of $(X',\tau,R)$. Both are defined for every admissible feasible pair.
+
+\emph{Measurability of the stopping and reward maps.} On the sequence space, $\{N=k\}=\{\neg\Mom(Y_1),\dots,\neg\Mom(Y_{k-1}),\Mom(Y_k)\}$ is a Borel cylinder ($\Mom$ is Borel: finitely many conditions on Borel coordinates), so $N$ is Borel and the stopping map $(Y_0,E_1,\dots)\mapsto(Y_0,E_1,\dots,E_N,Y_N)$ is Borel on each $\{N=k\}$, $k\in\N\cup\{\infty\}$, hence Borel. The reward is defined on every sequence, explosive or not, by the non-negative series
+\[
+-R=\sum_{i\ge0}\mathbf 1\{i<N\}\,\nw(Y_i)\,h_\beta(S_i,E_{i+1}),\qquad h_0(s,e)=e,\quad h_\beta(s,e)=e^{-\beta s}\,\frac{1-e^{-\beta e}}{\beta}\ (\beta>0),
+\]
+a monotone limit of Borel partial sums, hence Borel with values in $[0,\infty]$. On non-explosive sequences (probability one under each starting law, Lemma~\ref{g101:lem:real}(c)) it equals $\int_0^\tau e^{-\beta u}\nw(Y(u))\,du$, since $\nw(Y(u))=\nw(Y_i)$ on $[S_i,S_{i+1})$ and these intervals, $i<N$, cover $[0,\tau)$ (countable additivity). $\tau$ ($=S_N$ if $N<\infty$, $=\infty$ if $N=\infty$) and $X'$ are Borel likewise, and on non-explosive sequences $\tau=\sum_{i<N}E_{i+1}$; in the immediate case they are the stipulated constants.
+\end{definition}
+
+\section{Proof}\label{g101:sec:proof}
+
+\textbf{Strategy.} Restate C-03's event-step/realization/non-explosion lemma for the class event list (Lemma~\ref{g101:lem:real}); propagate the belief invariant along transition points exactly as in C-03 Proposition \texttt{c03:prop:ground} (Theorem~\ref{g101:thm:ground}); deduce latency from non-atomic conditional laws (Proposition~\ref{g101:prop:latent}); identify the epoch reward with the weighted accrual cost by Tonelli (Lemma~\ref{g101:lem:accrual}).
+
+\textbf{Dependency map.} Lemma~\ref{g101:lem:real}: C-03 Lemma \texttt{c03:lem:race}, Definition \texttt{c03:def:resid}, Assumption~\ref{g101:as:dur}, second Borel--Cantelli. Theorem~\ref{g101:thm:ground}: Lemma~\ref{g101:lem:real}, Assumptions~\ref{g101:as:dur}--\ref{g101:as:init}, Definitions~\ref{g101:def:dyn}--\ref{g101:def:step}. Proposition~\ref{g101:prop:latent}: Theorem~\ref{g101:thm:ground}(a). Lemma~\ref{g101:lem:accrual}: Theorem~\ref{g101:thm:ground}(c), Tonelli.
+
+\begin{lemma}[Event step, realization, non-explosion on $\MF$]\label{g101:lem:real}
+Fix $M\in\MF$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Event step.)} Let $\mathcal H$ be a $\sigma$-field and $Y^\ast$ an $\mathcal H$-measurable $\mathcal Y^\circ$-valued configuration. Suppose that conditionally on $\mathcal H$ the residuals of the clocks in $\mathcal C(Y^\ast)$ are independent, that of clock $i$ with law $F_i(Y^\ast)^{[a_i(Y^\ast)]}$, and that the unused innovations (the re-indexed tails beyond $\mathcal H$-measurable counters, one counter per stream for interarrivals, one per stream for marks, one for services, one for policy draws) have their original laws and are independent of each other, of the residuals and of $\mathcal H$. Let $E$ be the minimal residual, $I$ the clock attaining it, $Y^{\ast\ast}$ the configuration right after the event, and $\mathcal H'=\mathcal H\vee\sigma(E,I,\text{revealed mark})$. Then $\Law((E,Y^{\ast\ast})\mid\mathcal H)=\kappa_M(Y^\ast,\cdot)$, $Y^{\ast\ast}\in\mathcal Y^\circ$ a.s., and the same hypothesis holds for $(\mathcal H',Y^{\ast\ast})$.
+\item \emph{(Realization.)} For $y\in\mathcal Y^\circ$, the clock construction from $y$ (independent residuals with laws $F_i(y)^{[a_i(y)]}$, fresh innovations, no decisions) produces a sequence of (inter-event time, configuration after the event) with the law of the evolution from $y$.
+\item \emph{(Non-explosion.)} For the evolution from any $y\in\mathcal Y^\circ$, $S_i\to\infty$ a.s.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Work under the regular conditional law given $\mathcal H$ (standard Borel spaces). C-03 Lemma \texttt{c03:lem:race} with $G_i=F_i(Y^\ast)^{[a_i(Y^\ast)]}$ (non-atomic by Definition \texttt{c03:def:resid}) gives: ties have probability $0$; $(E,I)$ has law $\prod_{j\ne i}\bar G_j(t)\,G_i(dt)$; for race-a.e.\ $(t,i)$,
+\[
+\Law\big((\rho_h-E)_{h\ne i}\,\big|\,\mathcal H,\ E=t,\ I=i\big)=\bigotimes_{h\ne i}G_h^{[t]}=\bigotimes_{h\ne i}F_h^{[a_h+t]},
+\]
+that is, the other residuals are independent with laws $G_j^{[E]}=F_j^{[a_j+E]}$ (the identity $(F^{[a]})^{[t]}=F^{[a+t]}$ of Definition \texttt{c03:def:resid} applies because $\bar F_h(a_h+t)=\bar F_h(a_h)\bar G_h(t)>0$ for race-a.e.\ $t$), the residual laws at the new elapsed times $a_j+E$ in $Y^{\ast\ast}$ (the family of each surviving clock is unchanged: streams keep their law; a busy resource keeps its case). Case $I=\mathsf A_j$: on each event $\{b_j=b_0\}$ fixing stream $j$'s mark counter ($\mathcal H$-measurable), the revealed mark is $(\kappa^j_{b_0+1},\xi^j_{b_0+1})$, an unused innovation, independent of $\mathcal H\vee\sigma(E,I)$ and of the residuals, with law $\mu_j$; summing over $b_0$, the post-event configuration has conditional law $\Jk_{\mathsf A_j}(\theta_EY^\ast,\cdot)$. Stream $j$'s next unused interarrival innovation starts its new clock with law $F^j_{\mathsf A}=(F^j_{\mathsf A})^{[0]}$, elapsed $0$, by the same counter argument. Case $I=r$: the clock is removed and the configuration is $\mathrm{dep}(\theta_EY^\ast,r)$, i.e.\ law $\Jk_r(\theta_EY^\ast,\cdot)$. Integrating over $(E,I)$ gives $\Law((E,Y^{\ast\ast})\mid\mathcal H)=\kappa_M(Y^\ast,\cdot)$, carried by $\Rp\times\mathcal Y^\circ$ (Definition~\ref{g101:def:kappa}). The unused innovations after the event are the previous ones minus the consumed ones (counters advanced by an $\mathcal H'$-measurable amount); independence and laws carry over, which is the hypothesis at $(\mathcal H',Y^{\ast\ast})$.
+(b) The hypothesis of (a) holds at time $0$ with $\mathcal H$ trivial and $Y^\ast=y$. Iterating (a) with the tower property, the first $n$ pairs have the law of the first $n$ steps of the $\kappa_M$-chain for every $n$; the $\pi$--$\lambda$ theorem on cylinders extends this to the sequence.
+(c) By (b) it suffices to check it in the clock construction. With no decisions no service starts, so at most $|\Rs|$ events are departures. The arrivals of stream $j$ after its first happen at $\rho_{\mathsf A_j}+D^j_1+\dots+D^j_{l-1}$; there is $\delta_j>0$ with $\bar F^j_{\mathsf A}(\delta_j)>0$, so by the second Borel--Cantelli lemma infinitely many $D^j_l$ exceed $\delta_j$ a.s.\ and the sum diverges. Hence each of the finitely many streams has finitely many arrivals in every bounded interval a.s., so the number of events in $[0,t]$ is finite for every $t$, i.e.\ $S_i\to\infty$ a.s.; this is an event of the pair-sequence law, so by (b) it holds for the $\kappa_M$-chain.
+\end{proof}
+
+\begin{theorem}[Ground SMDP of a model in $\MF$]\label{g101:thm:ground}
+Let $M\in\MF$, with or without $\noop$. Assume \ref{g101:as:dur}--\ref{g101:as:init} and fix an admissible policy. Index by $\ell=0,1,\dots$ the transition points (time $0$, every event, every decision); let $\mathcal G_\ell$ be the observed history up to transition $\ell$, $\mathcal H_\ell=\mathcal G_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$ with $d(\ell)$ the number of decisions so far, and $Y^\ast_\ell$ the configuration right after transition $\ell$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Belief invariant.)} For every $\ell$, $Y^\ast_\ell\in\mathcal Y^\circ$ a.s.; conditionally on $\mathcal H_\ell$ the residuals of the clocks in $\mathcal C(Y^\ast_\ell)$ are independent, that of clock $i$ with law $F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$; and the unused innovations (re-indexed tails beyond the $\mathcal H_\ell$-measurable counters of Lemma~\ref{g101:lem:real}(a)) have their original laws and are independent of each other, of the residuals and of $\mathcal H_\ell$.
+\item \emph{(Controlled kernel.)} On the event that an $n$-th decision is taken, with configuration $x$ and action $a=a_n$,
+\[
+\Law(\text{evolution up to the next decision epoch}\mid\mathcal G^{\mathrm d}_n)=P_M(\cdot\mid x,a)\quad\text{a.s.},
+\]
+and $(x,a)\mapsto P_M(C\mid x,a)$ is measurable.
+\item \emph{(Finiteness.)} Every bounded time interval contains finitely many transition points a.s.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{(a), base case.} $\mathcal H_0=\mathcal G_0$, $Y^\ast_0=Y_{\mathrm{init}}\in\mathcal Y^\circ$ by Assumption~\ref{g101:as:init}(b), which also gives the residual part. By (a) of that assumption, for bounded measurable $f,g$, $\mathbb E[f(\rho^0)g(\mathcal I)\mid\mathcal G_0]=\mathbb E[f(\rho^0)\mid\mathcal G_0]\,\mathbb E[g(\mathcal I)]$, so by $\pi$--$\lambda$ the regular conditional law of $(\rho^0,\mathcal I)$ given $\mathcal G_0$ is $\Law(\rho^0\mid\mathcal G_0)\otimes\Law(\mathcal I)$, and $\Law(\mathcal I)$ is the product of the original laws (Assumption~\ref{g101:as:dur}).
+
+\emph{(a), decision step.} Transition $\ell+1$ is a decision iff $\Mom(Y^\ast_\ell)$ holds and transition $\ell$ is not a $\noop$ decision; this is $\mathcal H_\ell$-measurable. The action is $a=\pi_n(\mathcal G_\ell,U_n)$ with $U_n$ unused, hence independent of $\mathcal H_\ell$ and of the residuals; conditioning also on $U_n$ leaves the residuals' conditional law unchanged. If $a=(c,r)$, the new duration is $q_r(\kappa_c,\xi_c,V_{s+1})$ with the service counter $s$ $\mathcal H_\ell$-measurable and $(r,\kappa_c,\xi_c)$ $\mathcal H_\ell\vee\sigma(U_n)$-measurable; on each $\{s=s_0\}$, $V_{s_0+1}$ is unused, so conditionally on $\mathcal H_\ell\vee\sigma(U_n)$ the new residual has law $F_r(\kappa_c,\xi_c;\cdot)=F_r(\kappa_c,\xi_c;\cdot)^{[0]}$ (Assumption~\ref{g101:as:dur}: the quantile of a uniform), elapsed $0$, and is conditionally independent of the other residuals and of the remaining innovations. The other clocks and elapsed times are unchanged (a decision takes no time); $Y^\ast_{\ell+1}=\Delta(Y^\ast_\ell,a)\in\mathcal Y^\circ$; $\mathcal H_{\ell+1}=\mathcal H_\ell\vee\sigma(U_n)$ (the action is a function of $\mathcal G_\ell$ and $U_n$). If $a=\noop$ only $U_n$ is consumed.
+
+\emph{(a), event step.} Lemma~\ref{g101:lem:real}(a) with $\mathcal H=\mathcal H_\ell$, $Y^\ast=Y^\ast_\ell$: the new observed information is the event time, the clock that fired and, for an arrival, its mark, so $\mathcal H'=\mathcal H_{\ell+1}$.
+
+\emph{(c).} Each stream's arrivals occur at $\rho^0_{\mathsf A_j}+D^j_1+\dots$, so as in Lemma~\ref{g101:lem:real}(c) finitely many arrivals occur in a bounded interval a.s.\ (finitely many streams). Each service start uses a distinct case, initial or arrived, so service starts and departures in a bounded interval are at most the number of cases present at some time in it, finite. Assignments are service starts. $\noop$ decisions: at most one at time $0$ and one after each event (after $\noop$ the next transition is an event). Hence finitely many transition points in every bounded interval a.s.
+
+\emph{(b).} Let $L_n$ be the transition index of the $n$-th decision; $\{L_n=\ell+1\}\in\mathcal H_\ell$. On it, $x=Y^\ast_\ell$ and $Y^\ast_{\ell+1}=\Delta(x,a)$. In the immediate case the next transition is a decision at the same time: $\tau=0$, $R=0$, $X'=\Delta(x,a)$, matching $P_M$. Otherwise transitions $\ell+2,\ell+3,\dots$ are events until the first after which $\Mom$ holds (no decision occurs while $\Mom$ fails, and after a $\noop$ the next transition is an event). By the event step, on the event that no decision has intervened, the conditional law of the next pair given $\mathcal H_{\ell+1+i}$ is $\kappa_M(Y^\ast_{\ell+1+i},\cdot)$. By the tower property and induction, the conditional law given $\mathcal H_{\ell+1}$ of the first $r$ pairs, stopped at the first index where $\Mom$ holds, is that of the $\kappa_M$-chain from $\Delta(x,a)$ stopped at $N$; cylinder sets and $\pi$--$\lambda$ give the stopped sequence, i.e.\ $P_M(\cdot\mid x,a)$. Measurability in $(x,a)$: Ionescu--Tulcea gives measurability of the chain law in its starting point; composing with the Borel maps $\Delta$, the immediate-case indicator and the stopping and reward maps (Definition~\ref{g101:def:step}) gives measurability of $P_M(C\mid x,a)$ and $P^{\mathrm{tri}}_M(C\mid x,a)$. Since $(x,a)$ is $\mathcal G_{\ell+1}$-measurable ($a_n$ is recorded in the observed history) and $\mathcal G_{\ell+1}\subseteq\mathcal H_{\ell+1}$, the tower property gives the same conditional law given $\mathcal G_{\ell+1}$, which on $\{L_n=\ell+1\}$ is $\mathcal G^{\mathrm d}_n$. By (c) every decision has a finite index; take the union over $\ell$.
+\end{proof}
+
+\begin{proposition}[Residuals are latent on $\MF$; form of C-03 \texttt{c03:prop:latent}]\label{g101:prop:latent}
+Under the hypotheses of Theorem~\ref{g101:thm:ground}, at every transition point $\ell$ and for every clock slot $i$ (a stream $\mathsf A_j$ or a resource $r$), on the $\mathcal G_\ell$-measurable event $\{i\in\mathcal C(Y^\ast_\ell)\}$ let $\rho_i$ be the residual of clock $i$. Then on that event $\Law(\rho_i\mid\mathcal G_\ell)=F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$, a law without atoms, and for every $\mathcal H_\ell$-measurable $Z$,
+\[
+\Pr\big(i\in\mathcal C(Y^\ast_\ell),\ \rho_i=Z\big)=0 .
+\]
+If the family of clock $i$ is exponential with rate $\lambda$, the conditional law is $\Exp(\lambda)$; for a stream $\mathsf A_j$ with exponential $F^j_{\mathsf A}$, $\rho_{\mathsf A_j}$ is independent of $\mathcal H_\ell$.
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{g101:thm:ground}(a), on the event, $\Law(\rho_i\mid\mathcal H_\ell)=\mu_\ell:=F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$, which is $\mathcal G_\ell$-measurable since $Y^\ast_\ell$ is; by the tower property it is also $\Law(\rho_i\mid\mathcal G_\ell)$. It has no atoms (Definition \texttt{c03:def:resid}; the families are non-atomic by Definition~\ref{g101:def:class}). Disintegration applied to the Borel function $(z,t)\mapsto\mathbf 1\{t=z\}$ gives $\Pr(\rho_i=Z\mid\mathcal H_\ell)=\mu_\ell(\{Z\})=0$ a.s.\ on the event; take expectations. For an exponential family, $\mu_\ell=\Exp(\lambda)$ by C-03 Lemma \texttt{c03:lem:memo}. A stream's law $F^j_{\mathsf A}$ does not depend on the history, so then $\mu_\ell$ is a constant law and $\rho_{\mathsf A_j}$ is independent of $\mathcal H_\ell$. (A service clock's law depends on the observed $(\kappa,\xi)$ of the served case, so only the conditional statement holds for it.)
+\end{proof}
+
+\begin{lemma}[Epoch reward = negative weighted accrual cost; form of C-01 \texttt{c01:lem:r4}]\label{g101:lem:accrual}
+In the non-immediate case of Definition~\ref{g101:def:step} (weights inside the integrals, so a case with $w_\kappa=0$ and infinite presence contributes $0$), pathwise on the non-explosion event of Lemma~\ref{g101:lem:real}(c),
+\[
+R=-\sum_{c}\int_0^\tau w_{\kappa_c}e^{-\beta u}\mathbf 1\{c\text{ present at }u\}\,du ,
+\]
+the sum over all cases present at some time in $[0,\tau)$ (initial ones and arrivals), where ``present'' means waiting or in service; with absolute arrival time $s_c$ and departure time $f_c\in(s_c,\infty]$, $\mathbf 1\{c\text{ present at }u\}=\mathbf 1\{s_c\le u<f_c\}$ in absolute time. In the immediate case both sides are $0$.
+\end{lemma}
+\begin{proof}
+On $[S_i,S_{i+1})$ the set of present cases is constant and $\nw(Y(u))=\sum_{c\text{ present at }u}w_{\kappa_c}$ by Definition~\ref{g101:def:config}. By non-explosion the intervals $[S_i,S_{i+1})$, $i<N$, cover $[0,\tau)$, so $\nw(Y(u))=\sum_cw_{\kappa_c}\mathbf 1\{c\text{ present at }u\}$ for all $u\in[0,\tau)$. The summands are non-negative and the sum is over countably many labels, so Tonelli exchanges sum and integral (both sides may be $+\infty$ inside the minus sign).
+\end{proof}
+
+\section{Test 1: Fig.~2 as an instance}\label{g101:sec:fig2}
+Fig.~2 (C-03 Assumptions \texttt{c03:as:structure}, \texttt{c03:as:dur}) is the instance
+$\Kc=\{1,2\}$ (P1, P2), $\Xi$ C-03's attribute space, $\Js=\{1\}$, $F^1_{\mathsf A}=F_{\mathsf A}$, $\mu_1(\{k\}\times d\xi)=p_k\nu_k(d\xi)$, $\Rs=O=\{o_1,o_2\}$, $\auth=O\times\{1,2\}$, $F_o(k,\xi;\cdot)=F_{o,k}$ (independent of $\xi$), $w\equiv1$, no $\noop$ (D-016; C-03 allows it optionally, and both cases are covered here).
+
+\begin{longtable}{p{0.27\textwidth}p{0.33\textwidth}p{0.32\textwidth}}
+\toprule
+G1-01 symbol & on Fig.~2 & C-03 symbol (equal?) \\
+\midrule
+$y=(W,B,e,m)$ & $e=(e_1)\in\Rp^{\{1\}}$ & $y=(W,B,e,m)$, $e\in\Rp$: equal under $\Rp^{\{1\}}\cong\Rp$ (\texttt{c03:def:config}) \\
+$W$ entries $(c,\kappa,\xi,\alpha)$ & $\kappa=k\in\{1,2\}$ & $(c_i,k_i,\xi_i,\alpha_i)$: equal \\
+$B_r$, $r\in\Rs$ & $r=o\in O$ & $B_o=\idle$ or $(c,k,\xi,\alpha,\sigma)$: equal \\
+label constraint & same & ``labels pairwise distinct in $\{1,\dots,m\}$'': equal \\
+$\mathcal C(y)=\{\mathsf A_j\}\cup\mathrm{busy}(y)$ & $\{\mathsf A_1\}\cup\mathrm{busy}(y)$ & $\{\mathsf A\}\cup\mathrm{busy}(y)$: equal ($\mathsf A_1\leftrightarrow\mathsf A$) \\
+$F_i(y)$ & $F_{\mathsf A}$; $F_o(k_o,\xi;\cdot)=F_{o,k_o}$ & family $\mathsf A$, $(o,k_o(y))$: equal \\
+$\mathcal Y^\circ$ & $\bar F_i(a_i)>0$ & same definition: equal \\
+$\Mom(y)$ & $L\ge1$ and $\exists o$ idle with $(o,k_c)\in\auth$; $\auth$ is total & $L\ge1$ and some $B_o=\idle$: equal because $\auth=O\times\{1,2\}$ \\
+$\nw(y)$ & $w\equiv1$: $L+|\mathrm{busy}(y)|$ & $n(y)=L+|\mathrm{busy}(y)|$: equal \\
+$\theta_u$ & adds $u$ to ages, $\sigma$'s, $e_1$ & \texttt{c03:def:dyn}: equal \\
+$\mathrm{arr}_1(y,\kappa,\xi)$ & append $(m+1,k,\xi,0)$, $m{+}{+}$, $e_1\leftarrow0$ & $\mathrm{arr}(y,k,\xi)$: equal \\
+$\mathrm{dep}(y,r)$ & $B_o\leftarrow\idle$ & $\mathrm{dep}(y,o)$: equal \\
+$\Jk_{\mathsf A_1}$ & $\int\mu_1=\sum_kp_k\int\nu_k(d\xi)\delta_{\mathrm{arr}}$ & $\Jk_{\mathsf A}$: equal \\
+$\Jk_r$ & $\delta_{\mathrm{dep}(y,o)}$ & $\Jk_o$: equal \\
+$A(x)$ & $\{(c,o):c\in W,B_o=\idle\}$ (auth total) & \texttt{c03:def:dyn} $A(x)$ (without $\noop$): equal \\
+$\Delta(x,(c,r))$ & remove $c$, $B_o\leftarrow(c,k_c,\xi_c,\alpha_c,0)$ & equal \\
+$\kappa_M$ (Def.~\ref{g101:def:kappa}) & $G_i=F_i^{[a_i]}$, same race formula & $\kappa$ (\texttt{c03:def:kappa}): equal \\
+one step (Def.~\ref{g101:def:step}) & immediate case, $N$, $\tau$, $X'$, $R$ with $\nw=n$ & \texttt{c03:def:step}: equal \\
+innovations (\ref{g101:as:dur}) & $(D^1_i)$, $(\kappa^1_i,\xi^1_i)\sim p_k\nu_k$, $V_s$ with $q_o(k,\xi,v)=F_{o,k}^{-1}(v)$, $U_n$ & \texttt{c03:as:dur}: equal (the rational-infimum quantile equals $F^{-1}$ by right-continuity) \\
+\ref{g101:as:obs}, \ref{g101:as:init} & stream index $j=1$ & \texttt{c03:as:obs}, \texttt{c03:as:init}: equal \\
+\bottomrule
+\end{longtable}
+Hence on Fig.~2, Theorem~\ref{g101:thm:ground} is C-03 Proposition \texttt{c03:prop:ground} and Proposition~\ref{g101:prop:latent} is C-03 Proposition \texttt{c03:prop:latent}; Lemma~\ref{g101:lem:accrual} with $w\equiv1$ is the identity C-03 takes from C-01 \texttt{c01:lem:r4}.
+
+\section{Test 2: an instance with 3 classes, 3 resources, 2 streams}\label{g101:sec:inst}
+Take $\Kc=\{a,b,c\}$, $\Xi=\{\ast\}$ (no attributes; written without $\xi$ below), $\Js=\{1,2\}$, $\Rs=\{r_1,r_2,r_3\}$, and
+\begin{itemize}
+\item stream 1: $F^1_{\mathsf A}=\Exp(\lambda_1)$, marks $\mu_1(\{a\})=q$, $\mu_1(\{b\})=1-q$, $q\in(0,1)$; stream 2: $F^2_{\mathsf A}=\mathrm U(1,3)$, $\mu_2(\{c\})=1$;
+\item $\auth=\{(r_1,a),(r_1,b),(r_2,a),(r_2,b),(r_2,c),(r_3,c)\}$;
+\item $F_{r_1}(a)=F_{r_2}(a)=\mathrm U(2,4)$, $F_{r_1}(b)=\Exp(\mu_b)$, $F_{r_2}(b)=\mathrm U(3,5)$, $F_{r_2}(c)=F_{r_3}(c)=\Exp(\mu_c)$ and $F_r(\kappa)=\mathrm U(1,2)$ on every unauthorized pair ($r_1$ with $c$; $r_3$ with $a,b$), never used;
+\item $w_a=w_b=1$, $w_c=2$; no $\noop$.
+\end{itemize}
+\emph{Configuration.} $y=(W,B,(e_1,e_2),m)$, e.g.\ $y_0=\big(((4,b,0.7),(5,c,0.2)),\ (B_{r_1},B_{r_2},B_{r_3})=(\idle,(3,a,1.5,0.9),(2,c,2.0,1.1)),\ (e_1,e_2)=(0.7,0.2),\ m=5\big)$ (ages; elapsed service times $0.9$ and $1.1$). Running clocks: $\mathsf A_1$ ($\Exp(\lambda_1)$, elapsed $0.7$), $\mathsf A_2$ ($\mathrm U(1,3)$, elapsed $0.2$), $r_2$ ($\mathrm U(2,4)$, elapsed $0.9$), $r_3$ ($\Exp(\mu_c)$, elapsed $1.1$). Admissible: $0.2<3$, $0.9<4$, exponentials always.
+\emph{Decision moment and actions.} $\Mom(y_0)$: case $4$ (class $b$) waits and $r_1$ is idle with $(r_1,b)\in\auth$. Case $5$ (class $c$) has no idle authorized resource ($r_2,r_3$ busy). $A(y_0)=\{(4,r_1)\}$. After it, $\Delta(y_0,(4,r_1))$ has $B_{r_1}=(4,b,0.7,0)$ and $W=((5,c,0.2))$; $\Mom$ fails, so the step is not immediate.
+\emph{Kernel.} From $y=\Delta(y_0,(4,r_1))$: $G_{\mathsf A_1}=\Exp(\lambda_1)$, $G_{\mathsf A_2}=\mathrm U(1,3)^{[0.2]}=\mathrm U(0.8,2.8)$, $G_{r_1}=\Exp(\mu_b)$, $G_{r_2}=\mathrm U(2,4)^{[0.9]}=\mathrm U(1.1,3.1)$, $G_{r_3}=\Exp(\mu_c)$, and
+\[
+\kappa_M(y,ds\,dy')=\sum_{i\in\{\mathsf A_1,\mathsf A_2,r_1,r_2,r_3\}}G_i(ds)\prod_{j\ne i}\bar G_j(s)\,\Jk_i(\theta_sy,dy'),
+\]
+with $\Jk_{\mathsf A_1}(z)=q\,\delta_{\mathrm{arr}_1(z,a)}+(1-q)\,\delta_{\mathrm{arr}_1(z,b)}$, $\Jk_{\mathsf A_2}(z)=\delta_{\mathrm{arr}_2(z,c)}$, $\Jk_{r}(z)=\delta_{\mathrm{dep}(z,r)}$. E.g.\ if $r_3$ fires first, $\mathrm{dep}$ frees $r_3$ and $\Mom$ holds (case 5 of class $c$, $r_3$ authorized): $N=1$, $X'=\mathrm{dep}(\theta_{E_1}y,r_3)$, $\tau=E_1$, $R=-\int_0^{E_1}e^{-\beta u}(1+1+2+2)\,du$ (present: cases 3, 4 of weight 1; cases 2, 5 of class $c$, weight 2). If instead $\mathsf A_1$ fires with mark $a$, the new case $6$ of class $a$ has no idle authorized resource ($r_1,r_2$ busy), $\Mom$ fails and the evolution continues. This exhibits each class-level feature: two streams with different laws and marks, an authorization that blocks a decision ($\Mom$ is not ``some case waits and some resource is idle''), class-dependent weights, and mixed exponential/non-exponential families.
+
+\section{Scope and open items}\label{g101:sec:scope}
+\begin{itemize}
+\item \textbf{Horizon $H$ and the clipped objective.} Only the epoch reward is defined here; the horizon-$H$ objective (D-015's clipped form) and policy preservation on $\MF$ are G1-06.
+\item \textbf{Policy information.} Assumption~\ref{g101:as:obs} uses the whole observed event history; replacing it by clock + object valuation + action log on $\MF$ is G1-06 (lift of C-31).
+\item \textbf{Rules.} R1 (G1-02), R2 (G1-03), R3/R3b (G1-04), R4 and composition (G1-05) are stated on this ground model; nothing about abstraction is proved here.
+\item \textbf{Out of scope} (checklist \S1; C-44): several tasks, gateways, loops, scheduling or routing decisions, uncontrolled tasks, waits, atoms in durations, terminal objectives, joint decisions, multi-resource tasks, batching. Classes with no authorized resource are allowed; their waiting and arriving cases wait forever (initial services are authorized by Assumption~\ref{g101:as:init}). This may give epochs with $\tau=\infty$ and, for $\beta=0$ and positive weight, infinite cost, which $R\in[-\infty,0]$ admits.
+\item \textbf{BPMN+OPT Def.~1--3.} The class is checked against the paper through C-03's verbatim quotation of Def.~2 and the latency paragraph, and D-016/D-018's readings of p.~6--7, 10, 12; no further statement of the paper is relied on (C-44).
+\end{itemize}
+
+\end{document}
