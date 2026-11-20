@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "proof": "research/proofs/G1-07_necessity_served_class/main.tex",
+    "commit": "f826979 (proof uncommitted at write time)",
+    "checklist": "G1-07",
+    "date": "2026-11-20",
+    "notes": "Test 1 of G1-07 (section g107:sec:fig2): D-011 instance (lambda=1/10, mu(o1,.)=1/3,1/4, mu(o2,.)=1/5,1/6); witness of g107:def:witness with r*=o2, s=o1 = C-33 witnesses x_1 (o2 serves P1), x_2 (o2 serves P2). Values recomputed from g107:lem:epoch (closed form, not simulation); they equal c33_paper_abstraction_not_exact.json. Rates of the separating holding-time laws: assign s_j, postpone lambda+r_j."
+  },
+  "_precision": 4,
+  "assign": {
+    "p_one_waiting_x1": 0.8421052631578947,
+    "p_one_waiting_x2": 0.8333333333333334,
+    "mean_tau_x1": 1.875,
+    "mean_tau_x2": 2.0,
+    "tau_rate_x1": 0.5333333333333333,
+    "tau_rate_x2": 0.5
+  },
+  "postpone": {
+    "p_both_idle_x1": 0.6666666666666666,
+    "p_both_idle_x2": 0.625,
+    "mean_tau_x1": 3.3333333333333335,
+    "mean_tau_x2": 3.75,
+    "tau_rate_x1": 0.3,
+    "tau_rate_x2": 0.26666666666666666
+  }
+}

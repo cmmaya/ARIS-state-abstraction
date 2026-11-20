@@ -1,0 +1,347 @@
+% G1-id: G1-07   Status: checked
+% Links: C-44, C-33 (c33:def:exact, c33:lem:nec, c33:thm:main, c33:lem:laws, c33:prop:num), G1-01 (g101:def:class, g101:def:config, g101:def:dyn, g101:def:kappa, g101:def:step, g101:lem:real, g101:thm:ground), G1-02 (g102:as:names, g102:def:reads, g102:lem:image), G1-03 (g103:as:classes, g103:def:au, g103:lem:inv, g103:lem:lumpY, g103:sec:inst), G1-04 (g104:def:del, g104:def:r3, g104:lem:expborel), G1-05 (g105:def:r4, g105:lem:meas4, g105:lem:compK, g105:lem:r4K, g105:thm:r4, g105:thm:main, g105:cor:fig2), rule R2 (research/abstraction_rules.md), D-011, D-016
+% Assumptions: M in \MF (G1-01), with or without postpone, any beta >= 0; exactness in the sense of C-33 c33:def:exact (surjective state-dependent labels, no measurability of labels or kernel), on the authorized admissible configurations Y°_au of G1-03
+% Review: /proof-checker 2026-11-20, 4 Codex calls (gpt-6-astra, medium), gate PASS (PROOF_AUDIT.md).
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\input{../macros.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{N\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% local copies of G1-03--G1-05 symbols (move to macros.tex at G1 migration, README P2)
+\newcommand{\Pc}{\mathcal P}
+\newcommand{\Ya}{\mathcal Y^\circ_{\mathrm{au}}}
+\newcommand{\cnt}{\mathbf N}
+\newcommand{\pRt}{\varphi_{\mathrm{R2}}}
+\newcommand{\pR}{\psi_{\mathrm{R1}}}
+\newcommand{\pf}{\varphi_{4}}
+\newcommand{\Tf}{\Theta_{4}}
+\newcommand{\Bf}{\Theta^{\mathrm b}_{4}}
+\newcommand{\Ee}{\mathfrak E}
+% local to G1-07
+\newcommand{\Rplus}{\Rs^{+}}
+\newcommand{\pD}{\psi_{\mathrm D}}
+\newcommand{\BD}{\Theta^{\mathrm b}_{\mathrm D}}
+\newcommand{\Abar}{\bar{\mathcal A}}
+
+\title{G1-07: necessity on $\MF$. The class being served must be kept\\ exactly when a resource's duration law or weight depends on it}
+\author{ARIS project, research/proofs/G1-07\_necessity\_served\_class}
+\date{2026-11-20}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+research/checklist\_level1\_general.md (\S1 item 4, item G1-07);
+research/proofs/C-33\_paper\_abstraction\_not\_exact/main.tex (checked: Definition \texttt{c33:def:exact}, Lemma \texttt{c33:lem:nec}, Definition \texttt{c33:def:witness}, Lemma \texttt{c33:lem:laws}, Theorem \texttt{c33:thm:main}, Proposition \texttt{c33:prop:num});
+research/proofs/G1-01\_class\_ground\_smdp/main.tex (checked: Definitions \texttt{g101:def:class}, \texttt{g101:def:config}, \texttt{g101:def:dyn}, \texttt{g101:def:kappa}, \texttt{g101:def:step}, Lemma \texttt{g101:lem:real}, Theorem \texttt{g101:thm:ground}, the Fig.~2 instance \S\texttt{g101:sec:fig2});
+research/proofs/G1-02\_r1\_relevance\_slicing/main.tex (checked: Assumption \texttt{g102:as:names}, Definition \texttt{g102:def:reads}, Lemma \texttt{g102:lem:image});
+research/proofs/G1-03\_r2\_exchangeable\_resources/main.tex (checked: Assumption \texttt{g103:as:classes}, Definition \texttt{g103:def:au}, Lemma \texttt{g103:lem:inv}, Definition \texttt{g103:def:r2}, Lemma \texttt{g103:lem:lumpY}, the three-resource instance \S\texttt{g103:sec:inst});
+research/proofs/G1-04\_r3\_r3b\_class/main.tex (checked: Definitions \texttt{g104:def:del}, \texttt{g104:def:r3}, Lemma \texttt{g104:lem:expborel});
+research/proofs/G1-05\_r4\_composition\_main/main.tex (checked: Definition \texttt{g105:def:r4}, Lemmas \texttt{g105:lem:meas4}, \texttt{g105:lem:compK}, \texttt{g105:lem:r4K}, Theorems \texttt{g105:thm:r4}, \texttt{g105:thm:main}, Corollary \texttt{g105:cor:fig2});
+research/abstraction\_rules.md, rule R2 (precondition ``resources of the same type with identical cond and ptime''; the paper's $(n_{P1},n_{P2},I)$ recorded as not exact);
+research/decisions.md D-011 (generic exponential rates for Fig.~2, numeric instance), D-016 (sequential decisions, postpone optional);
+experiments/results/proofs/c33\_paper\_abstraction\_not\_exact.json (Fig.~2 numbers).
+No theorem number of an external reference is cited. Standard facts used by name: survival functions determine laws on $(0,\infty)$, right-continuity of survival functions, dominated convergence.
+Conventions: $\N=\{0,1,\dots\}$; for a law $F$ on $(0,\infty)$, $\bar F(t)=F((t,\infty))$ and $b(F)=\sup\{t\ge0:\bar F(t)>0\}\in(0,\infty]$ ($b(F)>0$ because $\bar F(0)=1$ and $\bar F$ is right-continuous).
+
+%====================================================================
+\section{Claim and status}
+
+\textbf{Claim (G1-07).} Let $M\in\MF$, with or without $\noop$, and $\beta\ge0$. Call an abstraction \emph{blind at} a resource $r$ if it does not distinguish two configurations that differ only in the class of the case $r$ is serving. Then, for each resource $r$: there is an exact abstraction (C-33's sense: any surjective state-dependent action labels, any abstract kernel) that is blind at $r$ \emph{if and only if} either every class authorized for $r$ has the same processing-time kernel at $r$ (for every attribute value) and the same cost weight, or $r$ is the only resource authorized for any class. In particular the paper-type state ``waiting counts and idle set (or idle count)'', which is blind at every resource, is never exact when some resource authorized for two classes serves them with different laws (or weights) and some other resource can work; and if no resource's law or weight depends on the class, the served class can be dropped from G1-05's exact $\varphi$, exactly.
+
+\textbf{Reading of the checklist sentence (rule R2).} The proved form of ``R2 must keep the class being served exactly when durations depend on it'' is: \emph{if at least two resources can work, the information about the class served by $r$ can be discarded entirely (an exact map blind at $r$ exists) if and only if $r$'s processing-time kernels agree across its authorized classes at every attribute value \textbf{and} those classes have equal weights; if only one resource can work, it can always be discarded.} Two parts of this differ from the checklist wording and are substantive, not notational: the weight condition (with equal laws but different weights the class must still be kept, Theorem~\ref{g107:thm:nec}(b)) and the one-resource exception (with different laws it may still be dropped, Proposition~\ref{g107:prop:one}). ``Must keep'' means ``cannot discard all of it'': the theorem does not say that every two classes must stay distinguishable (classes with equal kernels and weights at $r$ could be merged; not claimed here, \S\ref{g107:sec:scope}).
+
+Precise statements: Theorem~\ref{g107:thm:nec} (necessity), Theorem~\ref{g107:thm:suff} (dropping the class is exact), Proposition~\ref{g107:prop:one} (one working resource), Theorem~\ref{g107:thm:main} (the equivalence), Corollary~\ref{g107:cor:pipe} (after R1), Corollary~\ref{g107:cor:fig2} (Fig.~2). Tests: \S\ref{g107:sec:fig2} (Fig.~2 numbers of C-33) and \S\ref{g107:sec:inst} (G1-03's three-resource instance).
+
+\textbf{Status: PROVABLE AS STATED}, after three normalizations of the checklist wording, each stated where it is used.
+(i) The condition ``$F_{r,\kappa}\ne F_{r,\kappa'}$'' is read with attributes, $F_r(\kappa,\xi;\cdot)\ne F_r(\kappa',\xi;\cdot)$ for some $\xi$, and extended by the weight: the accrual rate $\nw$ reads the class of a busy case through $w_\kappa$ (G1-01 Definition \texttt{g101:def:config}), so a class-dependent weight also forces the class to be kept (Theorem~\ref{g107:thm:nec}(b)).
+(ii) Necessity needs a second resource that can work: if $r$ is the only resource authorized for any class, $r$ is idle at every decision configuration, and blindness at $r$ costs nothing (Proposition~\ref{g107:prop:one}).
+(iii) The abstractions covered are all maps blind at $r$, not only functions of (waiting counts, idle set): they may keep labels, attributes, ages, elapsed times and stream clocks. This is stronger than C-33's ``paper-type'' class; in exchange the proof separates the witnesses by the law of the holding time $\tau$ (and of $(\tau,R)$), not by the next abstract state alone, so C-33's next-state-only strengthening is not lifted (Remark~\ref{g107:rem:nextstate}). Necessity is stated for all authorized admissible configurations, as C-33's Theorem \texttt{c33:thm:main} is; the witness is not shown to be reachable on a general $M$ (open item, \S\ref{g107:sec:scope}).
+
+%====================================================================
+\section{Setting and definitions}\label{g107:sec:def}
+
+Fix $M=\big(\Kc,\Xi,\Js,(F_{\mathsf A}^j,\mu_j)_j,\Rs,\auth,(F_r)_r,(w_\kappa)_\kappa\big)\in\MF$ (G1-01 Definition \texttt{g101:def:class}) with its ground objects: configurations $\mathcal Y\supseteq\mathcal Y^\circ$, $\Mom$, $A(x)$, $\Delta$, $\kappa_M$, $\nw$, the one-step law $P_M(\cdot\mid x,a)$ and $P^{\mathrm{tri}}_M$ (G1-01 Definitions \texttt{g101:def:config}--\texttt{g101:def:step}), and G1-03's authorized admissible set $\Ya$ (Definition \texttt{g103:def:au}). For $r\in\Rs$ let $\Kc_r=\{\kappa:(r,\kappa)\in\auth\}$ and
+\[
+\Rplus=\{r\in\Rs:\Kc_r\neq\emptyset\}\qquad\text{(resources that can work).}
+\]
+A resource $r\notin\Rplus$ is idle in every $y\in\Ya$ (a busy status of $r$ would be unauthorized).
+
+\begin{definition}[Class-uniform resources]\label{g107:def:H}
+A resource $r$ satisfies \textup{(H$_r$)} if for all $\kappa,\kappa'\in\Kc_r$: $F_r(\kappa,\xi;\cdot)=F_r(\kappa',\xi;\cdot)$ for every $\xi\in\Xi$, and $w_\kappa=w_{\kappa'}$. (Vacuous if $|\Kc_r|\le1$.) For a partition $\Pc$ satisfying G1-03 Assumption \texttt{g103:as:classes}, all members of a class $\rho$ have the same $\Kc_r=:\Kc_\rho$ and the same kernels on it, so (H$_r$) holds for one member iff for all; write (H$_\rho$).
+\end{definition}
+
+\begin{definition}[Blind abstractions]\label{g107:def:blind}
+For $y\in\Ya$ with $B_r=(c,\kappa,\xi,\alpha,\sigma)$ and $\kappa'\in\Kc_r$, let $y[r\!:\!\kappa']$ be $y$ with $B_r$ replaced by $(c,\kappa',\xi,\alpha,\sigma)$. A map $\zeta$ on $\Ya$ is \emph{blind at $r$} if $\zeta(y)=\zeta(y[r\!:\!\kappa'])$ whenever $y$ and $y[r\!:\!\kappa']$ both lie in $\Ya$ (the second may fail admissibility). It is \emph{blind} if it is blind at every $r\in\Rs$.
+\end{definition}
+Examples. The paper's $\tilde s=(n_\kappa)_{\kappa\in\Kc}\times\{\text{idle set}\}$, its count reading, and every paper-type map of C-33 (Definition \texttt{c33:def:paper}) are blind: they read busy resources only through busy/idle. G1-03's $\pRt$ is not blind at any $r$ with $|\Kc_r|\ge2$ (the atom of $B_r$ in $\beta_{\rho(r)}$ carries $\kappa$). The map $\pD\circ\pf$ of Definition~\ref{g107:def:D} is blind at every member of the classes in $\Pc'$.
+
+\begin{definition}[Exactness with action relabelling; form of C-33 \texttt{c33:def:exact}]\label{g107:def:exact}
+Let $(\mathsf Z,\mathcal Z)$ be a measurable space and $\zeta:\Ya\to\mathsf Z$ a measurable map; adjoin a point $\dead$ to $\mathsf Z$ (with $\{\dead\}$ measurable) and set $\zeta(\dead)=\dead$, and extend $\zeta$ to $\mathcal Y^\circ$ by a fixed value off $\Ya$. For $x\in\Ya$ with $\Mom(x)$ and $a\in A(x)$, $X'\in\Ya\cup\{\dead\}$ $P_M(\cdot\mid x,a)$-a.s.\ (G1-03 Lemma \texttt{g103:lem:inv}(b),(c)), so the law of $(\zeta(X'),\tau,R)$ on $(\mathsf Z\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ does not depend on the extension; write $P^{\zeta}_M(\cdot\mid x,a)$ for it. $\zeta$ is \emph{exact} if there are a set $\mathcal A^\sharp$; for each $z\in\zeta(\{x\in\Ya:\Mom(x)\})$ a set $\Abar(z)\subseteq\mathcal A^\sharp$; for each $x\in\Ya$ with $\Mom(x)$ a map $g_x$ from $A(x)$ \emph{onto} $\Abar(\zeta(x))$; and for each such $z$ and $\bar a\in\Abar(z)$ a probability measure $Q(\cdot\mid z,\bar a)$, such that
+\[
+P^{\zeta}_M(\cdot\mid x,a)=Q\big(\cdot\mid\zeta(x),g_x(a)\big)\qquad\text{for all }x\in\Ya,\ \Mom(x),\ a\in A(x).\tag{E}
+\]
+\end{definition}
+As in C-33, no measurability is required of $x\mapsto g_x$ or of $Q$ in its parameters, and $\Mom$ need not be a function of $\zeta$; both make non-existence statements stronger. Every map satisfying (K) on $\Ya$ in G1-05's sense (with its kernel from G1-03 Lemma \texttt{g103:lem:lumpY}) is exact in this sense.
+
+%====================================================================
+\section{Strategy and dependency map}
+
+\textbf{Necessity.} Exactness forces two decision configurations with the same image to have the same \emph{set} of one-step laws (Lemma~\ref{g107:lem:nec}, C-33's argument). Build two configurations $x_1,x_2$ that differ only in the class served by $r^\ast$ (so every map blind at $r^\ast$ identifies them), in which every resource that can work, except one idle resource $s$, is busy, and the queue contains, for every working resource, a case it may serve, with a spare. Then every action leads to an epoch that ends at the first departure (or, after $\noop$, at the first departure or the first arrival that $s$ may serve), and the holding time is a minimum of independent residuals (Lemma~\ref{g107:lem:epoch}). If $r^\ast$'s laws differ, choose its elapsed time so that its residual laws differ at small times (Lemma~\ref{g107:lem:sep}), and compare the finite sets of holding-time laws (Lemma~\ref{g107:lem:prod}). If only the weights differ, $(\tau,R)$ at $x_2$ is a fixed shift of $(\tau,R)$ at $x_1$, and a finite set of laws cannot be invariant under a non-trivial shift (Lemma~\ref{g107:lem:shift}).
+
+\textbf{Sufficiency.} Dropping the class from the busy atoms of G1-05's $\pf$ is one more Lemma~C step (G1-05 Lemma \texttt{g105:lem:compK}): under (H$_\rho$) the race factors, the cost rate, the masks and the post-action map do not read the dropped class.
+
+\textbf{Dependency map.}
+\begin{enumerate}
+\item Lemma~\ref{g107:lem:nec}: Definition~\ref{g107:def:exact}.
+\item Lemma~\ref{g107:lem:sep}: properties of survival functions only.
+\item Lemma~\ref{g107:lem:prod}, Lemma~\ref{g107:lem:shift}: elementary; dominated convergence.
+\item Lemma~\ref{g107:lem:epoch}: G1-01 Definitions \texttt{g101:def:dyn}, \texttt{g101:def:step}, Lemma \texttt{g101:lem:real}(b),(c); Definition~\ref{g107:def:witness}.
+\item Theorem~\ref{g107:thm:nec}: Lemmas~\ref{g107:lem:nec}--\ref{g107:lem:epoch}.
+\item Theorem~\ref{g107:thm:suff}: G1-05 Theorem \texttt{g105:thm:r4}, Lemmas \texttt{g105:lem:compK}, \texttt{g105:lem:meas4}, the proof of Lemma \texttt{g105:lem:r4K}; G1-03 Lemma \texttt{g103:lem:lumpY}; G1-01 Theorem \texttt{g101:thm:ground}.
+\item Proposition~\ref{g107:prop:one}: G1-05 Theorem \texttt{g105:thm:r4}.
+\item Theorem~\ref{g107:thm:main}: Theorems~\ref{g107:thm:nec}, \ref{g107:thm:suff}, Proposition~\ref{g107:prop:one}.
+\item Corollary~\ref{g107:cor:pipe}: Theorem~\ref{g107:thm:suff} for $M^{\mathrm R}$, G1-02 Lemma \texttt{g102:lem:image}, G1-05 Theorem \texttt{g105:thm:main} (its proof, Step 4).
+\item Corollary~\ref{g107:cor:fig2}: Theorems~\ref{g107:thm:nec}, \ref{g107:thm:suff}, Corollary~\ref{g107:cor:pipe}, G1-05 Corollary \texttt{g105:cor:fig2}.
+\end{enumerate}
+
+%====================================================================
+\section{Necessity}\label{g107:sec:nec}
+
+\begin{lemma}[Exactness equalizes the sets of one-step laws; form of C-33 \texttt{c33:lem:nec}]\label{g107:lem:nec}
+Let $\zeta$ be exact. For $x\in\Ya$ with $\Mom(x)$ let $\mathfrak L(x)=\{P^\zeta_M(\cdot\mid x,a):a\in A(x)\}$. If $x,x'\in\Ya$, $\Mom(x)$, $\Mom(x')$ and $\zeta(x)=\zeta(x')$, then $\mathfrak L(x)=\mathfrak L(x')$; hence the sets of $\tau$-marginals, and of $(\tau,R)$-marginals, of $\mathfrak L(x)$ and $\mathfrak L(x')$ coincide.
+\end{lemma}
+\begin{proof}
+Let $z=\zeta(x)=\zeta(x')$ and $a\in A(x)$. Then $g_x(a)\in\Abar(z)$, and since $g_{x'}$ maps $A(x')$ onto $\Abar(z)$ there is $a'\in A(x')$ with $g_{x'}(a')=g_x(a)$. By (E) at $(x,a)$ and $(x',a')$ both laws equal $Q(\cdot\mid z,g_x(a))$. So $\mathfrak L(x)\subseteq\mathfrak L(x')$, and by symmetry equality. Marginals of equal sets of laws form equal sets.
+\end{proof}
+
+\begin{lemma}[Residual laws separate at small times]\label{g107:lem:sep}
+Let $H_1\ne H_2$ be laws on $(0,\infty)$ without atoms, and $\varepsilon>0$. Then there are $\sigma^\ast\ge0$ and $t^\ast\in(0,\varepsilon)$ with $\bar H_1(\sigma^\ast)>0$, $\bar H_2(\sigma^\ast)>0$ and
+\[
+\frac{\bar H_1(\sigma^\ast+t^\ast)}{\bar H_1(\sigma^\ast)}\neq\frac{\bar H_2(\sigma^\ast+t^\ast)}{\bar H_2(\sigma^\ast)},\qquad\text{i.e.}\qquad \overline{H_1^{[\sigma^\ast]}}(t^\ast)\ne\overline{H_2^{[\sigma^\ast]}}(t^\ast).
+\]
+\end{lemma}
+\begin{proof}
+Suppose not: for every $\sigma$ with $\bar H_1(\sigma)\bar H_2(\sigma)>0$ and every $t\in(0,\varepsilon)$ the two ratios agree. Let $b_j=b(H_j)$ and $b=\min(b_1,b_2)$; for $u<b$, $\bar H_1(u)\bar H_2(u)>0$.
+\emph{Step 1: $\bar H_1=\bar H_2$ on $[0,b)$.} Let $u_k=k\varepsilon/2$. We show by induction that $\bar H_1=\bar H_2$ on $[0,u_k+\varepsilon)\cap[0,b)$ for every $k$ with $u_k<b$. For $k=0$: $\bar H_j(0)=1$, and the hypothesis at $\sigma=0$ gives $\bar H_1(t)=\bar H_2(t)$ for $t\in(0,\varepsilon)$. If the claim holds for $k$ and $u_{k+1}<b$, then $u_{k+1}<u_k+\varepsilon$, so $\bar H_1(u_{k+1})=\bar H_2(u_{k+1})>0$, and the hypothesis at $\sigma=u_{k+1}$ gives $\bar H_1(u_{k+1}+t)=\bar H_2(u_{k+1}+t)$ for $t\in(0,\varepsilon)$. Every $v<b$ satisfies $v<u_k+\varepsilon$ for the largest $k$ with $u_k\le v$ (and $u_k<b$).
+\emph{Step 2: $b_1=b_2$.} If $b_1<b_2$, then $b=b_1<\infty$ and, by Step 1, $\bar H_2(t)=\bar H_1(t)$ for $t<b_1$. As $t\uparrow b_1$, $\bar H_1(t)\to H_1([b_1,\infty))=H_1(\{b_1\})+\bar H_1(b_1)=0$ ($H_1$ has no atoms; $\bar H_1(b_1)=0$ by right-continuity, since $\bar H_1=0$ on $(b_1,\infty)$). Hence $\bar H_2(t)\to0$ as $t\uparrow b_1$, while $\bar H_2(t)\ge\bar H_2(b_1)>0$ for $t<b_1$ because $b_1<b_2$. Contradiction; $b_2<b_1$ is symmetric.
+\emph{Step 3.} So $b_1=b_2=b$, $\bar H_1=\bar H_2$ on $[0,b)$, and if $b<\infty$ both vanish on $[b,\infty)$ (right-continuity as in Step 2). Survival functions on $[0,\infty)$ determine laws on $(0,\infty)$, so $H_1=H_2$, a contradiction. The second form of the display is C-03 Definition \texttt{c03:def:resid}: $\overline{H^{[\sigma]}}(t)=\bar H(\sigma+t)/\bar H(\sigma)$.
+\end{proof}
+
+\begin{lemma}[Products separate finite sets of survival functions]\label{g107:lem:prod}
+Let $m\ge1$, $S_1,S_2,f_1,\dots,f_m:[0,\infty)\to[0,1]$ be non-increasing, $t^\ast>0$, $f_i(t^\ast)>0$ for all $i$, and $S_1(t^\ast)\ne S_2(t^\ast)$. Then $\{S_1f_i:i\le m\}\ne\{S_2f_i:i\le m\}$ as sets of functions.
+\end{lemma}
+\begin{proof}
+Suppose the sets are equal. If one of $S_1(t^\ast),S_2(t^\ast)$ is $0$, say $S_2(t^\ast)=0<S_1(t^\ast)$, then every $S_2f_i$ vanishes at $t^\ast$ while $S_1f_1(t^\ast)>0$, so $S_1f_1$ is not in the second set. Otherwise $S_1,S_2,f_i$ are positive on $I=[0,t^\ast]$ (non-increasing). Restrict all functions to $I$; the restricted sets are still equal. Let $\mathcal F$ be the set of distinct restrictions $f_i|_I$. Multiplication by $S_j|_I>0$ is injective on functions on $I$, so $f\mapsto S_1f$ is a bijection of $\mathcal F$ onto $S_1\mathcal F=S_2\mathcal F$, and $\pi=(S_2\cdot)^{-1}\circ(S_1\cdot)$ is a bijection of $\mathcal F$ with $S_1f=S_2\pi(f)$ on $I$. Evaluating at $t^\ast$ and multiplying over $f\in\mathcal F$: $S_1(t^\ast)^{|\mathcal F|}P=S_2(t^\ast)^{|\mathcal F|}P$ with $P=\prod_{f\in\mathcal F}f(t^\ast)>0$, hence $S_1(t^\ast)=S_2(t^\ast)$ (both positive), a contradiction.
+\end{proof}
+
+\begin{lemma}[No finite set of laws is invariant under a non-trivial shift]\label{g107:lem:shift}
+Let $h:(0,\infty)\to(0,\infty)$ be Borel, $d\ne0$, and $T_d(t,u)=(t,u-d\,h(t))$ on $(0,\infty)\times\R$, a Borel bijection with Borel inverse $T_{-d}$. If $\mathfrak S$ is a finite non-empty set of probability measures on $(0,\infty)\times\R$, then $T_{d\#}\mathfrak S\neq\mathfrak S$.
+\end{lemma}
+\begin{proof}
+Suppose $T_{d\#}\mathfrak S=\mathfrak S$. $T_{d\#}$ is injective on measures (it has inverse $T_{-d\#}$), so it permutes the finite set $\mathfrak S$, and with $q=|\mathfrak S|!$, $(T_{d\#})^q=T_{qd\#}$ fixes every $\nu\in\mathfrak S$; hence $\nu=T_{nqd\#}\nu$ for all $n\in\N$. For $K>0$ let $B_K=(0,\infty)\times[-K,K]$. Then $\nu(B_K)=\nu(T_{nqd}^{-1}B_K)=\int\mathbf 1\{|u-nqd\,h(t)|\le K\}\,\nu(dt\,du)$. For each $(t,u)$, $|nqd\,h(t)|\to\infty$, so the integrand tends to $0$; by dominated convergence $\nu(B_K)=0$. Letting $K\to\infty$, $\nu((0,\infty)\times\R)=0$, contradicting $\nu$ being a probability measure on that space.
+\end{proof}
+
+\begin{definition}[Witness configurations]\label{g107:def:witness}
+Assume $r^\ast\in\Rs$, $\kappa_1\ne\kappa_2$ in $\Kc_{r^\ast}$, $\xi^\ast\in\Xi$, $\sigma^\ast\ge0$ with $\bar F_{r^\ast}(\kappa_j,\xi^\ast;\sigma^\ast)>0$ for $j=1,2$, and $s\in\Rplus\setminus\{r^\ast\}$. Fix $\xi_0\in\Xi$ and, for each $r\in\Rplus$, a class $\kappa(r)\in\Kc_r$ with $\kappa(r^\ast)=\kappa_1$; let $K_Q=\{\kappa(r):r\in\Rplus\}$ and $K_s=\Kc_s$. For $j\in\{1,2\}$, $x_j=(W,B^{(j)},e,m)$ is:
+\begin{itemize}
+\item $W$: for each $\kappa\in K_Q$ two waiting cases of class $\kappa$, attribute $\xi_0$, age $0$; labels $1,\dots,L$ with $L=2|K_Q|$, listed in label order;
+\item $B^{(j)}_{r^\ast}=(L+1,\kappa_j,\xi^\ast,\sigma^\ast,\sigma^\ast)$; for $r\in\Rplus\setminus\{r^\ast,s\}$, $B^{(j)}_r=(c_r,\kappa(r),\xi_0,0,0)$ with distinct labels $c_r\in\{L+2,\dots\}$; $B_s=\idle$; $B_r=\idle$ for $r\notin\Rplus$;
+\item $e_j=0$ for all streams; $m=L+|\Rplus|-1$.
+\end{itemize}
+\end{definition}
+So $x_2=x_1[r^\ast\!:\!\kappa_2]$. Both lie in $\Ya$: labels are distinct in $\{1,\dots,m\}$; every busy pair is authorized; every running clock has positive survival at its elapsed time ($\bar F(0)=1$, and the hypothesis on $\sigma^\ast$). $\Mom(x_j)$ holds: $s$ is idle and the queue contains cases of class $\kappa(s)\in K_s$. The idle resources are $s$ and $\Rs\setminus\Rplus$, so
+\[
+A(x_1)=A(x_2)=\{(c,s):c\le L,\ \kappa_c\in K_s\}\ \ (\cup\{\noop\}\text{ in the variant with postpone}),
+\]
+the same set of actions (same labels, same idle resource, same classes).
+
+\begin{lemma}[The epochs from the witnesses]\label{g107:lem:epoch}
+In the setting of Definition~\ref{g107:def:witness}, fix $j\in\{1,2\}$ and $a\in A(x_j)$, let $y=\Delta(x_j,a)$, and realize the evolution from $y$ by the clock construction of G1-01 Lemma \texttt{g101:lem:real}(b): independent residuals $\varrho_i$ of the clocks $i\in\mathcal C(y)$, with laws $F_i(y)^{[a_i(y)]}$, and fresh innovations independent of them. Put
+\[
+S_j(t)=\overline{F_{r^\ast}(\kappa_j,\xi^\ast;\cdot)^{[\sigma^\ast]}}(t)\prod_{r\in\Rplus\setminus\{r^\ast,s\}}\bar F_r(\kappa(r),\xi_0;t),\qquad \Phi_\kappa(t)=\bar F_s(\kappa,\xi_0;t),\qquad \Psi(t)=\prod_{i\in\Js}\bar F^i_{\mathsf A}(t).
+\]
+\begin{enumerate}[label=(\alph*)]
+\item If $a=(c,s)$: the step is not immediate, $\tau=\min_{r\in\Rplus}\varrho_r$ (with $\varrho_s$ the service of $c$ just started at $s$, law $F_s(\kappa_c,\xi_0;\cdot)$), and $\Pr(\tau>t)=S_j(t)\,\Phi_{\kappa_c}(t)$ for $t\ge0$.
+\item If $a=\noop$: $N=1$, $\tau$ is the first event time $\min\big(\min_{r\in\Rplus\setminus\{s\}}\varrho_r,\ \min_{i\in\Js}\varrho_{\mathsf A_i}\big)$, and $\Pr(\tau>t)=S_j(t)\,\Psi(t)$.
+\item In both cases, a.s.: $0<\tau<\infty$; $r^\ast$ is busy on $[0,\tau)$ with the case it serves in $x_j$; and $R=-\int_0^\tau e^{-\beta u}\nw(Y(u))\,du\in(-\infty,0]$.
+\item If $F_{r^\ast}(\kappa_1,\xi^\ast;\cdot)=F_{r^\ast}(\kappa_2,\xi^\ast;\cdot)$, then for each $a\in A(x_1)=A(x_2)$ the laws of $(\tau,R)$ under $P_M(\cdot\mid x_1,a)$ and $P_M(\cdot\mid x_2,a)$, both carried by $(0,\infty)\times\R$, satisfy $\Law_2(\tau,R)=T_{d\#}\Law_1(\tau,R)$ with $d=w_{\kappa_2}-w_{\kappa_1}$, $h=h_\beta$, $h_\beta(t)=\int_0^te^{-\beta u}\,du$, and $T_d$ of Lemma~\ref{g107:lem:shift}.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In the non-immediate case $P_M(\cdot\mid x_j,a)$ is the law of the evolution from $y$ stopped at $N=\inf\{i\ge1:\Mom(Y_i)\}$ (G1-01 Definition \texttt{g101:def:step}), and the clock construction has the law of the evolution (G1-01 Lemma \texttt{g101:lem:real}(b)); so it suffices to argue in the clock construction. Inside the evolution there are no decisions: no service starts and no case leaves the queue, so the queue only grows, and each resource busy in $y$ stays busy with its case until its residual elapses and is then idle for the rest of the evolution; departure times are the residuals $\varrho_r$, a.s.\ pairwise distinct and distinct from the arrival times (independent laws without atoms; C-03 Lemma \texttt{c03:lem:race}). The queue of $x_j$ contains two cases of class $\kappa(r)\in\Kc_r$ for each $r\in\Rplus$, and an assignment removes one case; hence
+\[
+(\ast)\qquad\text{at every point of the evolution from }y\text{ and for every }r\in\Rplus,\ \text{some waiting case has a class in }\Kc_r .
+\]
+(a) In $y$ every $r\in\Rplus$ is busy and the idle resources are those of $\Rs\setminus\Rplus$, authorized for no class; so $\Mom(y)$ fails and the step is not immediate. Before the first departure the idle set is still $\Rs\setminus\Rplus$, so $\Mom$ fails after every arrival. At the first departure, of some $r\in\Rplus$, $r$ is idle and $\Mom$ holds by $(\ast)$. So $N$ is the index of the first departure and $\tau=\min_{r\in\Rplus}\varrho_r$. The residual laws are $F_r(\kappa(r),\xi_0;\cdot)^{[0]}=F_r(\kappa(r),\xi_0;\cdot)$ for $r\in\Rplus\setminus\{r^\ast,s\}$, $F_{r^\ast}(\kappa_j,\xi^\ast;\cdot)^{[\sigma^\ast]}$ for $r^\ast$, $F_s(\kappa_c,\xi_0;\cdot)$ for $s$; by independence $\Pr(\tau>t)=\prod_{r\in\Rplus}\Pr(\varrho_r>t)=S_j(t)\Phi_{\kappa_c}(t)$.
+(b) $a=\noop$: $y=x_j$, the step is not immediate (Definition \texttt{g101:def:step}), and $N=\inf\{i\ge1:\Mom(Y_i)\}$. After the first event, $s$ is still idle (no service starts) and by $(\ast)$ some waiting case has class $\kappa(s)\in\Kc_s$; so $\Mom(Y_1)$ holds and $N=1$, $\tau=E_1$, the first event time. The running clocks of $x_j$ are the streams (elapsed $0$, residual law $F^i_{\mathsf A}$) and the busy resources $\Rplus\setminus\{s\}$; by independence $\Pr(\tau>t)=\prod_{r\in\Rplus\setminus\{s\}}\Pr(\varrho_r>t)\prod_i\Pr(\varrho_{\mathsf A_i}>t)=S_j(t)\Psi(t)$.
+(c) In both cases $\tau$ is the minimum of finitely many independent residuals with laws on $(0,\infty)$ (C-03 Definition \texttt{c03:def:resid}: $F^{[a]}$ is carried by $(0,\infty)$), so $\tau>0$ a.s., and $\tau\le\varrho_{r^\ast}<\infty$. $r^\ast$ departs exactly at $\varrho_{r^\ast}\ge\tau$, so it is busy with its case on $[0,\tau)$. On the non-explosion event (probability one, Lemma \texttt{g101:lem:real}(c)) the reward series equals $-\int_0^\tau e^{-\beta u}\nw(Y(u))\,du$ (Definition \texttt{g101:def:step}); $[0,\tau]$ contains finitely many events and $\nw$ is finite on each configuration, so $R\in(-\infty,0]$.
+(d) Build both evolutions on one probability space from the same variables: $\Delta(x_2,a)=\Delta(x_1,a)[r^\ast\!:\!\kappa_2]$ ($\Delta$ does not touch $B_{r^\ast}$), the two configurations have the same running clocks with the same elapsed times, and the residual law of $r^\ast$ is the same in both by hypothesis; so one family of residuals and innovations has the law required by Lemma \texttt{g101:lem:real}(b) for both starting points. By induction on the event index, the post-event configurations satisfy $Y^{(2)}_i=Y^{(1)}_i[r^\ast\!:\!\kappa_2]$ while $r^\ast$ is busy, and $Y^{(2)}_i=Y^{(1)}_i$ after its departure: the flow, $\mathrm{arr}_{i'}$ and $\mathrm{dep}(\cdot,r)$ for $r\ne r^\ast$ commute with changing the class in $B_{r^\ast}$, $\mathrm{dep}(\cdot,r^\ast)$ erases it, and the next event is decided by the common residuals. $\Mom$ reads the classes of waiting cases and the idle set only (G1-01 Definition \texttt{g101:def:config}), so $\Mom(Y^{(2)}_i)=\Mom(Y^{(1)}_i)$, the two stopping indices coincide and $\tau^{(2)}=\tau^{(1)}=\tau$. On $[0,\tau)$, $r^\ast$ is busy by (c), and $\nw$ differs exactly by the weight of its case: $\nw(Y^{(2)}(u))=\nw(Y^{(1)}(u))+d$. Hence, a.s., $R^{(2)}=R^{(1)}-d\,h_\beta(\tau)$, i.e.\ $(\tau,R^{(2)})=T_d(\tau,R^{(1)})$, with $(\tau,R^{(1)})\in(0,\infty)\times\R$ by (c). Each evolution has its own law (Lemma \texttt{g101:lem:real}(b)), so $\Law_2(\tau,R)=T_{d\#}\Law_1(\tau,R)$.
+\end{proof}
+
+\begin{theorem}[G1-07 (A): necessity]\label{g107:thm:nec}
+Let $M\in\MF$, with or without $\noop$, and $\beta\ge0$. Let $r^\ast\in\Rs$ violate \textup{(H$_{r^\ast}$)}, i.e.\ there are $\kappa_1\ne\kappa_2$ in $\Kc_{r^\ast}$ with
+\begin{enumerate}[label=(\alph*)]
+\item $F_{r^\ast}(\kappa_1,\xi^\ast;\cdot)\ne F_{r^\ast}(\kappa_2,\xi^\ast;\cdot)$ for some $\xi^\ast\in\Xi$, or
+\item $w_{\kappa_1}\ne w_{\kappa_2}$,
+\end{enumerate}
+and assume some $s\in\Rplus\setminus\{r^\ast\}$ exists. Then no map $\zeta$ on $\Ya$ that is blind at $r^\ast$ is exact (Definition~\ref{g107:def:exact}): there is no abstract action set, no family of state-dependent surjective action maps and no abstract kernel reproducing the law of $(\zeta(X'),\tau,R)$ for every ground pair. In case (a) already the law of $\tau$ separates two ground decision configurations with the same image.
+\end{theorem}
+\begin{proof}
+Suppose $\zeta$ is blind at $r^\ast$ and exact. Fix $\xi_0$ and $\kappa(r)$ as in Definition~\ref{g107:def:witness}.
+
+\emph{Case (a).} Let $H_j=F_{r^\ast}(\kappa_j,\xi^\ast;\cdot)$, laws on $(0,\infty)$ without atoms (G1-01 Definition \texttt{g101:def:class}(iv)), $H_1\ne H_2$. Let $\varepsilon>0$ be the minimum of $1$ and of the numbers $b(F)$ over the finite list of laws: $F_r(\kappa(r),\xi_0;\cdot)$ for $r\in\Rplus\setminus\{r^\ast,s\}$; $F_s(\kappa,\xi_0;\cdot)$ for $\kappa\in K_Q\cap K_s$; $F^i_{\mathsf A}$ for $i\in\Js$. Lemma~\ref{g107:lem:sep} gives $\sigma^\ast$ with $\bar H_1(\sigma^\ast)\bar H_2(\sigma^\ast)>0$ and $t^\ast\in(0,\varepsilon)$ with $\overline{H_1^{[\sigma^\ast]}}(t^\ast)\ne\overline{H_2^{[\sigma^\ast]}}(t^\ast)$. Build $x_1,x_2$ by Definition~\ref{g107:def:witness} with these $\xi^\ast,\sigma^\ast$. Then $x_2=x_1[r^\ast\!:\!\kappa_2]$, both in $\Ya$ with $\Mom$, so $\zeta(x_1)=\zeta(x_2)$, and Lemma~\ref{g107:lem:nec} says that the sets of $\tau$-laws at $x_1$ and $x_2$ coincide. Laws on $[0,\infty]$ of a variable that is a.s.\ finite are determined by, and determine, their survival functions, so the sets of survival functions coincide. By Lemma~\ref{g107:lem:epoch}(a),(b) these sets are $\{S_jf:f\in\mathcal F_0\}$, $j=1,2$, with $\mathcal F_0=\{\Phi_\kappa:\kappa\in K_Q\cap K_s\}$, plus $\Psi$ in the variant with postpone. $\mathcal F_0\ne\emptyset$ since $\kappa(s)\in K_Q\cap K_s$. Every $f\in\mathcal F_0\cup\{\Psi\}$ is non-increasing with values in $[0,1]$ and $f(t^\ast)>0$, because $t^\ast<\varepsilon\le b(F)$ for each law $F$ entering it. And $S_j(t^\ast)=\overline{H_j^{[\sigma^\ast]}}(t^\ast)\cdot P$ with $P=\prod_{r\in\Rplus\setminus\{r^\ast,s\}}\bar F_r(\kappa(r),\xi_0;t^\ast)>0$ for the same reason, so $S_1(t^\ast)\ne S_2(t^\ast)$. Lemma~\ref{g107:lem:prod} says the two sets differ: a contradiction.
+
+\emph{Case (b), with (a) failing.} Then $F_{r^\ast}(\kappa_1,\xi;\cdot)=F_{r^\ast}(\kappa_2,\xi;\cdot)$ for every $\xi$; take any $\xi^\ast$ and $\sigma^\ast=0$, and build $x_1,x_2$ as before. By Lemma~\ref{g107:lem:nec} the sets $\mathfrak S_j$ of $(\tau,R)$-laws at $x_j$ coincide; by Lemma~\ref{g107:lem:epoch}(c) they are finite non-empty sets of probability measures on $(0,\infty)\times\R$ (one law per action of the finite set $A(x_j)$), and by Lemma~\ref{g107:lem:epoch}(d), $\mathfrak S_2=T_{d\#}\mathfrak S_1$ with $d=w_{\kappa_2}-w_{\kappa_1}\ne0$ and $h_\beta>0$ on $(0,\infty)$. This contradicts Lemma~\ref{g107:lem:shift}.
+
+Neither case used $\beta$ beyond $h_\beta>0$, and both hold with or without $\noop$.
+\end{proof}
+
+\begin{remark}[What is not lifted from C-33]\label{g107:rem:nextstate}
+C-33 Theorem \texttt{c33:thm:main} shows on Fig.~2 that a paper-type map fails already for the law of the next abstract state alone. That cannot hold for every blind map: on Fig.~2 (C-01's exponential model, where from every decision configuration a next decision occurs a.s., so $X'\ne\dead$ a.s.) a map constant on $\Ya$ is blind and its next-state law is the point mass at that constant, trivially exact. (On a general $M$ even a map constant on $\Ya$ still separates $\dead$ from $\Ya$, since $\zeta(\dead)=\dead$, so this example needs a model in which $X'\ne\dead$ a.s.) The next-state form needs $\zeta$ to reveal the queue length or the idle count (C-33's $\ell,\iota$); its class-level form is not claimed (\S\ref{g107:sec:scope}). Theorem~\ref{g107:thm:nec} uses the holding time (case (a)) and the pair (holding time, reward) (case (b)), which every exact map must reproduce whatever it keeps.
+\end{remark}
+
+%====================================================================
+\section{Sufficiency: dropping the served class}\label{g107:sec:suff}
+
+Fix a partition $\Pc$ satisfying G1-03 Assumption \texttt{g103:as:classes} and a deletion set $\Ee=(\Ee_{\mathsf A},(E_{\rho,\kappa}))$ (G1-04 Definition \texttt{g104:def:del}), and use G1-05's $\pf=\psi_{\mathrm{R4}}\circ\varphi_3$ on $\Ya$, its space $\mathcal Z_4$, labels $\ell_4$, masks $\bar M_4,\bar A_4,\bar\Gamma_4$, post-action map $\bar\Delta_4$ with $\eta^4_\rho$, cost rate $\bar n_4$ and kernel $\bar\kappa_4$ (Definition \texttt{g105:def:r4}, Lemma \texttt{g105:lem:r4K}, Theorem \texttt{g105:thm:r4}), with race factors $G^4_{\rho,b_4}$, flow $\bar\theta^4_s$ and event maps $\overline{\mathrm{arr}}^4_j,\overline{\mathrm{dep}}^4$ from the proof of Lemma \texttt{g105:lem:r4K}.
+
+\begin{definition}[Class drop]\label{g107:def:D}
+Let $\Pc'\subseteq\Pc$ be a set of classes such that, for each $\rho\in\Pc'$, \textup{(H$_\rho$)} holds and $E_{\rho,\kappa}=E_{\rho,\kappa'}=:E_\rho$ for all $\kappa,\kappa'\in\Kc_\rho$ (\emph{$\Ee$ class-uniform on $\Pc'$}). For $\rho\in\Pc'$ with $\Kc_\rho\ne\emptyset$ write $F_\rho(\xi;\cdot)$ for the common kernel $F_\rho(\kappa,\xi;\cdot)$, $\kappa\in\Kc_\rho$, and $v_\rho$ for the common weight; for $\rho\in\Pc'$ with $\Kc_\rho=\emptyset$ put $v_\rho=0$ and $E_\rho=\emptyset$ (such a class is idle in $\Ya$, and $F_\rho$, $E_\rho$ are never evaluated for it). Put $\BD=\Xi\times(\Rp\cup\{\del\})$ and $\mathrm d(\kappa,\xi,\varsigma)=(\xi,\varsigma)$. On $\mathcal Z^{\mathrm{amb}}_4=\cnt(\Tf)\times\prod_\rho\cnt(\Bf)\times(\Rp\cup\{\del\})^{\Js}$ let
+\[
+\pD\big(\omega_4,(\beta^4_\rho)_\rho,e^\star\big)=\big(\omega_4,(\beta^{\mathrm D}_\rho)_\rho,e^\star\big),\qquad \beta^{\mathrm D}_\rho=\mathrm d_\#\beta^4_\rho\ (\rho\in\Pc'),\quad \beta^{\mathrm D}_\rho=\beta^4_\rho\ (\rho\notin\Pc').
+\]
+$\mathcal Z_{\mathrm D}$ is the set of such triples whose $\omega_4$, $e^\star$ and $\beta^{\mathrm D}_\rho$, $\rho\notin\Pc'$, satisfy the conditions of $\mathcal Z_4$, and for $\rho\in\Pc'$: $|\beta^{\mathrm D}_\rho|\le|\rho|$; $\beta^{\mathrm D}_\rho=0$ if $\Kc_\rho=\emptyset$; if $\Kc_\rho\ne\emptyset$, every atom $(\xi,\varsigma)$ has $\varsigma=\del$ iff $\xi\in E_\rho$, and $\bar F_\rho(\xi;\varsigma)>0$ if $\varsigma\ne\del$. Idle counts $\iota_\rho=|\rho|-|\beta^{\mathrm D}_\rho|$. Labels are $\ell_4$; $\bar M_{\mathrm D}$, $\bar A_{\mathrm D}$, $\bar\Gamma_{\mathrm D}$ are given by the formulas of $\bar M_4$, $\bar A_4$, $\bar\Gamma_4$ (which read only $\omega_4$, $\iota_\rho$ and $\auth$); $\bar\Delta_{\mathrm D}(z,\noop)=z$ and
+\[
+\bar\Delta_{\mathrm D}(z,(\vartheta,\rho))=\big(\omega_4-\delta_\vartheta,\ \beta^{\mathrm D}_\rho\leftarrow\beta^{\mathrm D}_\rho+\delta_{\eta^{\mathrm D}_\rho(\vartheta)},\ e^\star\big),\qquad \eta^{\mathrm D}_\rho=\begin{cases}\mathrm d\circ\eta^4_\rho,&\rho\in\Pc',\\ \eta^4_\rho,&\rho\notin\Pc';\end{cases}
+\]
+for $\rho\in\Pc'$ and $\vartheta=(\kappa,\xi)$ with $\kappa\in\Kc_\rho$, $\eta^{\mathrm D}_\rho(\vartheta)=(\xi,\del)$ if $\xi\in E_\rho$ and $(\xi,0)$ otherwise, independent of $\kappa$. Cost rate $\bar n_{\mathrm D}(z)=\int w_\kappa\,\omega_4(d\kappa\,d\xi)+\sum_{\rho\notin\Pc'}\int w_\kappa\,\beta^{\mathrm D}_\rho(d\kappa\,d\xi\,d\varsigma)+\sum_{\rho\in\Pc'}v_\rho|\beta^{\mathrm D}_\rho|$ (well defined: $v_\rho=0$ and $\beta^{\mathrm D}_\rho=0$ when $\Kc_\rho=\emptyset$).
+\end{definition}
+With $\Pc'=\emptyset$, $\pD$ is the identity. Under (H$_\rho$) the maximal deletion set is class-uniform on $\rho$: $E^{\max}_{\rho,\kappa}=\{\xi:F_\rho(\kappa,\xi;\cdot)\text{ exponential}\}$ (G1-04 Lemma \texttt{g104:lem:expborel}) does not depend on $\kappa\in\Kc_\rho$; so does $\Ee$ with all $E_{\rho,\kappa}=\emptyset$.
+
+\begin{lemma}[Measurable structure of $\pD$]\label{g107:lem:Dmeas}
+Let $\mathcal Z^{\mathrm{au}}_4\subseteq\mathcal Z^{\mathrm{amb}}_4$ be the set where all conditions of $\mathcal Z_4$ hold except the survival conditions. (a) $\mathcal Z_{\mathrm D}$ is standard Borel, $\pD$ is Borel on $\mathcal Z^{\mathrm{amb}}_4$, for $u\in\mathcal Z^{\mathrm{au}}_4$: $u\in\mathcal Z_4$ iff $\pD(u)\in\mathcal Z_{\mathrm D}$, and $\pD(\mathcal Z_4)=\mathcal Z_{\mathrm D}$. (b) $\bar M_{\mathrm D},\bar\Gamma_{\mathrm D}$ are Borel, $\bar\Gamma_{\mathrm D}\subseteq\bar M_{\mathrm D}\times\mathcal A$, $\bar\Delta_{\mathrm D}$ is Borel on $\bar\Gamma_{\mathrm D}$ with values in $\mathcal Z_{\mathrm D}$, and for $z_4\in\mathcal Z_4$: $\bar M_4(z_4)\iff\bar M_{\mathrm D}(\pD z_4)$, $\bar A_4(z_4)=\bar A_{\mathrm D}(\pD z_4)$, $\pD(\bar\Delta_4(z_4,\bar a))=\bar\Delta_{\mathrm D}(\pD z_4,\bar a)$ for $\bar a\in\bar A_4(z_4)$, and $\bar n_4=\bar n_{\mathrm D}\circ\pD$ on $\mathcal Z_4$.
+\end{lemma}
+\begin{proof}
+(a) As G1-05 Lemma \texttt{g105:lem:meas4}(a): the ambient product of $\mathcal Z_{\mathrm D}$ is standard Borel (G1-03's paragraph on counting measures), its defining conditions are finitely many Borel conditions per sorted-list position ($E_\rho$ Borel; $(\xi,\varsigma)\mapsto\bar F_\rho(\xi;\varsigma)$ jointly Borel, G1-01 after Definition \texttt{g101:def:config}), and push-forward under the Borel map $\mathrm d$ is Borel. For $u\in\mathcal Z^{\mathrm{au}}_4$ every atom $(\kappa,\xi,\varsigma)$ of $\beta^4_\rho$, $\rho\in\Pc'$, has $\kappa\in\Kc_\rho$ and $\varsigma=\del$ iff $\xi\in E_{\rho,\kappa}=E_\rho$; so the mass and deletion conditions hold for $\pD(u)$, and the survival condition $\bar F_\rho(\kappa,\xi;\varsigma)>0$ is equivalent to $\bar F_\rho(\xi;\varsigma)>0$ by (H$_\rho$); coordinates of $\rho\notin\Pc'$, $\omega_4$ and $e^\star$ are unchanged. This gives the equivalence. Section: fix, for each $\rho\in\Pc'$ with $\Kc_\rho\ne\emptyset$, some $\kappa_\rho\in\Kc_\rho$, and insert $\kappa_\rho$ into every atom of $\beta^{\mathrm D}_\rho$ (then sort); this is Borel, maps $\mathcal Z_{\mathrm D}$ into $\mathcal Z^{\mathrm{au}}_4$ (authorized, class-uniform deletion pattern; $\beta^{\mathrm D}_\rho=0$ if $\Kc_\rho=\emptyset$), hence into $\mathcal Z_4$ by the equivalence, and is a right inverse of $\pD$. So $\pD(\mathcal Z_4)=\mathcal Z_{\mathrm D}$.
+(b) Borelness as in G1-03 Lemma \texttt{g103:lem:meas}. $|\mathrm d_\#\beta|=|\beta|$, so idle counts agree, and $\omega_4$ is kept; $\bar M_4$, $\bar A_4$ read only these and $\auth$, which gives the mask identities. Post-action: for $\rho\in\Pc'$, $\mathrm d_\#(\beta^4_\rho+\delta_{\eta^4_\rho(\vartheta)})=\beta^{\mathrm D}_\rho+\delta_{\mathrm d(\eta^4_\rho(\vartheta))}$; for $\rho\notin\Pc'$ nothing changes. Values in $\mathcal Z_{\mathrm D}$: the image of $\bar\Delta_4$, which takes values in $\mathcal Z_4$ (G1-05 Lemma \texttt{g105:lem:meas4}(b)), lies in $\mathcal Z_{\mathrm D}$ by (a), and every $(z,\bar a)\in\bar\Gamma_{\mathrm D}$ is $(\pD z_4,\bar a)$ for some $(z_4,\bar a)\in\bar\Gamma_4$ (section of (a) and the mask identity). Cost rate: every atom of $\beta^4_\rho$, $\rho\in\Pc'$, has $\kappa\in\Kc_\rho$, hence weight $v_\rho$, so $\int w_\kappa\,\beta^4_\rho=v_\rho|\beta^4_\rho|=v_\rho|\beta^{\mathrm D}_\rho|$.
+\end{proof}
+
+\begin{lemma}[The class drop on the R4 kernel]\label{g107:lem:DK}
+In the setting of Definition~\ref{g107:def:D}, (C1)--(C3) of G1-05 Lemma \texttt{g105:lem:compK} hold for $\psi_1=\pf$ with data $(\bar\kappa_4,\bar M_4,\bar n_4,\bar\Gamma_4,\ell_4,\bar\Delta_4)$, $\mathcal Z'_1=\mathcal Z_4$, $\psi_2=\pD$, with a kernel $\bar\kappa_{\mathrm D}$ given below, $\bar M_{\mathrm D}$, $\bar n_{\mathrm D}$, $\Gamma_2=\bar\Gamma_{\mathrm D}$, $g^2_{z_4}=\mathrm{id}$ and $\bar\Delta_{\mathrm D}$.
+\end{lemma}
+\begin{proof}
+\emph{Commutation.} On $\mathcal Z^{\mathrm{amb}}_{\mathrm D}$ (the product of Definition~\ref{g107:def:D} without survival conditions) let $\bar\theta^{\mathrm D}_s$ add $s$ to every non-$\del$ elapsed coordinate of every busy atom and to every non-$\del$ $e^\star_j$, $\overline{\mathrm{arr}}^{\mathrm D}_j$ add $\delta_{(\kappa,\xi)}$ to $\omega_4$ and reset $e^\star_j$ to $0$ if $j\notin\Ee_{\mathsf A}$, and $\overline{\mathrm{dep}}^{\mathrm D}(z,\rho,b)$ remove one atom $b$ from $\beta^{\mathrm D}_\rho$; Borel as in G1-03. For $u\in\mathcal Z^{\mathrm{amb}}_4$, $s\ge0$ and an atom $b_4$ of $\beta^4_\rho$, with $\mathrm d_\rho=\mathrm d$ for $\rho\in\Pc'$ and $\mathrm d_\rho=\mathrm{id}$ otherwise:
+\[
+\pD(\bar\theta^4_su)=\bar\theta^{\mathrm D}_s\pD(u),\quad \pD\big(\overline{\mathrm{arr}}^4_j(u,\kappa,\xi)\big)=\overline{\mathrm{arr}}^{\mathrm D}_j(\pD u,\kappa,\xi),\quad \pD\big(\overline{\mathrm{dep}}^4(u,\rho,b_4)\big)=\overline{\mathrm{dep}}^{\mathrm D}(\pD u,\rho,\mathrm d_\rho b_4),
+\]
+and $\mathrm d_\rho(\bar\theta^4_sb_4)=\bar\theta^{\mathrm D}_s\mathrm d_\rho(b_4)$: the flow acts on elapsed coordinates, which $\mathrm d$ keeps; $\mathrm d$ only deletes $\kappa$; push-forward is additive. These maps preserve $\mathcal Z^{\mathrm{au}}_4$ (they change elapsed coordinates, add a waiting atom, or remove a busy atom; mass bounds, authorization and deletion patterns are kept).
+\emph{Race factors.} For $\rho\in\Pc'$ and $b_4=(\kappa,\xi,\varsigma)$ with $\kappa\in\Kc_\rho$, $G^4_{\rho,b_4}$ is $F_\rho(\kappa,\xi;\cdot)$ if $\varsigma=\del$ and $F_\rho(\kappa,\xi;\cdot)^{[\varsigma]}$ otherwise (proof of G1-05 Lemma \texttt{g105:lem:r4K}), which by (H$_\rho$) equals $G^{\mathrm D}_{\rho,(\xi,\varsigma)}$, defined as $F_\rho(\xi;\cdot)$, resp.\ $F_\rho(\xi;\cdot)^{[\varsigma]}$, a Borel function of $\mathrm d(b_4)$. For $\rho\notin\Pc'$ put $G^{\mathrm D}_{\rho,b}=G^4_{\rho,b}$.
+\emph{(C1).} Fix $z_4\in\mathcal Z_4$, $z=\pD(z_4)$, and Borel $C\subseteq\Rp\times\mathcal Z_{\mathrm D}$; let $C'=\{(s,u)\in\Rp\times\mathcal Z_4:(s,\pD u)\in C\}$. In the display defining $\bar\kappa_4(z_4,C')$ (proof of G1-05 Lemma \texttt{g105:lem:r4K}) the indicator arguments are $\overline{\mathrm{arr}}^4_j(\bar\theta^4_sz_4,\kappa,\xi)$ and $\overline{\mathrm{dep}}^4(\bar\theta^4_sz_4,\rho,\bar\theta^4_sb_4)$, which lie in $\mathcal Z^{\mathrm{au}}_4$ (preservation, and $z_4\in\mathcal Z_4\subseteq\mathcal Z^{\mathrm{au}}_4$); there, by Lemma~\ref{g107:lem:Dmeas}(a) and the convention that indicators vanish off $\mathcal Z_4$ (resp.\ $\mathcal Z_{\mathrm D}$), $\mathbf 1_{C'_s}(u)=\mathbf 1_{C_s}(\pD u)$, and by commutation these become $\overline{\mathrm{arr}}^{\mathrm D}_j(\bar\theta^{\mathrm D}_sz,\kappa,\xi)$ and $\overline{\mathrm{dep}}^{\mathrm D}(\bar\theta^{\mathrm D}_sz,\rho,\bar\theta^{\mathrm D}_s\mathrm d_\rho b_4)$. The list $(\mathrm d_\rho(b^{4\rho}_{(i)}))_i$ is a permutation of the sorted list of $\beta^{\mathrm D}_\rho$, and finite sums and products are invariant under permutations of their index; so the products of survival factors $\Pi^4$, with or without one factor, equal the corresponding products $\Pi^{\mathrm D}$ formed from $z$ with the factors $\bar G^{\mathrm D}$, and
+\begin{multline*}
+\bar\kappa_4(z_4,C')=\sum_{j\in\Js}\int G^\star_{\mathsf A_j}(ds)\,\Pi^{\mathrm D}_{-j}(z,s)\int\mu_j(d\kappa\,d\xi)\,\mathbf 1_{C_s}\big(\overline{\mathrm{arr}}^{\mathrm D}_j(\bar\theta^{\mathrm D}_sz,\kappa,\xi)\big)\\
++\sum_{\rho\in\Pc}\sum_{i\le|\beta^{\mathrm D}_\rho|}\int G^{\mathrm D}_{\rho,b^{\mathrm D\rho}_{(i)}}(ds)\,\Pi^{\mathrm D}_{-(\rho,b^{\mathrm D\rho}_{(i)})}(z,s)\,\mathbf 1_{C_s}\big(\overline{\mathrm{dep}}^{\mathrm D}(\bar\theta^{\mathrm D}_sz,\rho,\bar\theta^{\mathrm D}_sb^{\mathrm D\rho}_{(i)})\big)=:\bar\kappa_{\mathrm D}(z,C),
+\end{multline*}
+with $G^\star_{\mathsf A_j}$ read from $e^\star_j$ (kept). The right side reads only $z$; on each piece of $\mathcal Z_{\mathrm D}$ with fixed list lengths it is a finite sum of integrals of non-negative jointly Borel functions against kernels, hence Borel in $z$; it is a probability measure carried by $\Rp\times\mathcal Z_{\mathrm D}$ because $\bar\kappa_4(z_4,\cdot)$ is a probability measure carried by $\Rp\times\mathcal Z_4$ and $\pD(\mathcal Z_4)\subseteq\mathcal Z_{\mathrm D}$. $\pD$ is onto (Lemma~\ref{g107:lem:Dmeas}(a)), so $\bar\kappa_{\mathrm D}$ is defined on all of $\mathcal Z_{\mathrm D}$. (i), (ii) of Lemma \texttt{g105:lem:compK} hold trivially for $\mathcal Z'_1=\mathcal Z_4$.
+\emph{(C2), (C3).} Lemma~\ref{g107:lem:Dmeas}(b): $\bar M_4=\bar M_{\mathrm D}\circ\pD$, $\bar n_4=\bar n_{\mathrm D}\circ\pD$; $g^2=\mathrm{id}$ maps $\bar A_4(z_4)$ onto $\bar A_{\mathrm D}(\pD z_4)$, fixes $\noop$, and $\pD\circ\bar\Delta_4=\bar\Delta_{\mathrm D}\circ(\pD\times\mathrm{id})$ on $\bar\Gamma_4$; $\bar\Gamma_{\mathrm D}\subseteq\bar M_{\mathrm D}\times\mathcal A$ and $\bar\Delta_{\mathrm D}$ is Borel.
+\end{proof}
+
+\begin{theorem}[G1-07 (B): dropping the served class is exact]\label{g107:thm:suff}
+Let $M\in\MF$, with or without $\noop$, $\beta\ge0$, $\Pc$ satisfy G1-03 Assumption \texttt{g103:as:classes}, $\Ee$ a deletion set, and $\Pc'\subseteq\Pc$ a set of classes satisfying \textup{(H$_\rho$)} on which $\Ee$ is class-uniform (Definition~\ref{g107:def:D}). Then $\pD\circ\pf$ satisfies (K) on $\Ya$ with data $(\bar\kappa_{\mathrm D},\bar M_{\mathrm D},\bar n_{\mathrm D},\bar\Gamma_{\mathrm D},\ell_4,\bar\Delta_{\mathrm D})$; there is a probability kernel $Q^{\mathrm D}_\beta$ from $\bar\Gamma_{\mathrm D}$ to $(\mathcal Z_{\mathrm D}\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with
+\[
+P^{\mathrm{tri}}_M\big((\pD\pf(X'),\tau,R)\in\cdot\mid x,a\big)=Q^{\mathrm D}_\beta\big(\cdot\mid\pD\pf(x),\ell_4(x,a)\big)\qquad\text{for all }x\in\Ya,\ \Mom(x),\ a\in A(x);
+\]
+under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$, $\Law(\pD\pf(X'),\tau,R\mid\mathcal G^{\mathrm d}_n)=Q^{\mathrm D}_\beta(\cdot\mid\pD\pf(x),\ell_4(x,a))$; and $\pD\circ\pf$ is blind at every $r$ with $\rho(r)\in\Pc'$. In particular $\pD\circ\pf$ is exact in the sense of Definition~\ref{g107:def:exact}.
+\end{theorem}
+\begin{proof}
+G1-05 Theorem \texttt{g105:thm:r4} gives (K) for $\pf$ on $\Ya$; Lemma~\ref{g107:lem:DK} gives (C1)--(C3) with $\mathcal Z'_1=\mathcal Z_4=\pf(\Ya)$, so $\mathcal Y''=\Ya$; G1-05 Lemma \texttt{g105:lem:compK} gives (K) for $\pD\circ\pf$ with labels $\mathrm{id}\circ\ell_4(x,\cdot)$ and, through G1-03 Lemma \texttt{g103:lem:lumpY}, the kernel $Q^{\mathrm D}_\beta$ and the first display. The conditional form is the argument of the proof of G1-05 Theorem \texttt{g105:thm:r4} with $\pf$ replaced by the Borel map $\pD\circ\pf$ (the labels $\ell_4$ are Borel on the ground feasible graph). Exactness: take $\mathcal A^\sharp$ the abstract action space, $\Abar(z)=\bar A_{\mathrm D}(z)$, $g_x=\ell_4(x,\cdot)$ (onto by (K3)), $Q=Q^{\mathrm D}_\beta$.
+Blindness: let $y,y[r\!:\!\kappa']\in\Ya$, $\rho=\rho(r)\in\Pc'$, $B_r=(c,\kappa,\xi,\alpha,\sigma)$. In $\pRt$ only the atom $(\kappa,\xi,\alpha,\sigma)$ of $\beta_\rho$ changes, to $(\kappa',\xi,\alpha,\sigma)$; $\eta_\rho$ (G1-04 Definition \texttt{g104:def:r3}) maps it to $(\kappa,\xi,\alpha,\varsigma)$, resp.\ $(\kappa',\xi,\alpha,\varsigma)$, with the same $\varsigma$ because $E_{\rho,\kappa}=E_{\rho,\kappa'}$; $\eta_4$ deletes $\alpha$ and $\mathrm d$ deletes the class. All other coordinates are unchanged, so $\pD\pf(y)=\pD\pf(y[r\!:\!\kappa'])$.
+\end{proof}
+
+\begin{proposition}[One working resource]\label{g107:prop:one}
+Let $M\in\MF$, with or without $\noop$, $\beta\ge0$, and $|\Rplus|\le1$. Take singleton classes and $\Ee=\emptyset$, and let $\zeta_0=f\circ\pf$ with $f(\omega_4,(\beta^4_\rho)_\rho,e^\star)=(\omega_4,(|\beta^4_\rho|)_\rho,e^\star)$, $f(\dead)=\dead$. Then $\zeta_0$ is blind and exact.
+\end{proposition}
+\begin{proof}
+$f$ is Borel and reads busy atoms only through their number, so $\zeta_0$ is blind. If $\Rplus=\emptyset$, $\Mom$ never holds and exactness is vacuous. Let $\Rplus=\{r_0\}$ and $x\in\Ya$ with $\Mom(x)$: some idle resource is authorized for a waiting class, so it lies in $\Rplus$ and is $r_0$; the resources of $\Rs\setminus\Rplus$ are idle in $\Ya$. So every resource is idle in $x$, $\beta^4_\rho(\pf(x))=0$ for all $\rho$, and $\pf(x)=\iota(\zeta_0(x))$ with the Borel map $\iota(\omega_4,(n_\rho)_\rho,e^\star)=(\omega_4,(0)_\rho,e^\star)$. With $Q^4_\beta$ of G1-05 Theorem \texttt{g105:thm:r4}, set $\Abar(z)=\bar A_4(\iota(z))$, $g_x=\ell_4(x,\cdot)$ (onto $\bar A_4(\pf(x))=\Abar(\zeta_0(x))$) and $Q(\cdot\mid z,\bar a)=(f\times\mathrm{id}\times\mathrm{id})_\#Q^4_\beta(\cdot\mid\iota(z),\bar a)$. Then $P^{\zeta_0}_M(\cdot\mid x,a)=(f\times\mathrm{id}\times\mathrm{id})_\#P^{\mathrm{tri}}_M((\pf(X'),\tau,R)\in\cdot\mid x,a)=Q(\cdot\mid\zeta_0(x),g_x(a))$.
+\end{proof}
+
+\begin{theorem}[G1-07: when the served class can be dropped]\label{g107:thm:main}
+Let $M\in\MF$, with or without $\noop$, and $\beta\ge0$.
+\begin{enumerate}[label=(\roman*)]
+\item For $r\in\Rs$: some map on $\Ya$ blind at $r$ is exact (Definition~\ref{g107:def:exact}) if and only if \textup{(H$_r$)} holds or $\Rplus\subseteq\{r\}$.
+\item Some blind map on $\Ya$ is exact if and only if \textup{(H$_r$)} holds for every $r\in\Rs$ or $|\Rplus|\le1$. In particular, if $|\Rplus|\ge2$ and some resource serves two authorized classes with different processing-time kernels (for some attribute value) or different weights, then no map built from waiting counts and the idle set (or idle count), nor any other blind map, is exact, with any surjective state-dependent action labels.
+\end{enumerate}
+In each ``if'' direction the exact map can be taken to be G1-05's $\pf$ with the class dropped (Theorem~\ref{g107:thm:suff}, with singleton classes, $\Ee=\emptyset$, and $\Pc'=\{\{r\}\}$, resp.\ all classes) or the map of Proposition~\ref{g107:prop:one}.
+\end{theorem}
+\begin{proof}
+(i) ``Only if'': if (H$_r$) fails and $\Rplus\not\subseteq\{r\}$, there is $s\in\Rplus\setminus\{r\}$, and Theorem~\ref{g107:thm:nec} with $r^\ast=r$ excludes exact maps blind at $r$. ``If'': singleton classes satisfy G1-03 Assumption \texttt{g103:as:classes}, and $\Ee=\emptyset$ is a deletion set that is class-uniform on every class. Under (H$_r$), Theorem~\ref{g107:thm:suff} with $\Pc'=\{\{r\}\}$ gives an exact map blind at $r$. If $\Rplus\subseteq\{r\}$, Proposition~\ref{g107:prop:one} gives an exact blind map.
+(ii) ``If'': under (H$_r$) for all $r$, Theorem~\ref{g107:thm:suff} with singleton classes, $\Ee=\emptyset$, $\Pc'=\Pc$ gives an exact map blind at every $r$; if $|\Rplus|\le1$, Proposition~\ref{g107:prop:one}. ``Only if'': a blind map is blind at every $r$, so (i) gives, for every $r$, (H$_r$) or $\Rplus\subseteq\{r\}$; if $|\Rplus|\ge2$ the second fails for every $r$. The last sentence: maps that read busy resources only through busy/idle are blind (remark after Definition~\ref{g107:def:blind}).
+\end{proof}
+
+\begin{corollary}[After R1: the pipeline map with the class dropped]\label{g107:cor:pipe}
+Let $M\in\MF$ satisfy G1-02 Assumption \texttt{g102:as:names}, with R1-reduced model $M^{\mathrm R}$ and $\varphi^{(4)}=\pf^{\mathrm R}\circ\pR$ of G1-05 Theorem \texttt{g105:thm:main}. (a) If \textup{(H$_r$)} holds for $M$, it holds for $M^{\mathrm R}$. (b) Let $\Pc$, $\Ee$ and $\Pc'$ satisfy the hypotheses of Theorem~\ref{g107:thm:suff} for $M^{\mathrm R}$. Then $\pD\circ\varphi^{(4)}$ satisfies (K) on $\Ya(M)$ with labels $g^{(4)}_x=\ell_4(\pR x,\cdot)$; the kernel identity and the conditional form of Theorem~\ref{g107:thm:suff} hold with $\pD\circ\varphi^{(4)}$, $g^{(4)}$ and $\Ya(M)$; and $\pD\circ\varphi^{(4)}$ is blind at every $r$ with $\rho(r)\in\Pc'$.
+\end{corollary}
+\begin{proof}
+(a) $\pR$ is onto (G1-02 Lemma \texttt{g102:lem:image}(b)), so every $\eta\in\Xi^{\mathrm R}$ is $\pi(\xi)$ for some $\xi$; for a configuration of $M$ in which $r$ serves $(\kappa,\xi)$, Lemma \texttt{g102:lem:image}(c) gives $F_r(\kappa,\xi;\cdot)=F^{\mathrm R}_r(\kappa,\pi\xi;\cdot)$. $\auth$ and $w$ are unchanged by R1 (Definition \texttt{g102:def:reads}). So (H$_r$) for $M$ gives $F^{\mathrm R}_r(\kappa,\eta;\cdot)=F_r(\kappa,\xi;\cdot)=F_r(\kappa',\xi;\cdot)=F^{\mathrm R}_r(\kappa',\eta;\cdot)$ for $\kappa,\kappa'\in\Kc_r$.
+(b) Steps 1--4 of the proof of G1-05 Theorem \texttt{g105:thm:main} give (K) for $\varphi^{(4)}$ on $\Ya(M)$ with the data of $\pf$ for $M^{\mathrm R}$ and labels $g^{(4)}$. Lemma~\ref{g107:lem:DK} for $M^{\mathrm R}$ gives (C1)--(C3) for $\psi_1=\varphi^{(4)}$, $\mathcal Z'_1=\mathcal Z_4=\varphi^{(4)}(\Ya(M))$, $\psi_2=\pD$, so G1-05 Lemma \texttt{g105:lem:compK} gives (K) for $\pD\circ\varphi^{(4)}$ on $\Ya(M)$ and the kernel; the conditional form is Step 5 of that proof with $\varphi^{(4)}$ replaced by $\pD\circ\varphi^{(4)}$. Blindness: $\pR$ keeps classes and commutes with $y\mapsto y[r\!:\!\kappa']$, and $\pD\circ\pf^{\mathrm R}$ is blind at $r$ (Theorem~\ref{g107:thm:suff}).
+\end{proof}
+
+\begin{corollary}[Fig.~2]\label{g107:cor:fig2}
+Let $M$ be Fig.~2 with exponential durations as in G1-05 Corollary \texttt{g105:cor:fig2} (G1-01 instance, $F^1_{\mathsf A}=\Exp(\lambda)$, $F_o(k,\xi;\cdot)=\Exp(\mu(o,k))$, $\auth=O\times\{1,2\}$, $w\equiv1$, read sets $\Lambda_{o,k}=\emptyset$), with or without $\noop$, $\beta\ge0$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\mu(o,1)\ne\mu(o,2)$ for some $o$, no blind map on $\Ya=\mathcal Y^\circ$ is exact; this covers the paper's $\tilde s=(n_{P1},n_{P2},I)$ and the count reading $(n_{P1},n_{P2},|I|)$, with any surjective state-dependent labels (the triple form of C-33 Theorem \texttt{c33:thm:main}).
+\item If $\mu(o,1)=\mu(o,2)$ for both $o$, the paper's $\tilde s$ with the labels $(k,o)$ (``assign a waiting type-$k$ patient to $o$'') is exact: there is a probability kernel $\tilde Q_\beta$ with $P^{\mathrm{tri}}_M((\tilde s(X'),\tau,R)\in\cdot\mid x,(c,o))=\tilde Q_\beta(\cdot\mid\tilde s(x),(k_c,o))$ and $P^{\mathrm{tri}}_M(\cdot\mid x,\noop)=\tilde Q_\beta(\cdot\mid\tilde s(x),\noop)$ for every decision configuration $x$, and the conditional form under every admissible policy. If moreover $\mu(o_1,1)=\mu(o_2,1)$, the count reading with labels $(k,\mathrm{Onc})$ is exact likewise.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+\emph{The paper's state.} BPMN+OPT Sect.~4.2 (PDF p.~13, quoted in C-33's Sources) defines $\tilde s$ as the number of \emph{waiting} patients of each type together with the idle oncologists, and its actions assign a waiting patient type to an idle oncologist. So $n_{Pk}(y)=|\{c\in W:\kappa_c=k\}|$ and $I(y)=\{o:B_o=\idle\}$, i.e.\ $\tilde s=\chi$ of C-33 (\S\texttt{c33:sec:setting}), with queues unbounded here (the $K$-truncation and the counts $144$, $324$ are C-33's and C-01's, not used).
+(a) $\Rplus=O$ has two elements, and (H$_o$) fails for an $o$ with $\mu(o,1)\neq\mu(o,2)$ (the laws differ for every $\xi$). Theorem~\ref{g107:thm:main}(ii), or directly Theorem~\ref{g107:thm:nec} with $r^\ast=o$ and $s$ the other oncologist. The two readings are blind.
+(b) (H$_o$) holds for both $o$ ($w\equiv1$), for $M$ and hence for $M^{\mathrm R}$, whose attribute space is $\Xi^{\mathrm R}=\{\ast\}$ (empty read sets; G1-05 Corollary \texttt{g105:cor:fig2}). Take singleton classes, the maximal deletion set of $M^{\mathrm R}$ ($\Ee_{\mathsf A}=\{1\}$, $E_{\{o\},k}=\{\ast\}$, class-uniform) and $\Pc'=\Pc$. By Corollary~\ref{g107:cor:pipe}, $\pD\circ\varphi^{(4)}$ is exact with labels $((k_c,\ast),\{o\})$. Its value is $(n_1\delta_{(1,\ast)}+n_2\delta_{(2,\ast)},\ (\beta^{\mathrm D}_{\{o\}})_o,\ \del)$ with $\beta^{\mathrm D}_{\{o\}}=0$ if $o$ is idle and $\delta_{(\ast,\del)}$ if busy. The map $(n_1\delta_{(1,\ast)}+n_2\delta_{(2,\ast)},(\beta_{\{o\}})_o,\del)\mapsto(n_1,n_2,\{o:\beta_{\{o\}}=0\})$ is a bijection of $\mathcal Z_{\mathrm D}$ onto $\N^2\times2^O$ (discrete spaces), with $\tilde s=$ this map $\circ\,\pD\circ\varphi^{(4)}$ on $\mathcal Y^\circ$ and $\dead\mapsto\dead$; labels correspond by $((k,\ast),\{o\})\leftrightarrow(k,o)$, and the masks to $\{(k,o):n_k\ge1,\ o\in I\}$ ($\cup\{\noop\}$). Transport the kernel through these bijections. Pooled: if all four rates are equal, $\Pc=\{O\}$ satisfies Assumption \texttt{g103:as:classes}, and $\beta^{\mathrm D}_O=(2-|I|)\delta_{(\ast,\del)}$ gives the count reading with labels $((k,\ast),O)\leftrightarrow(k,\mathrm{Onc})$.
+\end{proof}
+Corollary~\ref{g107:cor:fig2}(b) settles the degenerate case left open in C-33 \S\texttt{c33:sec:scope} (``Not claimed: degenerate rates''): with type-independent rates the paper's abstraction is exact. In (b) ``longest waiting first'' tie-breaking is irrelevant: all waiting patients of a type are exchangeable.
+
+%====================================================================
+\section{Test 1: Fig.~2 recovers C-33's numbers}\label{g107:sec:fig2}
+
+Fig.~2 exponential (Corollary~\ref{g107:cor:fig2}), D-011's numeric instance: $\lambda=1/10$, $\mu(o_1,1)=1/3$, $\mu(o_1,2)=1/4$, $\mu(o_2,1)=1/5$, $\mu(o_2,2)=1/6$; both oncologists violate (H$_o$). Theorem~\ref{g107:thm:nec}, case (a), with $r^\ast=o_2$, $s=o_1$, $\kappa_1=1$, $\kappa_2=2$, $\kappa(o_1)=\kappa(o_2)=1$: $K_Q=\{1\}$ and Definition~\ref{g107:def:witness} gives two waiting type-$1$ patients, $o_1$ idle, $o_2$ serving type $j$; this is C-33's witness $x_j$ (Definition \texttt{c33:def:witness}, with ages $0$ and $e=0$). Two waiting cases of age $0$ are not reachable from an atomless arrival stream; for exponential laws nothing below depends on ages or on $e$ (no quantity below reads an age, and memorylessness of the exponential services and of the Poisson arrival stream makes every residual law, $\Exp(\mu)^{[a]}=\Exp(\mu)$ and $\Exp(\lambda)^{[e]}=\Exp(\lambda)$, independent of the elapsed times, so the computations of Lemma~\ref{g107:lem:epoch}, stated there for $e=0$, hold for every $e$ and $\sigma^\ast$), so the same values hold at C-33's witnesses with any ages, which C-33 Proposition \texttt{c33:prop:onpath} reaches on the path of an admissible policy. For exponential laws Lemma~\ref{g107:lem:sep} holds with every $\sigma^\ast$ and every $t^\ast>0$ ($\overline{H_j^{[\sigma]}}(t)=e^{-\mu(o_2,j)t}$). Write $s_j=\mu(o_1,1)+\mu(o_2,j)$, $r_j=\mu(o_2,j)$.
+\begin{itemize}
+\item Assignment $(c,o_1)$: Lemma~\ref{g107:lem:epoch}(a): $\tau=\min(\varrho_{o_1},\varrho_{o_2})\sim\Exp(s_j)$, so $\mathbb E\tau=1/s_j=15/8$ for $j=1$ and $2$ for $j=2$. The epoch ends at the first departure with $L(X')=1$ iff no arrival occurred before it, i.e.\ iff the stream residual $\varrho_{\mathsf A}\sim\Exp(\lambda)$, independent of $\tau$, exceeds $\tau$: $\Pr(L(X')=1)=\mathbb E e^{-\lambda\tau}=s_j/(\lambda+s_j)=16/19$ and $5/6$.
+\item Postpone: Lemma~\ref{g107:lem:epoch}(b): $\tau=\min(\varrho_{o_2},\varrho_{\mathsf A})\sim\Exp(\lambda+r_j)$, $\mathbb E\tau=10/3$ and $15/4$; $|\mathrm{Idle}(X')|=2$ iff $o_2$'s departure is the first event: $r_j/(\lambda+r_j)=2/3$ and $5/8$.
+\end{itemize}
+These are the eight values of C-33 Proposition \texttt{c33:prop:num} and of experiments/results/proofs/c33\_paper\_abstraction\_not\_exact.json ($0.8421$, $0.8333$, $1.875$, $2.0$; $0.6667$, $0.625$, $3.3333$, $3.75$), recomputed here from Lemma~\ref{g107:lem:epoch}; they are stored again, with this folder as source, in experiments/results/proofs/g107\_necessity\_served\_class.json. The separating quantity of Theorem~\ref{g107:thm:nec} is the holding-time law: $\Exp(8/15)$ versus $\Exp(1/2)$ under assignment, and, with postpone, the sets $\{\Exp(8/15),\Exp(3/10)\}$ versus $\{\Exp(1/2),\Exp(4/15)\}$ (rates $s_j$ and $\lambda+r_j$), which differ.
+
+%====================================================================
+\section{Test 2: three resources, two exchangeable (G1-03 \S\texttt{g103:sec:inst})}\label{g107:sec:inst}
+
+$\Kc=\{a,b\}$, $\Js=\{1\}$, $F^1_{\mathsf A}=\Exp(\lambda)$, $\Rs=\{r_1,r_2,r_3\}$, $\auth=\{(r_1,a),(r_1,b),(r_2,a),(r_2,b),(r_3,a)\}$, $F_{r_1}(a)=F_{r_2}(a)=\mathrm U(2,4)$, $F_{r_1}(b)=F_{r_2}(b)=\Exp(\nu)$, $F_{r_3}(a)=\mathrm U(1,3)$, $w\equiv1$, no $\noop$; $\Pc=\{\rho_1=\{r_1,r_2\},\rho_2=\{r_3\}\}$. (H$_{r_1}$), (H$_{r_2}$) fail ($\mathrm U(2,4)\ne\Exp(\nu)$); (H$_{r_3}$) holds ($\Kc_{r_3}=\{a\}$). By Theorem~\ref{g107:thm:main}: there are exact maps blind at $r_3$ (e.g.\ $\pD\circ\pf$ with $\Pc'=\{\rho_2\}$, any deletion set, which is class-uniform on $\rho_2$ trivially), none blind at $r_1$ or $r_2$, and no blind map is exact.
+Witness (Theorem~\ref{g107:thm:nec}(a)) for $r^\ast=r_1$, $s=r_3$, $\kappa_1=a$, $\kappa_2=b$, $\kappa(r)=a$ for all $r$: $K_Q=\{a\}$, two waiting $a$-cases, $r_2$ serving an $a$-case with elapsed $0$, $r_3$ idle, $r_1$ serving $a$ (resp.\ $b$) with elapsed $\sigma^\ast$, $e_1=0$. $\varepsilon=\min(1,b(\mathrm U(2,4)),b(\mathrm U(1,3)),b(\Exp(\lambda)))=1$; take $\sigma^\ast=0$ and $t^\ast=1/2$: $\overline{\mathrm U(2,4)}(1/2)=1\ne e^{-\nu/2}=\overline{\Exp(\nu)}(1/2)$. For either assignment $(c,r_3)$, Lemma~\ref{g107:lem:epoch}(a) gives
+\[
+\Pr(\tau>t)=\overline{\mathrm U(2,4)}(t)\,\overline{\mathrm U(2,4)}(t)\,\overline{\mathrm U(1,3)}(t)\ \ (x_1),\qquad \Pr(\tau>t)=e^{-\nu t}\,\overline{\mathrm U(2,4)}(t)\,\overline{\mathrm U(1,3)}(t)\ \ (x_2),
+\]
+equal to $1$ versus $e^{-\nu t}$ for $t\le1$: at $x_1$ the epoch lasts at least $1$ a.s., at $x_2$ it ends before time $1$ with probability $1-e^{-\nu}>0$. So the information about the class served in $\rho_1$ cannot be discarded entirely, while in $\rho_2$ it may be dropped; with two working resources and $w\equiv1$ this is the reading of ``R2 keeps the class being served exactly when durations depend on it'' stated after the Claim.
+
+%====================================================================
+\section{Scope and open items}\label{g107:sec:scope}
+\begin{itemize}
+\item \textbf{Reachability of the witness (C-44).} Theorem~\ref{g107:thm:nec} is stated, like C-33 Theorem \texttt{c33:thm:main}, for all authorized admissible decision configurations. The witness uses an attribute value $\xi^\ast$ where the laws differ and a chosen elapsed time $\sigma^\ast$; on a general $M$ these need not be reachable (the mark law may give $(\kappa_j,\xi^\ast)$ no mass, and reaching elapsed $\sigma^\ast$ with the required configuration needs a positive-probability path). An on-path version for blind maps is not claimed, on $\MF$ nor on Fig.~2: C-33 Proposition \texttt{c33:prop:onpath} gives an on-path failure only for its paper-type maps (and the Fig.~2 witness values hold at its reachable configurations, \S\ref{g107:sec:fig2}); on-path failure for blind maps that keep ages, labels or clocks is open.
+\item \textbf{Partial class information (C-44).} Theorem~\ref{g107:thm:nec} excludes maps invariant under \emph{every} authorized class substitution at $r^\ast$. That classes of $\Kc_r$ with equal kernels and weights at $r$ can be merged (keeping only the equivalence class of the served class) is plausible by the proof of Lemma~\ref{g107:lem:DK} but not claimed.
+\item \textbf{Next-state-only failure (C-44).} For maps revealing the queue length or idle count, the failure of the next-abstract-state law alone (C-33) is not lifted to $\MF$ (Remark~\ref{g107:rem:nextstate}).
+\item \textbf{Value loss (H-001, C-22).} Non-exactness says nothing about the value of the optimal policy on a blind map; H-001 is tested by experiment.
+\item \textbf{Phase-type route.} The class drop is proved after the elapsed-time route R1 $\to$ R2 $\to$ R3 $\to$ R4; on the phase-augmented model the same computation applies to phase atoms if the representations are equal across the authorized classes of each dropped class, which is not written out (C-44, with G1-05's PH route).
+\item \textbf{Counts and the empirical test (G1-08).} The negative pair of G1-08 can be taken from \S\ref{g107:sec:inst} or \S\ref{g107:sec:fig2}.
+\item \textbf{Notation (C-44, G1 migration).} Local copies of G1-03--G1-05 symbols move to macros.tex with theirs (README P2).
+\end{itemize}
+
+\end{document}
