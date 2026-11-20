@@ -1,0 +1,54 @@
+% Summary of research/proofs/G1-05_r4_composition_main/main.tex @ 2010c76
+% Results: g105:thm:r4, g105:lem:compK, g105:thm:main, g105:thm:mainph, g105:cor:fig2
+\begin{theorem}[G1-05 (A): R4 after R1--R3 is exact on $\MF$]\label{g105:thm:r4}
+Let $M\in\MF$, with or without $\noop$, $\Pc$ satisfy G1-03 Assumption \texttt{g103:as:classes}, $\Ee$ be a deletion set and $\beta\ge0$. Then $\pf=\pRf\circ\pth$ satisfies (K) on $\Ya$ with data $(\bar\kappa_4,\bar M_4,\bar n_4,\bar\Gamma_4,\ell_4,\bar\Delta_4)$, so there is a probability kernel $Q^4_\beta$ from $\bar\Gamma_4$ to $(\mathcal Z_4\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with
+\[
+P^{\mathrm{tri}}_M\big((\pf(X'),\tau,R)\in\cdot\mid x,a\big)=Q^4_\beta\big(\cdot\mid\pf(x),\ell_4(x,a)\big)\qquad\text{for all }x\in\Ya,\ \Mom(x),\ a\in A(x),
+\]
+the stopped abstract sequence has a law that is a function of $(\pf(x),\ell_4(x,a))$, and under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$,
+\[
+\Law\big(\pf(X'),\tau,R\mid\mathcal G^{\mathrm d}_n\big)=Q^4_\beta\big(\cdot\mid\pf(x),\ell_4(x,a)\big),
+\]
+with $R$ the negative weighted accrual cost of the epoch (G1-01 Lemma \texttt{g101:lem:accrual}), a functional of $u\mapsto\nw(Y(u))$ that reads no arrival time.
+\end{theorem}
+\begin{lemma}[Lemma C, elapsed-time form]\label{g105:lem:compK}
+Let $\psi_1$ satisfy (K) on $\mathcal Y'$ with data $(\bar\kappa_1,\bar M_1,\bar n_1,\Gamma_1,g^1,\bar\Delta_1)$, $\psi_1:\mathcal Y'\to\mathcal Z_1$. Let $\mathcal Z'_1\subseteq\mathcal Z_1$ be Borel with (i) $\bar\kappa_1(z,\cdot)$ carried by $\Rp\times\mathcal Z'_1$ for $z\in\mathcal Z'_1$, (ii) $\bar\Delta_1(z,\bar a)\in\mathcal Z'_1$ for $(z,\bar a)\in\Gamma_1$ with $z\in\mathcal Z'_1$. Let $\psi_2:\mathcal Z'_1\to\mathcal Z_2$ be Borel onto a standard Borel space, and assume:
+\begin{enumerate}[label=(C\arabic*)]
+\item a probability kernel $\bar\kappa_2$ from $\mathcal Z_2$ to $\Rp\times\mathcal Z_2$ with $\bar\kappa_1\big(z,\{(s,z')\in\Rp\times\mathcal Z'_1:(s,\psi_2(z'))\in C\}\big)=\bar\kappa_2(\psi_2(z),C)$ for $z\in\mathcal Z'_1$ and Borel $C$;
+\item Borel $\bar M_2,\bar n_2$ with $\bar M_1=\bar M_2\circ\psi_2$, $\bar n_1=\bar n_2\circ\psi_2$ on $\mathcal Z'_1$;
+\item a Borel $\Gamma_2\subseteq\bar M_2\times\mathcal A_2$; for each $z\in\mathcal Z'_1\cap\bar M_1$ a map $g^2_z$ from $\Gamma_{1,z}$ onto $\Gamma_{2,\psi_2(z)}$ with $g^2_z(\bar a)=\noop$ iff $\bar a=\noop$; and a Borel $\bar\Delta_2:\Gamma_2\to\mathcal Z_2$ with $\psi_2(\bar\Delta_1(z,\bar a))=\bar\Delta_2(\psi_2(z),g^2_z(\bar a))$ for $(z,\bar a)\in\Gamma_1$, $z\in\mathcal Z'_1$.
+\end{enumerate}
+Then $\mathcal Y''=\mathcal Y'\cap\psi_1^{-1}(\mathcal Z'_1)$ is Borel and $\psi=\psi_2\circ\psi_1$ satisfies (K) on $\mathcal Y''$ with data $(\bar\kappa_2,\bar M_2,\bar n_2,\Gamma_2,g,\bar\Delta_2)$, $g_x=g^2_{\psi_1(x)}\circ g^1_x$. Consequently G1-03 Lemma \texttt{g103:lem:lumpY} gives a kernel $Q_\beta$ on $\Gamma_2$ with $P^{\mathrm{tri}}_M((\psi(X'),\tau,R)\in\cdot\mid x,a)=Q_\beta(\cdot\mid\psi(x),g_x(a))$ for $x\in\mathcal Y''$, $\Mom(x)$, $a\in A(x)$, and the stopped abstract sequence likewise.
+\end{lemma}
+\begin{theorem}[G1-05: Level~1 exactness of R1 $\to$ R2 $\to$ R3 $\to$ R4 on $\MF$]\label{g105:thm:main}
+Let $M\in\MF$, with or without $\noop$, satisfy G1-02 Assumption \texttt{g102:as:names}; let $\Pc$ satisfy G1-03 Assumption \texttt{g103:as:classes} for $M$; let $\Ee$ be a deletion set of $M^{\mathrm R}$ after R2 with $\Pc$ (e.g.\ the image, by Lemma~\ref{g105:lem:S}(b), of a fibre-saturated deletion set of $M$, such as the families annotated exponential by conditions reading only $\Reads(M)$); fix $\beta\ge0$. Then for each $k\in\{1,2,3,4\}$ there is a probability kernel $Q^{(k)}_\beta$ from $\Gamma^{(k)}$ to $(\mathcal Z^{(k)}\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with
+\[
+P^{\mathrm{tri}}_M\big((\varphi^{(k)}(X'),\tau,R)\in\cdot\mid x,a\big)=Q^{(k)}_\beta\big(\cdot\mid\varphi^{(k)}(x),g^{(k)}_x(a)\big)\qquad\text{for all }x\in\Ya(M),\ \Mom(x),\ a\in A(x),
+\]
+the law of the stopped abstract sequence is a function of $(\varphi^{(k)}(x),g^{(k)}_x(a))$, and under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} for $M$ and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$,
+\[
+\Law\big(\varphi^{(k)}(X'),\tau,R\mid\mathcal G^{\mathrm d}_n\big)=Q^{(k)}_\beta\big(\cdot\mid\varphi^{(k)}(x),g^{(k)}_x(a)\big),
+\]
+with $R$ the negative weighted accrual cost of the epoch. For $k=4$, $\varphi(y)$ consists of the counting measure of the waiting (class, kept attribute), per resource class the counting measure of the busy (class, kept attribute, elapsed service time or $\del$), and the stream elapsed times or $\del$; its abstract actions are (class, kept attribute, resource class).
+\end{theorem}
+\begin{theorem}[G1-05 (B): R1 $\to$ R2 $+$ R3b $\to$ R4 on the phase-augmented model]\label{g105:thm:mainph}
+Let $M\in\MF$, with or without $\noop$, satisfy G1-02 Assumption \texttt{g102:as:names} and Assumption~\ref{g105:as:phR}, let $\Pc$ satisfy G1-04 Assumption \texttt{g104:as:phclasses} for $M$, and fix $\beta\ge0$. Let $\hat\varphi^{(3)}=\pPH\circ\hpR$ ($\pPH$ of G1-04 Definition \texttt{g104:def:r3b} for $M^{\mathrm R}$) and $\hat\varphi^{(4)}=\pRfp\circ\pPH\circ\hpR$, with labels $\hat g^{(3)}_{\hx}=\ell(\varpi\hpR\hx,\cdot)$, $\hat g^{(4)}_{\hx}=g^4\circ\hat g^{(3)}_{\hx}$. Then for $k\in\{3,4\}$ there are probability kernels $\hat Q^{(k)}_\beta$ on $\bar\Gamma_{\mathrm{ph}}$, resp.\ $\bar\Gamma^{\mathrm{ph}}_4$, with
+\[
+\hat P^{\mathrm{tri}}_M\big((\hat\varphi^{(k)}(\hat X'),\tau,R)\in\cdot\mid\hx,a\big)=\hat Q^{(k)}_\beta\big(\cdot\mid\hat\varphi^{(k)}(\hx),\hat g^{(k)}_{\hx}(a)\big)\qquad\text{for all }\hx\in\hY(M),\ \Mom(\varpi\hx),\ a\in A(\varpi\hx),
+\]
+and, under G1-04 Assumption \texttt{g104:as:init}(a)(b) for $M$ and every phase-informed admissible policy (hence every history-only one), almost surely at every decision epoch,
+\[
+\Law\big(\hat\varphi^{(k)}(\hat X'),\tau,R\mid\hG^{\mathrm d}_n\big)=\hat Q^{(k)}_\beta\big(\cdot\mid\hat\varphi^{(k)}(\hx),\hat g^{(k)}_{\hx}(a)\big),
+\]
+with $R$ the negative weighted accrual cost. The guarantee is relative to the phase-augmented model with its fixed representations and to phase-informed information (G1-04 Remark \texttt{g104:rem:d017}; D-017).
+\end{theorem}
+\begin{corollary}[Fig.~2, exponential durations; $=$ C-01 Theorem \texttt{c01:thm:main}]\label{g105:cor:fig2}
+Let $M$ be Fig.~2 with exponential durations and generic rates (C-01 Assumptions \texttt{c01:as:structure}--\texttt{c01:as:init}), as the G1-01 instance (\S\texttt{g101:sec:fig2}) with $F^1_{\mathsf A}=\Exp(\lambda)$, $F_o(k,\xi;\cdot)=\Exp(\mu(o,k))$, declared read sets $\Lambda_{o,k}=\emptyset$. Fix $\beta\ge0$. For each $j\in\{1,2,3,4\}$ there is a probability kernel $Q_{j,\beta}$ on C-01's feasible graph $\Gamma_j$ (Definition \texttt{c01:def:actions}) such that for every feasible ground pair $(x,a)$,
+\[
+P^{\mathrm{tri}}_G\big((\psi_j(X'),\tau,R)\in\cdot\mid x,a\big)=Q_{j,\beta}\big(\cdot\mid\psi_j(x),g^{(j)}_x(a)\big),
+\]
+with C-01's maps $\psi_j$ (Definition \texttt{c01:def:abstractions}) and labels $g^{(j)}_x$, and, under every admissible policy of C-01 (Assumption \texttt{c01:as:obs}), almost surely at every decision epoch with configuration $x$, action $a$ and observed history $\mathcal G_n$, $\Law(\psi_j(X'),\tau,R\mid\mathcal G_n)=Q_{j,\beta}(\cdot\mid\psi_j(x),g^{(j)}_x(a))$. This is the statement of C-01 Theorem \texttt{c01:thm:main}.
+\end{corollary}
+% Assumptions: g102:as:names (declared read sets, R1); g103:as:classes for M (R2; equivalent on M and M^R, g105:lem:S(a)); a deletion set of M^R (R3; a fibre-saturated deletion set of M descends, g105:lem:S(b)); R4 needs only the accrual objective of MF (g105:rem:lump); G1-01 g101:as:dur, g101:as:obs, g101:as:init for the conditional forms. PH route: g105:as:phR (representations read only Reads(M)), g104:as:phclasses for M, g104:as:init(a)(b) for the conditional form.
+% Proof sketch: Lemma C (g105:lem:compK, g105:lem:compM) composes kernel-level exactness by image measures, with restriction to an invariant Borel subset of the intermediate space. R4 (g105:lem:r4K): in G1-04's R3 kernel the race factors read (class, attribute, elapsed or star), never the age; event images commute with age deletion; sums over clocks are permutation invariant; masks, cost rate and post-action map factor (g105:lem:meas4). Main theorem: R1 (G1-02) restricted to authorized configurations, G1-03 and G1-04 on M^R as (C1)-(C3) over psi_R1, then R4 by Lemma C; lumpability g103:lem:lumpY; conditional form from g101:thm:ground(b). PH route: R1 on the phase-augmented model (g105:lem:r1ph), the structural (M1)-(M4) part of g104:thm:r3b on M^R, R4 on phase atoms, g105:lem:compM, g104:lem:lump and g104:prop:markov(b) on M. Fig. 2: empty read sets, singleton classes, maximal deletion set; explicit bijections identify maps, labels and masks with C-01's; c01:prop:ground gives C-01's conditional form.
+% Scope: fixed orders R1->R2->R3->R4 and R1->(R2+R3b)->R4 only (g105:rem:order); accrual objectives only (lump-sum excluded; C-01 Fig. 2 witness); PH guarantee relative to the PH model and phase-informed information (D-017); policy lifting G1-06, counts G1-08, necessity G1-07.
