@@ -1,0 +1,319 @@
+% G1-id: G1-05   Status: checked
+% Links: C-44, G1-01 (g101:def:class, g101:def:config, g101:def:dyn, g101:def:kappa, g101:def:step, g101:thm:ground, g101:lem:accrual), G1-02 (g102:as:names, g102:def:reads, g102:lem:image, g102:lem:lump, g102:thm:r1), G1-03 (g103:as:classes, g103:def:au, g103:lem:inv, g103:def:r2, g103:lem:lumpY, g103:thm:r2), G1-04 (g104:def:del, g104:def:r3, g104:lem:meas3, g104:thm:r3, g104:as:ph, g104:as:init, g104:def:aug, g104:prop:markov, g104:lem:lump, g104:as:phclasses, g104:def:r3b, g104:thm:r3b, g104:rem:d017), C-01 (c01:thm:main, c01:lem:r4, c01:rem:lump, c01:prop:ground, c01:def:abstractions, c01:def:actions), C-04 (c04:lem:lump), rule R4 (research/abstraction_rules.md), scope brief C-44 section 5.4, D-011, D-016, D-017
+% Assumptions: M in \MF; R1 read sets declared (g102:as:names); R2 resource classes checked on M; R3 deletion set of M^R; R3b: phase-type representations reading only Reads(M), equal within classes, phase-level initial condition; G1-01 M1--M3; accrual objective
+% Review: /proof-checker 2026-11-20, 3 Codex calls (gpt-6-astra, medium), gate PASS (PROOF_AUDIT.md).
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\input{../macros.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{C\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Local copies of G1-02/G1-03/G1-04 local symbols (identical definitions; to be moved to macros.tex at the G1 migration, README P2)
+\newcommand{\Pc}{\mathcal P}
+\newcommand{\pR}{\psi_{\mathrm{R1}}}
+\newcommand{\pRt}{\varphi_{\mathrm{R2}}}
+\newcommand{\Ya}{\mathcal Y^\circ_{\mathrm{au}}}
+\newcommand{\Th}{\Theta}
+\newcommand{\cnt}{\mathbf N}
+\newcommand{\pRth}{\psi_{\mathrm{R3}}}
+\newcommand{\pth}{\varphi_{3}}
+\newcommand{\Ee}{\mathfrak E}
+\newcommand{\Bts}{\Theta^{\mathrm b}_{\star}}
+\newcommand{\Reads}{\mathrm{Reads}}
+\newcommand{\hY}{\hat{\mathcal Y}}
+\newcommand{\hy}{\hat y}
+\newcommand{\hx}{\hat x}
+\newcommand{\hk}{\hat\kappa_M}
+\newcommand{\hG}{\hat{\mathcal G}}
+\newcommand{\pPH}{\hat\varphi}
+\newcommand{\Bph}{\Theta^{\mathrm b}_{\mathrm{ph}}}
+\newcommand{\PH}{\mathrm{PH}}
+% Symbols of this proof only
+\newcommand{\pRf}{\psi_{\mathrm{R4}}}
+\newcommand{\pf}{\varphi_{4}}
+\newcommand{\Tf}{\Theta_{4}}
+\newcommand{\Bf}{\Theta^{\mathrm b}_{4}}
+\newcommand{\Bfp}{\Theta^{\mathrm b}_{4,\mathrm{ph}}}
+\newcommand{\hpR}{\hat\psi_{\mathrm{R1}}}
+\newcommand{\pRfp}{\hat\psi_{\mathrm{R4}}}
+
+\title{G1-05: R4, composition of exact abstractions, and Level~1 exactness of\\ $\varphi=\psi_{\mathrm{R4}}\circ\psi_{\mathrm{R3}}\circ\varphi_{\mathrm{R2}}\circ\psi_{\mathrm{R1}}$ on every model of $\MF$}
+\author{ARIS project, research/proofs/G1-05\_r4\_composition\_main}
+\date{2026-11-20}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+research/checklist\_level1\_general.md (\S1, \S2, item G1-05);
+research/proofs/G1-01\_class\_ground\_smdp/main.tex (checked: Definitions \texttt{g101:def:class}, \texttt{g101:def:config}, \texttt{g101:def:dyn}, \texttt{g101:def:kappa}, \texttt{g101:def:step}; Assumptions M1--M3 $=$ \texttt{g101:as:dur}, \texttt{g101:as:obs}, \texttt{g101:as:init}; Theorem \texttt{g101:thm:ground}; Lemma \texttt{g101:lem:accrual}; \S\texttt{g101:sec:fig2});
+research/proofs/G1-02\_r1\_relevance\_slicing/main.tex (checked: Assumption \texttt{g102:as:names}, Definition \texttt{g102:def:reads}, Lemmas \texttt{g102:lem:image}, \texttt{g102:lem:lump}, Theorem \texttt{g102:thm:r1} and its proof, \S\texttt{g102:sec:fig2});
+research/proofs/G1-03\_r2\_exchangeable\_resources/main.tex (checked @ ea202b2: Assumption \texttt{g103:as:classes}, Definitions \texttt{g103:def:au}, \texttt{g103:def:r2}, Lemmas \texttt{g103:lem:inv}, \texttt{g103:lem:meas}, \texttt{g103:lem:lumpY}, Theorem \texttt{g103:thm:r2}, \S\texttt{g103:sec:fig2});
+research/proofs/G1-04\_r3\_r3b\_class/main.tex (checked @ d896e3b: Definitions \texttt{g104:def:del}, \texttt{g104:def:r3}, \texttt{g104:def:aug}, \texttt{g104:def:r3b}; Lemmas \texttt{g104:lem:meas3}, \texttt{g104:lem:lump}, \texttt{g104:lem:measph}; Theorems \texttt{g104:thm:r3}, \texttt{g104:thm:r3b} and the displays $\bar\kappa_3$, $\bar\kappa_{\mathrm{ph}}$ in their proofs; Assumptions \texttt{g104:as:ph}, \texttt{g104:as:init}, \texttt{g104:as:phclasses}; Proposition \texttt{g104:prop:markov}; Remark \texttt{g104:rem:d017}; \S\texttt{g104:sec:tests});
+research/proofs/C-01\_level1\_exactness/main.tex (checked: Definitions \texttt{c01:def:abstractions}, \texttt{c01:def:actions}, Proposition \texttt{c01:prop:ground}, Lemma \texttt{c01:lem:r4}, Remark \texttt{c01:rem:lump}, Theorem \texttt{c01:thm:main});
+research/proofs/C-04\_r3b\_phase\_type/main.tex (checked: Lemma \texttt{c04:lem:lump}, hypotheses (M1)--(M4));
+research/abstraction\_rules.md R4 (``Obj is cumulative flow time, accrued within each epoch \dots\ Not exact per epoch for a lump-sum cycle time booked at completion'');
+research/scope/C-44\_scope\_risk\_llm.md \S5.4 (Lemma C, Lemma S, Main Theorem, corollaries);
+research/decisions.md D-011 (generic rates), D-016 (sequential decisions, optional $\noop$), D-017 (scope of the phase-type guarantee).
+No theorem number of an external reference is cited. Standard facts used by name: image measures, $\pi$--$\lambda$, the tower property.
+Conventions: $\N=\{0,1,\dots\}$; conditional-law identities hold almost surely.
+
+\section{Claim and status}
+\textbf{Claim (G1-05).} Let $M\in\MF$ pass the rule preconditions, each checked on the annotations of $M$: R1's declared read sets (G1-02), R2's resource classes (equal authorization and ptime kernels), R3's exponential annotations (with selection conditions reading only $\Reads(M)$); R4 has no precondition on $\MF$ beyond the accrual objective, which is part of the class.
+\begin{enumerate}[label=(\Alph*)]
+\item \emph{R4.} After R1--R3, deleting every case age (waiting and in service) is exact. It is not exact for a lump-sum objective booking cycle times at completion (C-01 Remark \texttt{c01:rem:lump}), which is why terminal objectives are outside $\MF$.
+\item \emph{Lemma C.} If $\psi_1$ is exact for $M$ in the kernel sense of G1-03 Lemma \texttt{g103:lem:lumpY} (or of C-04 Lemma \texttt{c04:lem:lump}) and $\psi_2$ is exact in the same sense for the abstract jump--hold structure of $\psi_1$, then $\psi_2\circ\psi_1$ is exact for $M$, with composed labels.
+\item \emph{Lemma S.} The precondition of each rule, checked on $M$, gives the precondition the corresponding theorem needs on the model it is applied to ($M^{\mathrm R}$ after R1, etc.).
+\item \emph{Main theorem.} For the order R1 $\to$ R2 $\to$ R3 $\to$ R4, every prefix $\psi_{\mathrm R1}$, $\pRt\circ\pR$, $\pth\circ\pR$, $\varphi=\pRf\circ\pth\circ\pR$ is exact on $M$: the joint law of (next abstract state, holding time, reward) given $(x,a)$ depends only on (abstract state, label), also conditionally on the observed history under every admissible policy. For the phase-type route R1 $\to$ R2 $+$ R3b $\to$ R4 the same holds on the phase-augmented model relative to phase-informed information (D-017).
+\end{enumerate}
+Precise statements: Theorem~\ref{g105:thm:r4}, Remark~\ref{g105:rem:lump} (A); Lemmas~\ref{g105:lem:compK}, \ref{g105:lem:compM} (B); Lemma~\ref{g105:lem:S} (C); Theorems~\ref{g105:thm:main}, \ref{g105:thm:mainph} (D); Corollary~\ref{g105:cor:fig2} (Fig.~2, $=$ C-01 Theorem \texttt{c01:thm:main}); Remark~\ref{g105:rem:order} (no other order claimed).
+
+\textbf{Status: PROVABLE AS STATED} for the elapsed-time route. For the phase-type route one assumption is added and stated where it is used: the phase-type representations read only the attribute coordinates in $\Reads(M)$ (Assumption~\ref{g105:as:phR}); this is the PH form of R1's precondition, needed because R1 on the phase-augmented model is proved here (Lemma~\ref{g105:lem:r1ph}) and has no earlier proof.
+
+%====================================================================
+\section{Setting and the R4 map}\label{g105:sec:def}
+
+Fix $M=\big(\Kc,\Xi,\Js,(F^j_{\mathsf A},\mu_j)_j,\Rs,\auth,(F_r)_r,(w_\kappa)_\kappa\big)\in\MF$ satisfying G1-02 Assumption \texttt{g102:as:names}, with R1-reduced model $M^{\mathrm R}\in\MF$ (G1-02 Definition \texttt{g102:def:reads}, Lemma \texttt{g102:lem:image}(a)), attribute space $\Xi^{\mathrm R}$ and projection $\pi:\Xi\to\Xi^{\mathrm R}$. Objects without superscript in \S\S\ref{g105:sec:def}--\ref{g105:sec:r4} (configurations, $\kappa_M$, $\Mom$, $A$, $\Delta$, $\nw$, $\Ya$, $\pRt$, $\pth$, \dots) are those of the model the rule is applied to; in the main theorem this is $M^{\mathrm R}$, and a superscript $\mathrm R$ is added there when both models appear. Fix a partition $\Pc$ satisfying G1-03 Assumption \texttt{g103:as:classes} and a deletion set $\Ee$ (G1-04 Definition \texttt{g104:def:del}), and use G1-04's $\pth=\pRth\circ\pRt$, $\mathcal Z_3$, $\bar M_3$, $\bar A_3$, $\bar\Gamma_3$, $\bar\Delta_3$, $\Bts=\Kc\times\Xi\times\Rp\times(\Rp\cup\{\del\})$ (Definition \texttt{g104:def:r3}) and the kernel $\bar\kappa_3$ of the proof of Theorem \texttt{g104:thm:r3}, with its race factors $G^\star_{\mathsf A_j}$, $G^\star_{\rho,b^\star}$, products $\Pi^\star$, flow $\bar\theta^\star_s$ and event maps $\overline{\mathrm{arr}}^\star_j$, $\overline{\mathrm{dep}}^\star$.
+
+\begin{definition}[R4 map after R1--R3]\label{g105:def:r4}
+Put $\Tf=\Kc\times\Xi$ and $\Bf=\Kc\times\Xi\times(\Rp\cup\{\del\})$, and let $\epsilon_4:\Th\to\Tf$, $(\kappa,\xi,\alpha)\mapsto(\kappa,\xi)$, and $\eta_4:\Bts\to\Bf$, $(\kappa,\xi,\alpha,\varsigma)\mapsto(\kappa,\xi,\varsigma)$, delete the age. On the ambient product $\mathcal Z^{\mathrm{amb}}_3=\cnt(\Th)\times\prod_\rho\cnt(\Bts)\times(\Rp\cup\{\del\})^{\Js}$,
+\[
+\pRf(\omega,(\beta^\star_\rho)_\rho,e^\star)=\big(\epsilon_{4\#}\omega,\ (\eta_{4\#}\beta^\star_\rho)_\rho,\ e^\star\big),\qquad \pf=\pRf\circ\pth\ \text{on }\Ya,\qquad \pf(\dead)=\dead .
+\]
+$\mathcal Z_4$ is the set of $(\omega_4,(\beta^4_\rho)_\rho,e^\star)\in\cnt(\Tf)\times\prod_\rho\cnt(\Bf)\times(\Rp\cup\{\del\})^{\Js}$ with $|\beta^4_\rho|\le|\rho|$, every atom $(\kappa,\xi,\varsigma)$ of $\beta^4_\rho$ having $\auth(\rho,\kappa)$, $\varsigma=\del$ iff $\xi\in E_{\rho,\kappa}$, and $\bar F_\rho(\kappa,\xi;\varsigma)>0$ if $\varsigma\neq\del$; and $e^\star_j=\del$ iff $j\in\Ee_{\mathsf A}$, $\bar F^j_{\mathsf A}(e^\star_j)>0$ if $e^\star_j\ne\del$ (the conditions of $\mathcal Z_3$ without ages). Idle counts $\iota_\rho=|\rho|-|\beta^4_\rho|$.
+\emph{Labels.} For $x\in\Ya$ with $\Mom(x)$, $\ell_4(x,(c,r))=((\kappa_c,\xi_c),\rho(r))\in\Tf\times\Pc$, $\ell_4(x,\noop)=\noop$; equivalently $\ell_4(x,\cdot)=g^4\circ\ell(x,\cdot)$ with G1-03's labels $\ell$ and $g^4(\theta,\rho)=(\epsilon_4(\theta),\rho)$, $g^4(\noop)=\noop$.
+\emph{Masks and post-action map.} $\bar M_4=\{z_4:\exists\vartheta,\ \omega_4(\{\vartheta\})\ge1,\ \exists\rho,\ \iota_\rho\ge1,\ \auth(\rho,\kappa_\vartheta)\}$, $\bar A_4(z_4)=\{(\vartheta,\rho):\omega_4(\{\vartheta\})\ge1,\ \iota_\rho\ge1,\ \auth(\rho,\kappa_\vartheta)\}$ ($\cup\{\noop\}$ in the variant with postpone), $\bar\Gamma_4=\{(z_4,\bar a):z_4\in\bar M_4,\ \bar a\in\bar A_4(z_4)\}$, and for $\vartheta=(\kappa,\xi)$
+\[
+\bar\Delta_4(z_4,(\vartheta,\rho))=\big(\omega_4-\delta_\vartheta,\ \beta^4_\rho\leftarrow\beta^4_\rho+\delta_{\eta^4_\rho(\vartheta)},\ e^\star\big),\qquad \eta^4_\rho(\kappa,\xi)=\begin{cases}(\kappa,\xi,\del)&\xi\in E_{\rho,\kappa},\\(\kappa,\xi,0)&\text{otherwise,}\end{cases}
+\]
+$\bar\Delta_4(z_4,\noop)=z_4$.
+\end{definition}
+
+\begin{lemma}[Measurable structure of $\pRf$]\label{g105:lem:meas4}
+(a) $\mathcal Z_4$ is standard Borel; $\pRf$ is Borel on $\mathcal Z^{\mathrm{amb}}_3$; for $w\in\mathcal Z^{\mathrm{amb}}_3$, $w\in\mathcal Z_3$ iff $\pRf(w)\in\mathcal Z_4$; and $\pRf(\mathcal Z_3)=\mathcal Z_4$, with the Borel section $\zeta_4$ that gives every atom age $0$. Hence $\pf:\Ya\to\mathcal Z_4$ is Borel and onto. (b) $\bar M_4$, $\bar\Gamma_4$ are Borel, $\bar\Delta_4$ is Borel on $\bar\Gamma_4$ with values in $\mathcal Z_4$, $\bar\Gamma_3\subseteq\bar M_3\times\mathcal A$, $\bar\Gamma_4\subseteq\bar M_4\times\mathcal A$, and for $z^\star\in\mathcal Z_3$: $\bar M_3=\pRf^{-1}(\bar M_4)$; $g^4$ maps $\bar A_3(z^\star)$ onto $\bar A_4(\pRf(z^\star))$ with $g^4(\bar a)=\noop$ iff $\bar a=\noop$; and $\pRf(\bar\Delta_3(z^\star,\bar a))=\bar\Delta_4(\pRf(z^\star),g^4(\bar a))$ for $(z^\star,\bar a)\in\bar\Gamma_3$.
+\end{lemma}
+\begin{proof}
+(a) As G1-04 Lemma \texttt{g104:lem:meas3}(a): the ambient product of $\mathcal Z_4$ is standard Borel (G1-03's paragraph on counting measures), its defining conditions are finitely many Borel conditions per sorted-list position, and push-forward under the Borel maps $\epsilon_4,\eta_4$ is ``apply to each entry, then sort'', which is Borel. The conditions defining $\mathcal Z_3$ inside $\mathcal Z_3^{\mathrm{amb}}$ (mass bound, authorization, deletion pattern, survival of kept coordinates) do not involve ages, and $\pRf$ keeps every other coordinate of every atom and the masses; so they hold for $w$ iff the conditions of $\mathcal Z_4$ hold for $\pRf(w)$. $\zeta_4$ (insert age $0$ in every atom, then sort) is Borel, maps $\mathcal Z_4$ into $\mathcal Z_3$ by the previous sentence, and $\pRf\circ\zeta_4=\mathrm{id}$; so $\pRf(\mathcal Z_3)=\mathcal Z_4$. With G1-04 Lemma \texttt{g104:lem:meas3}(a), $\pf$ is Borel and onto.
+(b) Borelness as in G1-03 Lemma \texttt{g103:lem:meas}. The inclusions $\bar\Gamma_k\subseteq\bar M_k\times\mathcal A$ hold by definition. $|\eta_{4\#}\beta^\star_\rho|=|\beta^\star_\rho|$, so idle counts agree, and $\omega(\{\theta\})\ge1$ for some $\theta$ with $\epsilon_4(\theta)=\vartheta$ iff $\epsilon_{4\#}\omega(\{\vartheta\})\ge1$; authorization reads $\kappa$ only. This gives $\bar M_3=\pRf^{-1}(\bar M_4)$, that $g^4$ maps $\bar A_3(z^\star)$ into $\bar A_4(\pRf(z^\star))$, and onto: for $(\vartheta,\rho)\in\bar A_4(\pRf(z^\star))$ choose an atom $\theta$ of $\omega$ with $\epsilon_4(\theta)=\vartheta$; then $(\theta,\rho)\in\bar A_3(z^\star)$. Post-action: $\epsilon_{4\#}(\omega-\delta_\theta)=\epsilon_{4\#}\omega-\delta_{\epsilon_4\theta}$, and $\eta_4(\eta_\rho(\theta,0))=\eta^4_\rho(\epsilon_4\theta)$ because $\eta_\rho$ (G1-04 Definition \texttt{g104:def:r3}) decides $\del$ from $(\rho,\kappa,\xi)$ only. Values in $\mathcal Z_4$: the new atom is authorized, has the correct deletion pattern and survival $1$ if kept, and $|\beta^4_\rho|+1\le|\rho|$ on $\bar\Gamma_4$.
+\end{proof}
+
+%====================================================================
+\section{Lemma C: composition of exact abstractions}\label{g105:sec:comp}
+
+Write ``$\psi$ satisfies (K) on $\mathcal Y'$ with data $(\bar\kappa,\bar M,\bar n,\Gamma,g,\bar\Delta)$'' when $\mathcal Y'$ satisfies the closure hypotheses of G1-03 Lemma \texttt{g103:lem:lumpY}, $\psi:\mathcal Y'\to\mathcal Z$ is Borel onto a standard Borel $\mathcal Z$, and (K1)--(K3) of that lemma hold with these objects, with in addition $\Gamma\subseteq\bar M\times\mathcal A$. The maps $g_x$ need not be jointly Borel for G1-03 Lemma \texttt{g103:lem:lumpY}; the composed labels used in the theorems below are explicit Borel maps on the ground feasible graph (G1-03 Lemma \texttt{g103:lem:meas}, and $g^4$ a coordinate deletion), which is what the conditional forms use. (Every feasible graph used below has this form: G1-02, G1-03 Definition \texttt{g103:def:r2}, G1-04 Definitions \texttt{g104:def:r3}, \texttt{g104:def:r3b}, Definition~\ref{g105:def:r4}.)
+
+\begin{lemma}[Lemma C, elapsed-time form]\label{g105:lem:compK}
+Let $\psi_1$ satisfy (K) on $\mathcal Y'$ with data $(\bar\kappa_1,\bar M_1,\bar n_1,\Gamma_1,g^1,\bar\Delta_1)$, $\psi_1:\mathcal Y'\to\mathcal Z_1$. Let $\mathcal Z'_1\subseteq\mathcal Z_1$ be Borel with (i) $\bar\kappa_1(z,\cdot)$ carried by $\Rp\times\mathcal Z'_1$ for $z\in\mathcal Z'_1$, (ii) $\bar\Delta_1(z,\bar a)\in\mathcal Z'_1$ for $(z,\bar a)\in\Gamma_1$ with $z\in\mathcal Z'_1$. Let $\psi_2:\mathcal Z'_1\to\mathcal Z_2$ be Borel onto a standard Borel space, and assume:
+\begin{enumerate}[label=(C\arabic*)]
+\item a probability kernel $\bar\kappa_2$ from $\mathcal Z_2$ to $\Rp\times\mathcal Z_2$ with $\bar\kappa_1\big(z,\{(s,z')\in\Rp\times\mathcal Z'_1:(s,\psi_2(z'))\in C\}\big)=\bar\kappa_2(\psi_2(z),C)$ for $z\in\mathcal Z'_1$ and Borel $C$;
+\item Borel $\bar M_2,\bar n_2$ with $\bar M_1=\bar M_2\circ\psi_2$, $\bar n_1=\bar n_2\circ\psi_2$ on $\mathcal Z'_1$;
+\item a Borel $\Gamma_2\subseteq\bar M_2\times\mathcal A_2$; for each $z\in\mathcal Z'_1\cap\bar M_1$ a map $g^2_z$ from $\Gamma_{1,z}$ onto $\Gamma_{2,\psi_2(z)}$ with $g^2_z(\bar a)=\noop$ iff $\bar a=\noop$; and a Borel $\bar\Delta_2:\Gamma_2\to\mathcal Z_2$ with $\psi_2(\bar\Delta_1(z,\bar a))=\bar\Delta_2(\psi_2(z),g^2_z(\bar a))$ for $(z,\bar a)\in\Gamma_1$, $z\in\mathcal Z'_1$.
+\end{enumerate}
+Then $\mathcal Y''=\mathcal Y'\cap\psi_1^{-1}(\mathcal Z'_1)$ is Borel and $\psi=\psi_2\circ\psi_1$ satisfies (K) on $\mathcal Y''$ with data $(\bar\kappa_2,\bar M_2,\bar n_2,\Gamma_2,g,\bar\Delta_2)$, $g_x=g^2_{\psi_1(x)}\circ g^1_x$. Consequently G1-03 Lemma \texttt{g103:lem:lumpY} gives a kernel $Q_\beta$ on $\Gamma_2$ with $P^{\mathrm{tri}}_M((\psi(X'),\tau,R)\in\cdot\mid x,a)=Q_\beta(\cdot\mid\psi(x),g_x(a))$ for $x\in\mathcal Y''$, $\Mom(x)$, $a\in A(x)$, and the stopped abstract sequence likewise.
+\end{lemma}
+\begin{proof}
+$\mathcal Y''$ is Borel since $\psi_1$ is. \emph{Closure.} For $y\in\mathcal Y''$, $\kappa_M(y,\cdot)$ is carried by $\Rp\times\mathcal Y'$ (closure of $\mathcal Y'$), and by (K1) for $\psi_1$ with $C=\Rp\times(\mathcal Z_1\setminus\mathcal Z'_1)$, $\kappa_M(y,\{(s,y')\in\Rp\times\mathcal Y':\psi_1(y')\notin\mathcal Z'_1\})=\bar\kappa_1(\psi_1(y),C)=0$ by (i). So $\kappa_M(y,\cdot)$ is carried by $\Rp\times\mathcal Y''$. For $x\in\mathcal Y''$ with $\Mom(x)$ and $a\in A(x)$: $\Delta(x,a)\in\mathcal Y'$, $(\psi_1(x),g^1_x(a))\in\Gamma_1$ by (K3) for $\psi_1$, and $\psi_1(\Delta(x,a))=\bar\Delta_1(\psi_1(x),g^1_x(a))\in\mathcal Z'_1$ by (ii); so $\Delta(x,a)\in\mathcal Y''$.
+\emph{Onto.} $\psi_1$ maps $\mathcal Y'$ onto $\mathcal Z_1$, so it maps $\mathcal Y''$ onto $\mathcal Z'_1$, and $\psi_2$ maps $\mathcal Z'_1$ onto $\mathcal Z_2$; $\psi$ is Borel as a composition.
+\emph{(K1).} For $y\in\mathcal Y''$ and Borel $C\subseteq\Rp\times\mathcal Z_2$ let $C'=\{(s,z')\in\Rp\times\mathcal Z'_1:(s,\psi_2(z'))\in C\}$, Borel in $\Rp\times\mathcal Z_1$. Since $\kappa_M(y,\cdot)$ is carried by $\Rp\times\mathcal Y''$, image measures give
+\[
+\kappa_M\big(y,\{(s,y'):(s,\psi(y'))\in C\}\big)=\kappa_M\big(y,\{(s,y'):(s,\psi_1(y'))\in C'\}\big)=\bar\kappa_1(\psi_1(y),C')=\bar\kappa_2(\psi(y),C),
+\]
+by (K1) for $\psi_1$ and (C1) at $z=\psi_1(y)\in\mathcal Z'_1$.
+\emph{(K2).} $\Mom=\bar M_1\circ\psi_1=\bar M_2\circ\psi$ and $\nw=\bar n_2\circ\psi$ on $\mathcal Y''$ by (K2) for $\psi_1$ and (C2).
+\emph{(K3).} For $x\in\mathcal Y''$ with $\Mom(x)$, $z=\psi_1(x)\in\mathcal Z'_1\cap\bar M_1$, so $g^2_z$ is defined; $g^1_x$ maps $A(x)$ onto $\Gamma_{1,z}$ and $g^2_z$ maps $\Gamma_{1,z}$ onto $\Gamma_{2,\psi(x)}$, so $g_x$ is onto; $g_x(a)=\noop$ iff $g^1_x(a)=\noop$ iff $a=\noop$. Post-action: $\psi(\Delta(x,a))=\psi_2(\bar\Delta_1(z,g^1_x(a)))=\bar\Delta_2(\psi(x),g_x(a))$. $\Gamma_2\subseteq\bar M_2\times\mathcal A_2$ by (C3). The last sentence is G1-03 Lemma \texttt{g103:lem:lumpY}.
+\end{proof}
+
+\begin{lemma}[Lemma C, random action effects; form for C-04 \texttt{c04:lem:lump}]\label{g105:lem:compM}
+In the setting of G1-04 Lemma \texttt{g104:lem:lump} (an augmented model with kernel $\hk$, state space $\hY$, random action effect $\hat\Delta$), let $\psi_1:\hY\to\mathcal Z_1$ satisfy (M1)--(M4) of C-04 Lemma \texttt{c04:lem:lump} with data $(\bar\kappa_1,\bar M_1,\bar n_1,\Gamma_1,g^1,\bar\Delta_1)$, $\Gamma_1\subseteq\bar M_1\times\mathcal A$, $\bar\Delta_1$ a kernel. Let $\psi_2:\mathcal Z_1\to\mathcal Z_2$ be Borel onto a standard Borel space with (C1), (C2) for $\mathcal Z'_1=\mathcal Z_1$, and
+\begin{enumerate}[label=(C\arabic*$'$),start=3]
+\item a Borel $\Gamma_2\subseteq\bar M_2\times\mathcal A_2$, maps $g^2_z$ as in (C3), and a probability kernel $\bar\Delta_2$ from $\Gamma_2$ to $\mathcal Z_2$ with $\bar\Delta_1(z,\bar a,\psi_2^{-1}(B))=\bar\Delta_2(\psi_2(z),g^2_z(\bar a),B)$ for $(z,\bar a)\in\Gamma_1$ and Borel $B$.
+\end{enumerate}
+Then $\psi_2\circ\psi_1$ satisfies (M1)--(M4) with data $(\bar\kappa_2,\bar M_2,\bar n_2,\Gamma_2,g^2_{\psi_1(\cdot)}\circ g^1,\bar\Delta_2)$, and G1-04 Lemma \texttt{g104:lem:lump} gives the kernel identity for $\hat P^{\mathrm{tri}}_M$.
+\end{lemma}
+\begin{proof}
+(M1), (M2), and the onto/$\noop$ part of (M3) are the computations of Lemma~\ref{g105:lem:compK} with $\mathcal Z'_1=\mathcal Z_1$ (no closure is needed: $\psi_1$ is defined on all of $\hY$). Action effect: $\hat\Delta(\hx,a,(\psi_2\psi_1)^{-1}(B))=\bar\Delta_1(\psi_1\hx,g^1_{\hx}a,\psi_2^{-1}(B))=\bar\Delta_2(\psi_2\psi_1\hx,g^2_{\psi_1\hx}g^1_{\hx}a,B)$ by (M3) for $\psi_1$ and (C3$'$). (M4): let $(z_2,\bar a_2)\in\Gamma_2$. Then $z_2\in\bar M_2$; pick $z\in\mathcal Z_1$ with $\psi_2(z)=z_2$ ($\psi_2$ onto); $z\in\bar M_1$ by (C2), so $g^2_z$ is onto $\Gamma_{2,z_2}$ and $\bar a_2=g^2_z(\bar a)$ for some $(z,\bar a)\in\Gamma_1$. By (C3$'$) $\bar\Delta_2(z_2,\bar a_2,\cdot)$ is the image of $\bar\Delta_1(z,\bar a,\cdot)$ under $\psi_2$, and $\bar M_2\circ\psi_2=\bar M_1$ is $\bar\Delta_1(z,\bar a,\cdot)$-a.s.\ constant by (M4) for $\psi_1$; so $\bar M_2$ is $\bar\Delta_2(z_2,\bar a_2,\cdot)$-a.s.\ constant.
+\end{proof}
+
+%====================================================================
+\section{R4 after R1--R3}\label{g105:sec:r4}
+
+\begin{lemma}[R4 on the R3 kernel]\label{g105:lem:r4K}
+In the setting of \S\ref{g105:sec:def}, (C1)--(C3) of Lemma~\ref{g105:lem:compK} hold for $\psi_1=\pth$ with G1-04's data $(\bar\kappa_3,\bar M_3,\bar n_3,\bar\Gamma_3,\ell,\bar\Delta_3)$, $\mathcal Z'_1=\mathcal Z_3$ and $\psi_2=\pRf$, with $\bar\kappa_4$ below, $\bar M_4$, $\bar n_4(z_4)=\int w_\kappa\,\omega_4(d\kappa\,d\xi)+\sum_\rho\int w_\kappa\,\beta^4_\rho(d\kappa\,d\xi\,d\varsigma)$, $\Gamma_2=\bar\Gamma_4$, $g^2_{z^\star}=g^4$ and $\bar\Delta_4$.
+\end{lemma}
+\begin{proof}
+\emph{Commutation.} On $\mathcal Z^{\mathrm{amb}}_4$ (the product of Definition~\ref{g105:def:r4} without survival conditions) let $\bar\theta^4_s$ add $s$ to every non-$\del$ elapsed coordinate of an atom and to every non-$\del$ $e^\star_j$, $\overline{\mathrm{arr}}^4_j(z_4,\kappa,\xi)=(\omega_4+\delta_{(\kappa,\xi)},(\beta^4_\rho)_\rho,e^\star\text{ with }e^\star_j\leftarrow0\text{ if }j\notin\Ee_{\mathsf A})$, $\overline{\mathrm{dep}}^4(z_4,\rho,b_4)=(\omega_4,\beta^4_\rho\leftarrow\beta^4_\rho-\delta_{b_4},e^\star)$; Borel as in G1-03. For $z^\star\in\mathcal Z^{\mathrm{amb}}_3$, $s\ge0$ and an atom $b^\star$ of $\beta^\star_\rho$,
+\[
+\pRf(\bar\theta^\star_sz^\star)=\bar\theta^4_s\pRf(z^\star),\quad \pRf\big(\overline{\mathrm{arr}}^\star_j(z^\star,\kappa,\xi)\big)=\overline{\mathrm{arr}}^4_j(\pRf z^\star,\kappa,\xi),\quad \pRf\big(\overline{\mathrm{dep}}^\star(z^\star,\rho,b^\star)\big)=\overline{\mathrm{dep}}^4(\pRf z^\star,\rho,\eta_4b^\star),
+\]
+and $\eta_4(\bar\theta^\star_sb^\star)=\bar\theta^4_s\eta_4(b^\star)$: the flow shifts ages, which $\pRf$ deletes, and the kept elapsed coordinates, which $\pRf$ keeps; the new waiting atom $(\kappa,\xi,0)$ has image $(\kappa,\xi)$; push-forward is additive.
+\emph{(C1).} Fix $z^\star\in\mathcal Z_3$ and Borel $C\subseteq\Rp\times\mathcal Z_4$; let $C^\star=\{(s,w)\in\Rp\times\mathcal Z_3:(s,\pRf w)\in C\}$. By Lemma~\ref{g105:lem:meas4}(a), for every $w\in\mathcal Z^{\mathrm{amb}}_3$, $\mathbf 1_{C^\star_s}(w)=\mathbf 1_{C_s}(\pRf w)$ with G1-04's convention that indicators vanish off $\mathcal Z_3$ (resp.\ $\mathcal Z_4$). In the display defining $\bar\kappa_3(z^\star,C^\star)$ (proof of G1-04 Theorem \texttt{g104:thm:r3}) the indicator arguments become, by the commutation identities, $\overline{\mathrm{arr}}^4_j(\bar\theta^4_sz_4,\kappa,\xi)$ and $\overline{\mathrm{dep}}^4(\bar\theta^4_sz_4,\rho,\bar\theta^4_s\eta_4(b^{\star\rho}_{(i)}))$ with $z_4=\pRf(z^\star)$. The race factors: $G^\star_{\mathsf A_j}$ is read from $e^\star_j$, kept; for $b^\star=(\kappa,\xi,\alpha,\varsigma)$, $G^\star_{\rho,b^\star}$ is $F_\rho(\kappa,\xi;\cdot)$ if $\varsigma=\del$ and $F_\rho(\kappa,\xi;\cdot)^{[\varsigma]}$ otherwise (G1-04, (K1)), which does not read $\alpha$; so $G^\star_{\rho,b^\star}=:G^4_{\rho,\eta_4(b^\star)}$, Borel in $\eta_4(b^\star)$. The list $(\eta_4(b^{\star\rho}_{(i)}))_{i\le n_\rho}$ is a permutation of the sorted list $(b^{4\rho}_{(i)})_i$ of $\eta_{4\#}\beta^\star_\rho$, and finite products and sums are invariant under permutations of their index; hence $\Pi^\star(z^\star,s)=\Pi^4(z_4,s):=\prod_j\bar G^\star_{\mathsf A_j}(s)\prod_\rho\prod_i\bar G^4_{\rho,b^{4\rho}_{(i)}}(s)$, likewise with one factor removed, and
+\begin{multline*}
+\bar\kappa_3(z^\star,C^\star)=\sum_{j\in\Js}\int G^\star_{\mathsf A_j}(ds)\,\Pi^4_{-j}(z_4,s)\int\mu_j(d\kappa\,d\xi)\,\mathbf 1_{C_s}\big(\overline{\mathrm{arr}}^4_j(\bar\theta^4_sz_4,\kappa,\xi)\big)\\
++\sum_{\rho\in\Pc}\sum_{i\le n_\rho}\int G^4_{\rho,b^{4\rho}_{(i)}}(ds)\,\Pi^4_{-(\rho,b^{4\rho}_{(i)})}(z_4,s)\,\mathbf 1_{C_s}\big(\overline{\mathrm{dep}}^4(\bar\theta^4_sz_4,\rho,\bar\theta^4_sb^{4\rho}_{(i)})\big)=:\bar\kappa_4(z_4,C).
+\end{multline*}
+The right side reads only $z_4$; on each piece of $\mathcal Z_4$ with fixed list lengths it is a finite sum of integrals of non-negative jointly Borel functions against kernels, hence Borel in $z_4$; it is a probability measure carried by $\Rp\times\mathcal Z_4$ because $\bar\kappa_3(z^\star,\cdot)$ is a probability carried by $\Rp\times\mathcal Z_3$ and $\pRf(\mathcal Z_3)\subseteq\mathcal Z_4$. Since $\pRf$ is onto (Lemma~\ref{g105:lem:meas4}(a)), $\bar\kappa_4$ is defined on all of $\mathcal Z_4$. Conditions (i), (ii) of Lemma~\ref{g105:lem:compK} hold for $\mathcal Z'_1=\mathcal Z_3$ trivially.
+\emph{(C2).} $\bar M_3=\bar M_4\circ\pRf$ by Lemma~\ref{g105:lem:meas4}(b). $\bar n_3$ (G1-04's (K2)) integrates $w_\kappa$ against $\omega$ and $\eta_{\rho\#}\beta_\rho$, reading only $\kappa$; push-forward under $\epsilon_4,\eta_4$ keeps $\kappa$, so $\bar n_3=\bar n_4\circ\pRf$.
+\emph{(C3).} Lemma~\ref{g105:lem:meas4}(b).
+\end{proof}
+
+\begin{theorem}[G1-05 (A): R4 after R1--R3 is exact on $\MF$]\label{g105:thm:r4}
+Let $M\in\MF$, with or without $\noop$, $\Pc$ satisfy G1-03 Assumption \texttt{g103:as:classes}, $\Ee$ be a deletion set and $\beta\ge0$. Then $\pf=\pRf\circ\pth$ satisfies (K) on $\Ya$ with data $(\bar\kappa_4,\bar M_4,\bar n_4,\bar\Gamma_4,\ell_4,\bar\Delta_4)$, so there is a probability kernel $Q^4_\beta$ from $\bar\Gamma_4$ to $(\mathcal Z_4\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with
+\[
+P^{\mathrm{tri}}_M\big((\pf(X'),\tau,R)\in\cdot\mid x,a\big)=Q^4_\beta\big(\cdot\mid\pf(x),\ell_4(x,a)\big)\qquad\text{for all }x\in\Ya,\ \Mom(x),\ a\in A(x),
+\]
+the stopped abstract sequence has a law that is a function of $(\pf(x),\ell_4(x,a))$, and under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$,
+\[
+\Law\big(\pf(X'),\tau,R\mid\mathcal G^{\mathrm d}_n\big)=Q^4_\beta\big(\cdot\mid\pf(x),\ell_4(x,a)\big),
+\]
+with $R$ the negative weighted accrual cost of the epoch (G1-01 Lemma \texttt{g101:lem:accrual}), a functional of $u\mapsto\nw(Y(u))$ that reads no arrival time.
+\end{theorem}
+\begin{proof}
+G1-04 Theorem \texttt{g104:thm:r3} gives (K) for $\pth$ on $\Ya$ (closure: G1-03 Lemma \texttt{g103:lem:inv}(a)--(c); $\bar\Gamma_3\subseteq\bar M_3\times\mathcal A$). Lemma~\ref{g105:lem:r4K} gives (C1)--(C3) with $\mathcal Z'_1=\mathcal Z_3=\pth(\Ya)$, so $\mathcal Y''=\Ya$, and Lemma~\ref{g105:lem:compK} gives (K) for $\pf$ with $g_x=g^4\circ\ell(x,\cdot)=\ell_4(x,\cdot)$ and the kernel identity. Conditional form: as in the proof of G1-04 Theorem \texttt{g104:thm:r3}: on the event of an $n$-th decision $x\in\Ya$ a.s.\ (G1-03 Lemma \texttt{g103:lem:inv}(d)); the conditional law of the stopped sequence given $\mathcal G^{\mathrm d}_n$ is $P_M(\cdot\mid x,a)$ (G1-01 Theorem \texttt{g101:thm:ground}(b)); $(\pf(X'),\tau,R)$ is a Borel function of it (extend $\pf$ by a constant off $\Ya$, a null set by G1-03 Lemma \texttt{g103:lem:inv}(b),(c)); and the action $a_n$ enters only through $\ell_4(x,a_n)$. The reward identity is G1-01 Lemma \texttt{g101:lem:accrual} on the non-explosion event (Theorem \texttt{g101:thm:ground}(c)): the per-case accrual equals the rate form, which reads only $\nw$ (C-01 Lemma \texttt{c01:lem:r4} for $w\equiv1$ on Fig.~2).
+\end{proof}
+
+\begin{remark}[What R4 uses on $\MF$; the lump-sum counterexample]\label{g105:rem:lump}
+On $\MF$ nothing reads a case age: ptime kernels read $(\kappa,\xi)$, and the age is not an attribute (attributes are marks fixed at arrival, G1-01 Definition \texttt{g101:def:class}(i)--(ii)); $\Mom$, $A$, $\Delta$'s image and $\nw$ read classes, attributes and busy status; the reward is the accrual of the weighted count (Definition \texttt{g101:def:class}(vi), Lemma \texttt{g101:lem:accrual}). So R4's only precondition, ``Obj is cumulative accrual, each case paying its weighted time in system inside the epoch'' (abstraction\_rules.md R4), holds for every $M\in\MF$. For a lump-sum objective booking $w_{\kappa_c}(f_c-s_c)$ at the completion of $c$ (not in $\MF$), the reward of an epoch in which $c$ completes contains $-w_{\kappa_c}\alpha_c$, and C-01 Remark \texttt{c01:rem:lump} shows on Fig.~2 that two configurations with equal age-deleted image then have different reward laws, so deleting ages is not exact for that reward; the boundary identity there (undiscounted totals differ by the ages present at the window ends) carries over with weights by the same computation, $\Phi=\sum_cw_{\kappa_c}\alpha_c$ growing at rate $\nw$. This is why terminal objectives are excluded from $\MF$ (checklist \S1). No class-level form of the counterexample is claimed.
+\end{remark}
+
+%====================================================================
+\section{Lemma S: preconditions checked on $M$}\label{g105:sec:S}
+
+\begin{assumption}[R3b's R1 precondition]\label{g105:as:phR}
+$M$ satisfies G1-04 Assumption \texttt{g104:as:ph}, and its service representations read only the coordinates in $\Reads(M)$: for every authorized $(r,\kappa)$ there is a Borel map $\eta\mapsto(\alpha^{\mathrm R}_{r,\kappa}(\eta),T^{\mathrm R}_{r,\kappa}(\eta))$ on $\Xi^{\mathrm R}$ with $(\alpha_{r,\kappa}(\xi),T_{r,\kappa}(\xi))=(\alpha^{\mathrm R}_{r,\kappa}(\pi\xi),T^{\mathrm R}_{r,\kappa}(\pi\xi))$.
+\end{assumption}
+This is what a ptime annotation ``PH with parameters reading $\Lambda_{r,\kappa}$'' declares (G1-02 Assumption \texttt{g102:as:names}); the law-level statement $F_r(\kappa,\xi;\cdot)=F^{\mathrm R}_r(\kappa,\pi\xi;\cdot)$ of G1-02 does not imply it for the representation.
+
+\begin{lemma}[Lemma S]\label{g105:lem:S}
+Let $M\in\MF$ satisfy G1-02 Assumption \texttt{g102:as:names}. Then:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(R2 after R1.)} A partition $\Pc$ of $\Rs$ satisfies G1-03 Assumption \texttt{g103:as:classes} for $M$ iff it does for $M^{\mathrm R}$; the common kernels satisfy $F^{\mathrm R}_\rho(\kappa,\pi\xi;\cdot)=F_\rho(\kappa,\xi;\cdot)$.
+\item \emph{(R3 after R1, R2.)} For authorized $(\rho,\kappa)$, $E^{\max}_{\rho,\kappa}(M)=\pi^{-1}(E^{\max}_{\rho,\kappa}(M^{\mathrm R}))$, and for every Borel $E\subseteq E^{\max}_{\rho,\kappa}(M)$ that is a union of fibres of $\pi$ (in particular every set selected by an exponential annotation whose condition reads only $\Reads(M)$), $E^{\mathrm R}=\{\eta:s(\eta)\in E\}$ is a Borel subset of $E^{\max}_{\rho,\kappa}(M^{\mathrm R})$ with $E=\pi^{-1}(E^{\mathrm R})$, where $s$ is G1-02's section $\eta\mapsto(\eta,\xi^\ast_D)$; the stream part of a deletion set is the same for $M$ and $M^{\mathrm R}$. So every \emph{fibre-saturated} deletion set checked on $M$ (in particular the maximal one, and every set selected by annotations whose conditions read only $\Reads(M)$) descends to a deletion set of $M^{\mathrm R}$ (after R2 with $\Pc$), deleting the elapsed times of the same clocks. A non-saturated Borel $E\subseteq E^{\max}_{\rho,\kappa}(M)$ does not descend: with $\Xi=\{0,1\}$, no declared reads and $F_r(\kappa,\xi)=\Exp(1)$ for both $\xi$, $E=\{0\}$ is a deletion set of $M$ but no $E^{\mathrm R}\subseteq\{\ast\}$ has $\pi^{-1}(E^{\mathrm R})=\{0\}$; such sets are not R3 selections after R1.
+\item \emph{(R4 after R1--R3.)} R4's precondition (accrual objective with weights reading only the class, no annotation reading an age) holds for $M$ and for $M^{\mathrm R}$ (same $w$, same classes; Remark~\ref{g105:rem:lump}).
+\item \emph{(R3b after R1.)} Under Assumption~\ref{g105:as:phR}, $M^{\mathrm R}$ satisfies G1-04 Assumption \texttt{g104:as:ph} with representations $(\alpha^j,T^j)$ and $(\alpha^{\mathrm R}_{r,\kappa},T^{\mathrm R}_{r,\kappa})$; and a partition satisfies G1-04 Assumption \texttt{g104:as:phclasses} for $M$ iff it does for $M^{\mathrm R}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $\auth$ is the same in $M$ and $M^{\mathrm R}$. G1-02 Lemma \texttt{g102:lem:image}(a) (proof): $F^{\mathrm R}_r(\kappa,\eta;\cdot)=F_r(\kappa,\xi;\cdot)$ for every $\xi$ with $\pi(\xi)=\eta$, and $\pi$ is onto. So $F_r(\kappa,\cdot)=F_{r'}(\kappa,\cdot)$ on $\Xi$ iff $F^{\mathrm R}_r(\kappa,\cdot)=F^{\mathrm R}_{r'}(\kappa,\cdot)$ on $\Xi^{\mathrm R}$.
+(b) By (a), $F_\rho(\kappa,\xi;\cdot)$ is exponential iff $F^{\mathrm R}_\rho(\kappa,\pi\xi;\cdot)$ is, which is the first identity; $E^{\max}(M^{\mathrm R})$ is Borel by G1-04 Lemma \texttt{g104:lem:expborel}. If $E$ is a union of fibres, $\xi\in E$ iff $s(\pi\xi)\in E$ (same fibre), so $E=\pi^{-1}(s^{-1}(E))$; $s^{-1}(E)$ is Borel ($s$ Borel) and contained in $E^{\max}(M^{\mathrm R})$ by the first identity. An annotation whose condition reads only $\Reads(M)$ selects a set of the form $\pi^{-1}(\cdot)$. Streams are unchanged by R1. The clocks deleted are those of busy resources serving $(\kappa,\xi)$ with $\xi\in E$, i.e.\ with $\pi\xi\in E^{\mathrm R}$, and $\pR$ keeps $\kappa$ and maps $\xi$ to $\pi\xi$.
+(c) R1 changes neither $w$ nor $\Kc$; G1-01 Definition \texttt{g101:def:class}(vi) for both models.
+(d) The representations of $M^{\mathrm R}$ are Borel in $\eta$, of orders $m_{r,\kappa}$, and represent $F^{\mathrm R}_r(\kappa,\eta;\cdot)=F_r(\kappa,s(\eta);\cdot)=\PH(\alpha^{\mathrm R}_{r,\kappa}(\eta),T^{\mathrm R}_{r,\kappa}(\eta))$; streams are unchanged. Equality of representations on $\Xi$ is equality of $(\alpha^{\mathrm R},T^{\mathrm R})$ on $\pi(\Xi)=\Xi^{\mathrm R}$.
+\end{proof}
+The R1 precondition itself (declared read sets) is checked on $M$ by definition. In each case the check on $M$ is a check of annotations; the lemma says that it is the precondition needed by G1-03 and G1-04, which are applied to $M^{\mathrm R}$.
+
+%====================================================================
+\section{Main theorem: the elapsed-time route}\label{g105:sec:main}
+
+For $M$ as in \S\ref{g105:sec:def}, write $\Ya(M)$, $\Ya(M^{\mathrm R})$ for the authorized admissible configurations of the two models, and let $\pRt,\pth,\pf$, $\ell$, $\ell_4$ and the abstract objects be those of $M^{\mathrm R}$. On $\Ya(M)$ define
+\[
+\varphi^{(1)}=\pR,\quad \varphi^{(2)}=\pRt\circ\pR,\quad \varphi^{(3)}=\pth\circ\pR,\quad \varphi^{(4)}=\varphi=\pRf\circ\pth\circ\pR,
+\]
+with labels $g^{(1)}_x=\mathrm{id}$, $g^{(2)}_x=g^{(3)}_x=\ell(\pR x,\cdot)$, i.e.\ $(c,r)\mapsto((\kappa_c,\pi\xi_c,\alpha_c),\rho(r))$, and $g^{(4)}_x=\ell_4(\pR x,\cdot)$, i.e.\ $(c,r)\mapsto((\kappa_c,\pi\xi_c),\rho(r))$; $\noop\mapsto\noop$. Feasible graphs: $\Gamma^{(1)}$ the feasible graph of $M^{\mathrm R}$ restricted to $\Ya(M^{\mathrm R})$, $\Gamma^{(2)}=\bar\Gamma$, $\Gamma^{(3)}=\bar\Gamma_3$, $\Gamma^{(4)}=\bar\Gamma_4$, abstract spaces $\mathcal Z^{(1)}=\Ya(M^{\mathrm R})$, $\mathcal Z^{(2)}=\mathcal Z$, $\mathcal Z^{(3)}=\mathcal Z_3$, $\mathcal Z^{(4)}=\mathcal Z_4$.
+
+\begin{theorem}[G1-05: Level~1 exactness of R1 $\to$ R2 $\to$ R3 $\to$ R4 on $\MF$]\label{g105:thm:main}
+Let $M\in\MF$, with or without $\noop$, satisfy G1-02 Assumption \texttt{g102:as:names}; let $\Pc$ satisfy G1-03 Assumption \texttt{g103:as:classes} for $M$; let $\Ee$ be a deletion set of $M^{\mathrm R}$ after R2 with $\Pc$ (e.g.\ the image, by Lemma~\ref{g105:lem:S}(b), of a fibre-saturated deletion set of $M$, such as the families annotated exponential by conditions reading only $\Reads(M)$); fix $\beta\ge0$. Then for each $k\in\{1,2,3,4\}$ there is a probability kernel $Q^{(k)}_\beta$ from $\Gamma^{(k)}$ to $(\mathcal Z^{(k)}\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with
+\[
+P^{\mathrm{tri}}_M\big((\varphi^{(k)}(X'),\tau,R)\in\cdot\mid x,a\big)=Q^{(k)}_\beta\big(\cdot\mid\varphi^{(k)}(x),g^{(k)}_x(a)\big)\qquad\text{for all }x\in\Ya(M),\ \Mom(x),\ a\in A(x),
+\]
+the law of the stopped abstract sequence is a function of $(\varphi^{(k)}(x),g^{(k)}_x(a))$, and under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} for $M$ and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$,
+\[
+\Law\big(\varphi^{(k)}(X'),\tau,R\mid\mathcal G^{\mathrm d}_n\big)=Q^{(k)}_\beta\big(\cdot\mid\varphi^{(k)}(x),g^{(k)}_x(a)\big),
+\]
+with $R$ the negative weighted accrual cost of the epoch. For $k=4$, $\varphi(y)$ consists of the counting measure of the waiting (class, kept attribute), per resource class the counting measure of the busy (class, kept attribute, elapsed service time or $\del$), and the stream elapsed times or $\del$; its abstract actions are (class, kept attribute, resource class).
+\end{theorem}
+\begin{proof}
+\emph{Step 1 (R1).} By the proof of G1-02 Theorem \texttt{g102:thm:r1}, $\pR$ satisfies (K) on $\mathcal Y'=\mathcal Y^\circ(M)$ (closure: $\kappa_M(y,\cdot)$ carried by $\Rp\times\mathcal Y^\circ$ and $\Delta(x,a)\in\mathcal Y^\circ$, G1-01) with data $(\kappa_{M^{\mathrm R}},\Mom^{\mathrm R},\nw^{\mathrm R},\Gamma^{\mathrm R},\mathrm{id},\Delta^{\mathrm R})$, $\Gamma^{\mathrm R}$ the feasible graph of $M^{\mathrm R}$ (contained in $\Mom^{\mathrm R}\times\mathcal A$), onto $\mathcal Y^\circ(M^{\mathrm R})$ (G1-02 Lemma \texttt{g102:lem:image}(b)). (These are G1-02's (K1)--(K3), the kernel of (K1) being $\kappa_{M^{\mathrm R}}$, as used in G1-03 \S\texttt{g103:sec:fig2}.)
+\emph{Step 2 (restriction to authorized configurations).} Take $\mathcal Z'_1=\Ya(M^{\mathrm R})$. It satisfies (i), (ii) of Lemma~\ref{g105:lem:compK} by G1-03 Lemma \texttt{g103:lem:inv}(b),(c) for $M^{\mathrm R}$. Since $\pR$ keeps busy status and served classes and $\auth$ is unchanged, $\mathcal Y^\circ(M)\cap\pR^{-1}(\Ya(M^{\mathrm R}))=\Ya(M)$.
+\emph{Step 3 (R2, R3).} By Lemma~\ref{g105:lem:S}(a), $\Pc$ satisfies Assumption \texttt{g103:as:classes} for $M^{\mathrm R}\in\MF$. G1-03 Theorem \texttt{g103:thm:r2} and G1-04 Theorem \texttt{g104:thm:r3}, applied to $M^{\mathrm R}$, say that $\pRt$ and $\pth$ satisfy (K1)--(K3) on $\Ya(M^{\mathrm R})$ relative to $\kappa_{M^{\mathrm R}}$; these are exactly (C1)--(C3) of Lemma~\ref{g105:lem:compK} for $\psi_1=\pR$ and $\psi_2=\pRt$ (resp.\ $\pth$), because the data of $\psi_1$ are the ground objects of $M^{\mathrm R}$ and $\Gamma^{\mathrm R}_z=A^{\mathrm R}(z)$; $\bar\Gamma,\bar\Gamma_3$ are contained in $\bar M\times\mathcal A$, $\bar M_3\times\mathcal A$. Lemma~\ref{g105:lem:compK} gives (K) for $\varphi^{(2)},\varphi^{(3)}$ on $\Ya(M)$ with labels $\ell(\pR x,\cdot)\circ\mathrm{id}$. For $k=1$, restrict Step~1 to $\mathcal Y''=\Ya(M)$ by the same lemma with $\psi_2$ the identity of $\Ya(M^{\mathrm R})$ ((C1)--(C3) trivial).
+\emph{Step 4 (R4).} Apply Lemma~\ref{g105:lem:compK} with $\psi_1=\varphi^{(3)}$ on $\Ya(M)$, data of Step~3, $\mathcal Z'_1=\mathcal Z_3$, and $\psi_2=\pRf$: (C1)--(C3) are Lemma~\ref{g105:lem:r4K} for $M^{\mathrm R}$ (whose (C1) involves only $\bar\kappa_3$, $\bar M_3$, $\bar n_3$, $\bar\Gamma_3$, $\bar\Delta_3$, the data of $\varphi^{(3)}$). This gives (K) for $\varphi^{(4)}$ on $\Ya(M)$ with labels $g^4\circ\ell(\pR x,\cdot)=\ell_4(\pR x,\cdot)$.
+\emph{Step 5 (kernels and conditional form).} G1-03 Lemma \texttt{g103:lem:lumpY} gives $Q^{(k)}_\beta$, the first display and the stopped abstract sequence for each $k$. For the second display: on the event of an $n$-th decision, $x=Y^\ast_\ell\in\Ya(M)$ a.s.\ (G1-03 Lemma \texttt{g103:lem:inv}(d) for $M$); G1-01 Theorem \texttt{g101:thm:ground}(b) gives $\Law(\text{stopped sequence}\mid\mathcal G^{\mathrm d}_n)=P_M(\cdot\mid x,a)$; $(\varphi^{(k)}(X'),\tau,R)$ is a Borel function of the stopped sequence ($\varphi^{(k)}$ extended by a constant off $\Ya(M)$, a null set by Lemma \texttt{g103:lem:inv}(b),(c)); $x\mapsto\varphi^{(k)}(x)$ and $(x,a)\mapsto g^{(k)}_x(a)$ are Borel on the ground feasible graph (G1-03 Lemma \texttt{g103:lem:meas} for $\ell$; $g^4$ is a coordinate deletion), so the right side is $\mathcal G^{\mathrm d}_n$-measurable and equals the conditional law by disintegration. The reward identity is G1-01 Lemma \texttt{g101:lem:accrual} on the non-explosion event (Theorem \texttt{g101:thm:ground}(c)).
+\emph{Last sentence.} Definition~\ref{g105:def:r4} on $M^{\mathrm R}$ composed with $\pR$.
+\end{proof}
+
+\begin{remark}[Order of the rules; no other order is claimed]\label{g105:rem:order}
+Theorem~\ref{g105:thm:main} is proved for the fixed order R1 $\to$ R2 $\to$ R3 $\to$ R4, and Theorem~\ref{g105:thm:mainph} for R1 $\to$ (R2 $+$ R3b) $\to$ R4, as in C-01 and the scope brief \S5.4. Every prefix of each order is exact (Theorem~\ref{g105:thm:main} for $k=1,2,3$). Exactness of the same final map reached in another order (e.g.\ R4 before R2, or R3 before R2 with labels kept, G1-04 Remark \texttt{g104:rem:r3}) is \emph{not} claimed here: the final map does not depend on the order in which coordinates are deleted, but each step's kernel identity is proved only on the abstract structure produced by the preceding steps of the stated order.
+\end{remark}
+
+\begin{remark}[Smaller information sets]\label{g105:rem:info}
+As in G1-04 Corollary \texttt{g104:cor:info} (tower property): for every $\sigma$-field $\mathcal F\subseteq\mathcal G^{\mathrm d}_n$ containing the event of an $n$-th decision and making $\varphi^{(k)}(x)$ and $g^{(k)}_x(a_n)$ measurable, $\Law(\varphi^{(k)}(X'),\tau,R\mid\mathcal F)=Q^{(k)}_\beta(\cdot\mid\varphi^{(k)}(x),g^{(k)}_x(a_n))$ on that event. Which concrete information meets this, and policy lifting, are G1-06.
+\end{remark}
+
+%====================================================================
+\section{Main theorem: the phase-type route}\label{g105:sec:ph}
+
+Under Assumption~\ref{g105:as:phR}, let $\hY(M)$, $\hk$, $\hat\Delta$ and $\hat P_M$ be G1-04's phase-augmented objects for $M$ (Definition \texttt{g104:def:aug}), and $\hY(M^{\mathrm R})$, $\hat\kappa_{M^{\mathrm R}}$, $\hat\Delta^{\mathrm R}$ those for $M^{\mathrm R}$ with the representations of Lemma~\ref{g105:lem:S}(d). $\hpR:\hY(M)\to\hY(M^{\mathrm R})$ replaces $\xi$ by $\pi\xi$ in every waiting entry and busy status and keeps everything else (phases included); $\hpR(\dead)=\dead$.
+
+\begin{lemma}[R1 on the phase-augmented model]\label{g105:lem:r1ph}
+Under Assumption~\ref{g105:as:phR}, $\hpR$ is Borel onto $\hY(M^{\mathrm R})$ and satisfies (M1)--(M4) of C-04 Lemma \texttt{c04:lem:lump} with data $(\hat\kappa_{M^{\mathrm R}},\Mom^{\mathrm R},\nw^{\mathrm R},\hat\Gamma^{\mathrm R},\mathrm{id},\hat\Delta^{\mathrm R})$, $\hat\Gamma^{\mathrm R}=\{(\hat z,a):\Mom^{\mathrm R}(\varpi\hat z),\ a\in A^{\mathrm R}(\varpi\hat z)\}$.
+\end{lemma}
+\begin{proof}
+Borel and onto: as G1-02 Lemma \texttt{g102:lem:image}(b) (the section $s$ applied to every attribute coordinate; phases copied); busy pairs keep their authorization. \emph{(M1).} The running clocks of $\hy$ and $\hpR\hy$ coincide, with the same phases and elapsed times; the representation of a busy $r$ serving $(\kappa,\xi)$ is $(\alpha^{\mathrm R}_{r,\kappa}(\pi\xi),T^{\mathrm R}_{r,\kappa}(\pi\xi))$, that of $r$ in $\hpR\hy$. So $w_i(\hy,s,p')=w^{\mathrm R}_i(\hpR\hy,s,p')$ (G1-04 Definition \texttt{g104:def:aug}). $\hpR$ commutes with $\chi$ (which changes no attribute), $\hpR(\widehat{\mathrm{arr}}_j(\hy,\kappa,\xi,q))=\widehat{\mathrm{arr}}^{\mathrm R}_j(\hpR\hy,\kappa,\pi\xi,q)$, and $\hpR(\widehat{\mathrm{dep}}(\hy,r))=\widehat{\mathrm{dep}}^{\mathrm R}(\hpR\hy,r)$; integrating the arrival image against $\mu_j$ is integrating against the mark law $\mu_j\circ(\mathrm{id}\times\pi)^{-1}$ of $M^{\mathrm R}$. Hence $\hk(\hy,\{(s,\hy'):(s,\hpR\hy')\in C\})=\hat\kappa_{M^{\mathrm R}}(\hpR\hy,C)$. \emph{(M2).} $\Mom$, $\nw$ read waiting classes, busy status and served classes, kept. \emph{(M3).} $A(\varpi\hx)=A^{\mathrm R}(\varpi\hpR\hx)$ (same labels, classes, resources, $\auth$), $g=\mathrm{id}$; $\hat\Delta(\hx,(c,r),\hpR^{-1}B)=\sum_q\alpha_{r,\kappa_c}(\xi_c)(q)\mathbf 1_B(\hpR\Delta_q(\hx,(c,r)))=\sum_q\alpha^{\mathrm R}_{r,\kappa_c}(\pi\xi_c)(q)\mathbf 1_B(\Delta^{\mathrm R}_q(\hpR\hx,(c,r)))=\hat\Delta^{\mathrm R}(\hpR\hx,(c,r),B)$; for $\noop$ both sides are $\delta_{\hpR\hx}(B)$ ($\hat\Delta(\hx,\noop,\cdot)=\delta_{\hx}$, $\hat\Delta^{\mathrm R}(\hat z,\noop,\cdot)=\delta_{\hat z}$). \emph{(M4).} $\Mom^{\mathrm R}$ reads no phase, and every atom of $\hat\Delta^{\mathrm R}(\hat z,a,\cdot)$ differs only in the new phase.
+\end{proof}
+
+\begin{definition}[R4 on the phase-augmented abstract state]\label{g105:def:r4ph}
+On $\hat{\mathcal Z}$ of G1-04 Definition \texttt{g104:def:r3b} (for $M^{\mathrm R}$), $\pRfp(\omega,(\hat\beta_\rho)_\rho,p_{\mathsf A})=(\epsilon_{4\#}\omega,(\eta^{\mathrm{ph}}_{4\#}\hat\beta_\rho)_\rho,p_{\mathsf A})$ with $\eta^{\mathrm{ph}}_4(\kappa,\xi,\alpha,p)=(\kappa,\xi,p)$; $\hat{\mathcal Z}_4$ is the set of $(\omega_4,(\hat\beta^4_\rho)_\rho,p_{\mathsf A})\in\cnt(\Tf)\times\prod_\rho\cnt(\Kc\times\Xi^{\mathrm R}\times\N_{\ge1})\times\prod_j[m_j]$ with $|\hat\beta^4_\rho|\le|\rho|$ and atoms $(\kappa,\xi,p)$ with $\auth(\rho,\kappa)$, $p\le m_{\rho,\kappa}$. Labels $g^4$ as in Definition~\ref{g105:def:r4}; masks $\bar M^{\mathrm{ph}}_4$, $\bar A^{\mathrm{ph}}_4$ as $\bar M_4$, $\bar A_4$ with $|\hat\beta^4_\rho|$; $\bar\Gamma^{\mathrm{ph}}_4$ the feasible graph; $\bar\Delta^{\mathrm{ph}}_4(\hat z_4,((\kappa,\xi),\rho),\cdot)=\sum_{q}\alpha_{\rho,\kappa}(\xi)(q)\,\delta_{(\omega_4-\delta_{(\kappa,\xi)},\ \hat\beta^4_\rho+\delta_{(\kappa,\xi,q)},\ p_{\mathsf A})}$, $\bar\Delta^{\mathrm{ph}}_4(\hat z_4,\noop,\cdot)=\delta_{\hat z_4}$.
+\end{definition}
+
+\begin{theorem}[G1-05 (B): R1 $\to$ R2 $+$ R3b $\to$ R4 on the phase-augmented model]\label{g105:thm:mainph}
+Let $M\in\MF$, with or without $\noop$, satisfy G1-02 Assumption \texttt{g102:as:names} and Assumption~\ref{g105:as:phR}, let $\Pc$ satisfy G1-04 Assumption \texttt{g104:as:phclasses} for $M$, and fix $\beta\ge0$. Let $\hat\varphi^{(3)}=\pPH\circ\hpR$ ($\pPH$ of G1-04 Definition \texttt{g104:def:r3b} for $M^{\mathrm R}$) and $\hat\varphi^{(4)}=\pRfp\circ\pPH\circ\hpR$, with labels $\hat g^{(3)}_{\hx}=\ell(\varpi\hpR\hx,\cdot)$, $\hat g^{(4)}_{\hx}=g^4\circ\hat g^{(3)}_{\hx}$. Then for $k\in\{3,4\}$ there are probability kernels $\hat Q^{(k)}_\beta$ on $\bar\Gamma_{\mathrm{ph}}$, resp.\ $\bar\Gamma^{\mathrm{ph}}_4$, with
+\[
+\hat P^{\mathrm{tri}}_M\big((\hat\varphi^{(k)}(\hat X'),\tau,R)\in\cdot\mid\hx,a\big)=\hat Q^{(k)}_\beta\big(\cdot\mid\hat\varphi^{(k)}(\hx),\hat g^{(k)}_{\hx}(a)\big)\qquad\text{for all }\hx\in\hY(M),\ \Mom(\varpi\hx),\ a\in A(\varpi\hx),
+\]
+and, under G1-04 Assumption \texttt{g104:as:init}(a)(b) for $M$ and every phase-informed admissible policy (hence every history-only one), almost surely at every decision epoch,
+\[
+\Law\big(\hat\varphi^{(k)}(\hat X'),\tau,R\mid\hG^{\mathrm d}_n\big)=\hat Q^{(k)}_\beta\big(\cdot\mid\hat\varphi^{(k)}(\hx),\hat g^{(k)}_{\hx}(a)\big),
+\]
+with $R$ the negative weighted accrual cost. The guarantee is relative to the phase-augmented model with its fixed representations and to phase-informed information (G1-04 Remark \texttt{g104:rem:d017}; D-017).
+\end{theorem}
+\begin{proof}
+\emph{R1.} Lemma~\ref{g105:lem:r1ph}. \emph{R2 $+$ R3b.} By Lemma~\ref{g105:lem:S}(d), $M^{\mathrm R}$ satisfies Assumptions \texttt{g104:as:ph}, \texttt{g104:as:phclasses}; the verification of (M1)--(M4) in the proof of G1-04 Theorem \texttt{g104:thm:r3b}, for $M^{\mathrm R}$, gives (M1)--(M4) for $\pPH$ relative to $\hat\kappa_{M^{\mathrm R}}$. That verification (its paragraphs (M1)--(M4)) uses only Definition \texttt{g104:def:aug}, Assumptions \texttt{g104:as:ph} and \texttt{g104:as:phclasses}, and C-04 Lemma \texttt{c04:lem:race}(ii)--(iii) on phase chains; it does not use the initial condition \texttt{g104:as:init}, which enters that theorem only through Lemma \texttt{g104:lem:lump} and the conditional form. No initial condition for $M^{\mathrm R}$ is therefore needed: the kernel lemma is applied below to $M$ only. These identities are (C1), (C2), (C3$'$) of Lemma~\ref{g105:lem:compM} for $\psi_1=\hpR$, $\psi_2=\pPH$ ($\bar\Gamma_{\mathrm{ph}}\subseteq\bar M_{\mathrm{ph}}\times\mathcal A$). That lemma gives (M1)--(M4) for $\hat\varphi^{(3)}$ with data $(\bar\kappa_{\mathrm{ph}},\bar M_{\mathrm{ph}},\bar n_{\mathrm{ph}},\bar\Gamma_{\mathrm{ph}},\hat g^{(3)},\bar\Delta_{\mathrm{ph}})$.
+\emph{R4.} Check (C1), (C2), (C3$'$) for $\psi_2=\pRfp$ on $\hat{\mathcal Z}$. $\pRfp$ is Borel onto $\hat{\mathcal Z}_4$ (section: age $0$ in every atom), $\hat{\mathcal Z}_4$ standard Borel, as Lemma~\ref{g105:lem:meas4}. (C1): in the display defining $\bar\kappa_{\mathrm{ph}}(\hat z,C)$ (proof of G1-04 Theorem \texttt{g104:thm:r3b}), the weight $\bar w_i(\hat z,s,p')$ is a product of entries of $e^{T s}$, $e^{Ts}t$ for the representations $(\alpha_{\rho,\kappa}(\xi),T_{\rho,\kappa}(\xi))$ read from $(\kappa,\xi)$ of each atom and the phases, with index sets given by the list lengths; it reads no age. The arrival and departure images are functions of the atoms $(\kappa_i,\xi_i,\alpha_i+s,p'_{\rho,i})$ and the stream phases; applying $\pRfp$ removes $\alpha_i+s$ and the new waiting atom's age, giving functions of $\pRfp(\hat z)$, $s$, $p'$, the mark and $q$. Re-indexing the clocks $(\rho,i)$ by the sorted list of $\eta^{\mathrm{ph}}_{4\#}\hat\beta_\rho$ is a permutation of each class's index set, under which the finite sums over $i$ and $p'$ and the products are invariant. Hence $\bar\kappa_{\mathrm{ph}}(\hat z,\{(s,\hat z'):(s,\pRfp\hat z')\in C\})=\bar\kappa^{\mathrm{ph}}_4(\pRfp\hat z,C)$ for a kernel $\bar\kappa^{\mathrm{ph}}_4$, Borel on pieces of fixed list lengths, probability, carried by $\Rp\times\hat{\mathcal Z}_4$. (C2): $\bar M_{\mathrm{ph}}$ reads $\omega$-masses per $(\kappa,\xi)$-type, $|\hat\beta_\rho|$ and $\auth$, and $\bar n_{\mathrm{ph}}$ integrates $w_\kappa$; both factor through $\pRfp$. (C3$'$): $g^4$ maps $\bar A_{\mathrm{ph}}(\hat z)$ onto $\bar A^{\mathrm{ph}}_4(\pRfp\hat z)$, $\noop$ iff $\noop$, as in Lemma~\ref{g105:lem:meas4}(b); and for $\theta=(\kappa,\xi,\alpha)$,
+\[
+\bar\Delta_{\mathrm{ph}}(\hat z,(\theta,\rho),\pRfp^{-1}B)=\sum_q\alpha_{\rho,\kappa}(\xi)(q)\,\mathbf 1_B\big(\epsilon_{4\#}\omega-\delta_{(\kappa,\xi)},\ \eta^{\mathrm{ph}}_{4\#}\hat\beta_\rho+\delta_{(\kappa,\xi,q)},\ p_{\mathsf A}\big)=\bar\Delta^{\mathrm{ph}}_4(\pRfp\hat z,g^4(\theta,\rho),B),
+\]
+and both sides are $\delta_{\pRfp\hat z}(B)$ for $\noop$. Lemma~\ref{g105:lem:compM} gives (M1)--(M4) for $\hat\varphi^{(4)}$.
+\emph{Kernels and conditional form.} G1-04 Lemma \texttt{g104:lem:lump} for $M$ gives $\hat Q^{(k)}_\beta$. Of the model it uses only Definition \texttt{g104:def:aug} and the non-explosion of the $\hk$-chain from every $\hy\in\hY(M)$; the latter is the second clause of G1-04 Proposition \texttt{g104:prop:markov}(c), proved there (step (3)) by a clock construction with independent phase chains from the phases of $\hy$ and fresh innovations, i.e.\ a statement about the law of the $\hk$-chain that does not involve the initial condition of the controlled process. So the first display holds under Assumption~\ref{g105:as:phR} and \texttt{g104:as:phclasses} alone, and \texttt{g104:as:init}(a)(b) is used only for the second. G1-04 Proposition \texttt{g104:prop:markov}(b) for $M$ gives $\Law(\text{stopped sequence}\mid\hG^{\mathrm d}_n)=\hat P_M(\cdot\mid\hx,a)$; the triple is a Borel function of the stopped sequence, and the reward identity is G1-01 Lemma \texttt{g101:lem:accrual} (pathwise, non-explosion by Proposition \texttt{g104:prop:markov}(c), $\nw$ constant between observable events).
+\end{proof}
+On history-only information, and if in addition the initial phases are distributed by the belief (G1-04 Assumption \texttt{g104:as:init}(c)), the observable process is G1-01's elapsed-time SMDP with phase-type laws (G1-04 Proposition \texttt{g104:prop:obs}), to which Theorem~\ref{g105:thm:main} applies with the exponential families as deletion set; no non-exponential elapsed time is deleted there (D-017).
+
+%====================================================================
+\section{Test: Fig.~2 recovers C-01 Theorem \texttt{c01:thm:main}}\label{g105:sec:fig2}
+
+\begin{corollary}[Fig.~2, exponential durations; $=$ C-01 Theorem \texttt{c01:thm:main}]\label{g105:cor:fig2}
+Let $M$ be Fig.~2 with exponential durations and generic rates (C-01 Assumptions \texttt{c01:as:structure}--\texttt{c01:as:init}), as the G1-01 instance (\S\texttt{g101:sec:fig2}) with $F^1_{\mathsf A}=\Exp(\lambda)$, $F_o(k,\xi;\cdot)=\Exp(\mu(o,k))$, declared read sets $\Lambda_{o,k}=\emptyset$. Fix $\beta\ge0$. For each $j\in\{1,2,3,4\}$ there is a probability kernel $Q_{j,\beta}$ on C-01's feasible graph $\Gamma_j$ (Definition \texttt{c01:def:actions}) such that for every feasible ground pair $(x,a)$,
+\[
+P^{\mathrm{tri}}_G\big((\psi_j(X'),\tau,R)\in\cdot\mid x,a\big)=Q_{j,\beta}\big(\cdot\mid\psi_j(x),g^{(j)}_x(a)\big),
+\]
+with C-01's maps $\psi_j$ (Definition \texttt{c01:def:abstractions}) and labels $g^{(j)}_x$, and, under every admissible policy of C-01 (Assumption \texttt{c01:as:obs}), almost surely at every decision epoch with configuration $x$, action $a$ and observed history $\mathcal G_n$, $\Law(\psi_j(X'),\tau,R\mid\mathcal G_n)=Q_{j,\beta}(\cdot\mid\psi_j(x),g^{(j)}_x(a))$. This is the statement of C-01 Theorem \texttt{c01:thm:main}.
+\end{corollary}
+\begin{proof}
+\emph{Instance and preconditions.} $\Lambda_{o,k}=\emptyset$ gives $\Reads(M)=\emptyset$, $\Xi^{\mathrm R}=\{\ast\}$ (G1-02 \S\texttt{g102:sec:fig2}); $\auth$ is total, so $\Ya(M)=\mathcal Y^\circ(M)$ and every feasible pair is in the scope of Theorem~\ref{g105:thm:main}; generic rates (D-011) force singleton classes $\Pc=\{\{o_1\},\{o_2\}\}$ (G1-03 \S\texttt{g103:sec:fig2}); every family is exponential, and the maximal deletion set is $\Ee_{\mathsf A}=\{1\}$, $E_{\{o\},k}=\{\ast\}$ (G1-04 \S\texttt{g104:sec:tests}, Test~1). On this instance G1-01's $P_M$ is C-03's $P_G$ (G1-01 \S\texttt{g101:sec:fig2}), which with exponential laws is C-01's $P_G$: C-03 is C-01's model with $\Xe$ all families, and its race lemma reduces to C-01's Lemma \texttt{c01:lem:race} by memorylessness (C-03 \texttt{c03:lem:memo}).
+\emph{Maps.} $j=1$: $\psi_1=\pR$ under the bijection that drops the singleton attribute coordinate (G1-02 \S\texttt{g102:sec:fig2}); $g^{(1)}=\mathrm{id}$. $j=2$: $\psi_2=\pRt\circ\pR$ with $\beta_{\{o\}}\leftrightarrow B_o$ without label, labels $((k_c,\ast,\alpha_c),\{o\})\leftrightarrow((k_c,\alpha_c),o)$ (G1-03 \S\texttt{g103:sec:fig2}, where C-01's $\psi_2$ is C-05's $\psi_{12}$). $j=3$: $\psi_3=\pth\circ\pR$ up to the constant coordinate $e^\star=\del$ and the constant $\del$ in each busy atom (G1-04 Test~1). $j=4$: $\varphi^{(4)}(y)=(\epsilon_{4\#}\omega,\beta^4_{\{o_1\}},\beta^4_{\{o_2\}},\del)$ with $\epsilon_{4\#}\omega=\sum_i\delta_{(k_i,\ast)}$ and $\beta^4_{\{o\}}\in\{0\}\cup\{\delta_{(k,\ast,\del)}:k=1,2\}$. The map $\iota_4:\epsilon_{4\#}\omega\mapsto(n_1,n_2)=(\omega_4(\{(1,\ast)\}),\omega_4(\{(2,\ast)\}))$, $0\mapsto\idle$, $\delta_{(k,\ast,\del)}\mapsto k$, dropping the constant $\del$, is a bijection $\mathcal Z_4\to\N^2\times\{\idle,1,2\}^2=\mathcal Z_4^{\text{C-01}}$ (Borel, countable spaces) with $\iota_4\circ\varphi^{(4)}=\psi_4$. Labels: $\ell_4(x,(c,o))=((k_c,\ast),\{o\})\leftrightarrow(k_c,o)=g^{(4)}_x(c,o)$, $\noop\mapsto\noop$. Masks: $\bar A_4(z_4)=\{((k,\ast),\{o\}):n_k\ge1,\ \iota_{\{o\}}=1\}$ ($\cup\{\noop\}$) $\leftrightarrow\bar A_4(\iota_4z_4)$ of C-01, and $\bar M_4$ corresponds to ``$L\ge1$ and some $o$ idle''. For $j\le3$ the bijections $\iota_j$ and label bijections are the identifications cited above (Borel, and they identify C-01's feasible graphs with $\Gamma^{(j)}$).
+\emph{Kernels.} Put $Q_{j,\beta}(B\mid z,\bar a)=Q^{(j)}_\beta(\{(z',t,r):(\iota_j z',t,r)\in B\}\mid\iota_j^{-1}z,\lambda_j^{-1}\bar a)$, with $\iota_j(\dead)=\dead$ and $\lambda_j$ the label bijection; this is a kernel on $\Gamma_j$, and the first display is Theorem~\ref{g105:thm:main} transported by $\iota_j$, since $\psi_j=\iota_j\circ\varphi^{(j)}$ and $g^{(j)}_x=\lambda_j\circ g^{(k=j)}_x$ on feasible pairs, and the reward of C-01 Assumption \texttt{c01:as:obj} equals the rate form (C-01 Lemma \texttt{c01:lem:r4}, which is G1-01 Lemma \texttt{g101:lem:accrual} with $w\equiv1$). \emph{Conditional form.} Under C-01's assumptions, C-01 Proposition \texttt{c01:prop:ground} gives that the conditional law of the evolution given $\mathcal G_n$ is $P_G(\cdot\mid x,a)$; the triple is a Borel function of the stopped sequence, so its conditional law is $P^{\mathrm{tri}}_G((\psi_j(X'),\tau,R)\in\cdot\mid x,a)$ evaluated at $(x,a)$, which is $Q_{j,\beta}(\cdot\mid\psi_j(x),g^{(j)}_x(a))$ by the first display. (Theorem~\ref{g105:thm:main}'s own conditional form under G1-01's M1--M3 gives the same with $\mathcal G^{\mathrm d}_n$.)
+\end{proof}
+The ingredients C-01 proves for Fig.~2 alone (the race of exponentials in its Proposition \texttt{c01:prop:ground}, its lumpability Lemma \texttt{c01:lem:lump} with (L0)--(L5), and the four checks in the proof of \texttt{c01:thm:main}) are replaced by the class results G1-01--G1-04 and Lemmas~\ref{g105:lem:compK}, \ref{g105:lem:r4K}; C-01 itself is used only for the identification of maps and for its conditional-law proposition. The $K=5$ counts of C-01 Corollary \texttt{c01:cor:count} are not re-derived (G1-08).
+
+\paragraph{Consistency with C-05 (simpn's Fig.~2).} With simpn's uniform examinations (G1-04 Test~2), $E_{\{o\},k}=\emptyset$ and $\Ee_{\mathsf A}=\{1\}$, $\varphi^{(4)}(y)=(\epsilon_{4\#}\omega,\beta^4_{\{o_1\}},\beta^4_{\{o_2\}},\del)$ with $\beta^4_{\{o\}}\in\{0\}\cup\{\delta_{(k,\ast,\sigma)}\}$, which under $\omega_4\mapsto(n_1,n_2)$, $\delta_{(k,\ast,\sigma)}\mapsto(k,\sigma)$ is C-05's $\varphi=(n_1,n_2,b_{o_1},b_{o_2},\varepsilon)$ with $\Xe=\{\mathsf A\}$ (Definition \texttt{c05:def:f2abs}); Theorem~\ref{g105:thm:main} therefore re-derives the kernel identity of C-05 Theorem \texttt{c05:thm:f2} for these labels. With equal oncologist laws, $\Pc=\{O\}$ gives C-05's pooled $\varphi^{\mathrm P}$ in the same way, completing the identification left open in G1-03 \S\texttt{g103:sec:fig2}.
+
+%====================================================================
+\section{Scope and open items}\label{g105:sec:scope}
+\begin{itemize}
+\item \textbf{Policy preservation and information (G1-06).} Lifting optimal and $\varepsilon$-optimal abstract policies for every horizon and discount, and which concrete information determines $\varphi$ and the labels, are G1-06 (C-02, C-31 for the class).
+\item \textbf{Other orders (C-44).} Exactness along orders other than R1 $\to$ R2 $\to$ R3/R3b $\to$ R4 is not claimed (Remark~\ref{g105:rem:order}).
+\item \textbf{Terminal and lump-sum objectives (C-44).} Excluded from $\MF$; only C-01's Fig.~2 counterexample is cited (Remark~\ref{g105:rem:lump}).
+\item \textbf{Phase-type route.} Assumption~\ref{g105:as:phR} is the PH form of R1's precondition; mixed PH/general families and phase-informed vs history-only information remain as in G1-04 (C-44, C-40, H-005).
+\item \textbf{Counts and the empirical test (G1-08), necessity of keeping the served class (G1-07).}
+\item \textbf{Notation (C-44, G1 migration).} Local copies of G1-02--G1-04 symbols move to macros.tex with theirs (README P2).
+\end{itemize}
+
+\end{document}
