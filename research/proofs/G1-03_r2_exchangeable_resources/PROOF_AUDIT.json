@@ -1,0 +1,13 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "all_proofs_complete",
+  "summary": "G1-03 R2 on MF: 4 Codex calls (gpt-6-astra; xhigh, then medium x3) + Opus high review; all FATAL/CRITICAL/MAJOR closed; diff-only PASS.",
+  "audited_input_hashes": {"main.tex": "see git ea202b2 (final fixes included)"},
+  "trace_path": "research/proofs/G1-03_r2_exchangeable_resources/PROOF_AUDIT.md",
+  "thread_id": "01a1f7e8-dbec-7b33-8587-034ae42efd62",
+  "reviewer_model": "gpt-6-astra",
+  "reviewer_reasoning": "xhigh (call 1), medium (calls 2-4)",
+  "generated_at": "2026-11-20",
+  "details": {"theorems_audited": 3, "issues": []}
+}

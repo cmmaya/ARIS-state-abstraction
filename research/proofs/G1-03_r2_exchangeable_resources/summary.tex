@@ -1,0 +1,26 @@
+% Summary of research/proofs/G1-03_r2_exchangeable_resources/main.tex @ ea202b2
+% Results: g103:thm:r2, g103:prop:sym, g103:prop:con
+\begin{theorem}[G1-03: R2 is an SMDP homomorphism on $\MF$]\label{g103:thm:r2}
+Let $M\in\MF$, with or without $\noop$, and $\Pc$ satisfy Assumption~\ref{g103:as:classes}. Fix $\beta\ge0$. Then (K1)--(K3) of Lemma~\ref{g103:lem:lumpY} hold for $\psi=\pRt$ on $\mathcal Y'=\Ya$ with $\Gamma=\bar\Gamma$, $g_x=\ell(x,\cdot)$ and $\bar\Delta$ of Definition~\ref{g103:def:r2}. Consequently there is a probability kernel $Q_\beta$ from $\bar\Gamma$ to $(\mathcal Z\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with
+\[
+P^{\mathrm{tri}}_M\big((\pRt(X'),\tau,R)\in\cdot\mid x,a\big)=Q_\beta\big(\cdot\mid\pRt(x),\ell(x,a)\big)\qquad\text{for all }x\in\Ya,\ \Mom(x),\ a\in A(x);
+\]
+$(\pRt,\ell)$ is an SMDP homomorphism (C-05 Definition \texttt{c05:def:hom}) of the ground SMDP restricted to $\Ya$; and under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$,
+\[
+\Law\big(\pRt(X'),\tau,R\mid\mathcal G^{\mathrm d}_n\big)=Q_\beta\big(\cdot\mid\pRt(x),\ell(x,a)\big),
+\]
+with $R$ the negative weighted accrual cost of the epoch (G1-01 Lemma \texttt{g101:lem:accrual}).
+\end{theorem}
+\begin{proposition}[(S0)--(S7) of C-05 Theorem \texttt{c05:thm:sym} on $\MF$]\label{g103:prop:sym}
+Under the hypotheses of Theorem~\ref{g103:thm:r2}, on the ground SMDP restricted to $\Ya$, let $\Iso(y,y')$ be the set of pairs $h=(\pi,\lambda)$ where $\pi$ is a permutation of $\Rs$ with $\rho(\pi(r))=\rho(r)$ for all $r$, and $\lambda$ is a bijection from the labels present in $y$ onto those present in $y'$, such that (i) $c$ waits in $y$ with $(\kappa,\xi,\alpha)$ iff $\lambda(c)$ waits in $y'$ with the same $(\kappa,\xi,\alpha)$; (ii) $B'_{\pi(r)}=\idle$ iff $B_r=\idle$, and $B_r=(c,\kappa,\xi,\alpha,\sigma)$ implies $B'_{\pi(r)}=(\lambda(c),\kappa,\xi,\alpha,\sigma)$; (iii) $e'=e$. (The counters $m,m'$ and the order of $W$ need not agree.) Put $h_\ast(c,r)=(\lambda(c),\pi(r))$, $h_\ast\noop=\noop$. Then (S0)--(S7) hold with $\varphi=\pRt$ and the label map $\ell$, and C-05 Theorem \texttt{c05:thm:sym} yields the kernel $Q(\cdot\mid z,\bar a)=P^{\mathrm{tri}}_M((\pRt(X'),\tau,R)\in\cdot\mid s(z,\bar a))$, which equals $Q_\beta$ of Theorem~\ref{g103:thm:r2}.
+\end{proposition}
+\begin{proposition}[Con aggregates to a transportation constraint]\label{g103:prop:con}
+Let $x\in\Ya$, $C_W(x)$ its waiting cases, $I(x)$ its idle resources. A joint ground decision is $X\in\{0,1\}^{C_W(x)\times I(x)}$ with $X(c,r)=0$ unless $(r,\kappa_c)\in\auth$, $\sum_rX(c,r)\le1$ for every $c$ and $\sum_cX(c,r)\le1$ for every $r$ (Con). Let $\bar X(\theta,\rho)=\sum\{X(c,r):(\kappa_c,\xi_c,\alpha_c)=\theta,\ \rho(r)=\rho\}$ for $\theta$ an atom of $\omega$. Then $X\mapsto\bar X$ maps the Con-feasible set onto
+\[
+\bar{\mathcal X}(\pRt(x))=\Big\{\bar X\in\N^{\mathrm{supp}\,\omega\times\Pc}:\ \sum_\rho\bar X(\theta,\rho)\le\omega(\{\theta\})\ \forall\theta,\ \ \sum_\theta\bar X(\theta,\rho)\le\iota_\rho\ \forall\rho,\ \ \bar X(\theta,\rho)=0\text{ unless }\auth(\rho,\kappa_\theta)\Big\},
+\]
+a function of $\pRt(x)$, and the post-decision abstract state is $\big(\omega-\sum_{\theta,\rho}\bar X(\theta,\rho)\delta_\theta,\ (\beta_\rho+\sum_\theta\bar X(\theta,\rho)\delta_{(\theta,0)})_\rho,\ e\big)$, a function of $(\pRt(x),\bar X)$.
+\end{proposition}
+% Assumptions: g103:as:classes (B1: resources in a class share authorization and processing-time kernels on authorized pairs); results on the invariant set Y°_au (g103:def:au, g103:lem:inv); G1-01 g101:as:dur, g101:as:obs, g101:as:init for the history-conditional form; MF has J nonempty and w >= 0.
+% Proof sketch: phi_R2 replaces waiting cases by the counting measure of (class, attribute, age) and each resource class by the counting measure of its busy statuses; labels drop case and resource identities. Flow, arrival, departure and assignment commute with phi_R2 on ambient spaces; the residual law of a busy resource depends only on its class and atom, so the race sum regroups into a sum over atoms (K1); Mom, cost rate (K2) and masks/post-action map (K3) factor through phi_R2 (g103:lem:meas). The lumpability lemma on an invariant subset (g103:lem:lumpY, from g102:lem:lump) gives the kernel identity; g101:thm:ground(b) the conditional form. (S0)-(S7) follow with class-preserving resource permutations and label bijections, (S6) from the theorem.
+% Scope: one-task class MF; ages kept (their deletion is R4, G1-05); equality of kernels on authorized pairs only; masks-only statement for joint decisions; Fig. 2 recovers C-05's psi_12 (singleton classes, composed with R1) and the pooled form with ages.

@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "item": "G1-03",
+  "rounds": 2,
+  "calls_used": 4,
+  "threads": ["01a1f627-8ff8-7301-8935-3a105d208f36", "01a1f7e0-33b8-7942-96b7-24785640c2a9", "01a1f7e3-0d2b-7942-9b92-a53be51ded9a", "01a1f7e8-dbec-7b33-8587-034ae42efd62"],
+  "efforts": ["xhigh", "medium", "medium", "medium"],
+  "appliedCaps": "features.multi_agent forced false",
+  "opus_review": "high, read-only subagent; 1 MAJOR + 5 MINOR fixed",
+  "fatal_fixed": 0,
+  "critical_fixed": 3,
+  "major_fixed": 6,
+  "minor_fixed": 8,
+  "excerpt_artifacts": ["G103-01", "G103-02"],
+  "acceptance_gate": "PASS",
+  "checked_commit": "ea202b2",
+  "timestamp": "2026-11-20"
+}
