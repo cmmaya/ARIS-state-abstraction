@@ -1,0 +1,34 @@
+% Summary of research/proofs/G1-04_r3_r3b_class/main.tex @ COMMIT
+% Results: g104:thm:r3, g104:prop:counter, g104:thm:r3b, g104:prop:obs
+\begin{theorem}[G1-04 (A): R3 after R2 is exact on $\MF$]\label{g104:thm:r3}
+Let $M\in\MF$, with or without $\noop$, $\Pc$ satisfy G1-03 Assumption \texttt{g103:as:classes}, $\Ee$ be a deletion set (Definition~\ref{g104:def:del}), and $\beta\ge0$. Then (K1)--(K3) of G1-03 Lemma \texttt{g103:lem:lumpY} hold for $\psi=\pth$ on $\mathcal Y'=\Ya$, with $\mathcal Z_3$, $\Gamma=\bar\Gamma_3$, $g_x=\ell(x,\cdot)$ and $\bar\Delta_3$. Consequently there is a probability kernel $Q^{3}_\beta$ from $\bar\Gamma_3$ to $(\mathcal Z_3\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with
+\[
+P^{\mathrm{tri}}_M\big((\pth(X'),\tau,R)\in\cdot\mid x,a\big)=Q^{3}_\beta\big(\cdot\mid\pth(x),\ell(x,a)\big)\qquad\text{for all }x\in\Ya,\ \Mom(x),\ a\in A(x),
+\]
+the stopped abstract sequence has a law that is a function of $(\pth(x),\ell(x,a))$, and under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$,
+\[
+\Law\big(\pth(X'),\tau,R\mid\mathcal G^{\mathrm d}_n\big)=Q^{3}_\beta\big(\cdot\mid\pth(x),\ell(x,a)\big),
+\]
+with $R$ the negative weighted accrual cost of the epoch (G1-01 Lemma \texttt{g101:lem:accrual}). Only the deleted families need to be exponential; the others may have any non-atomic laws.
+\end{theorem}
+\begin{proposition}[Deleting a non-exponential elapsed time is not exact in general]\label{g104:prop:counter}
+There is $M\in\MF$ (Fig.~2 with simpn's laws) and a non-exponential service family whose elapsed-time deletion is not exact: two configurations in $\Ya$ with the same G1-03 image except for that elapsed time, and the same feasible action, have different laws of $\tau$. More generally, for any non-exponential family $f$ of any $M\in\MF$ there is an elapsed time $a$ with $F_f^{[a]}\ne F_f$, so the identity used in (K1) fails for $f$; whether the epoch law then differs depends on $M$.
+\end{proposition}
+\begin{theorem}[G1-04 (B): R2 $+$ R3b is exact on the phase-augmented model]\label{g104:thm:r3b}
+Assume \ref{g104:as:ph}, \ref{g104:as:init}(a)(b), \ref{g104:as:phclasses}, with or without $\noop$, and fix $\beta\ge0$. Then (M1)--(M4) of Lemma~\ref{g104:lem:lump} hold for $\psi=\pPH$, $g_{\hx}=\ell(\varpi(\hx),\cdot)$, $\Gamma=\bar\Gamma_{\mathrm{ph}}$ and $\bar\Delta_{\mathrm{ph}}$. Consequently there is a probability kernel $\hat Q_\beta$ on $\bar\Gamma_{\mathrm{ph}}$ with
+\[
+\hat P^{\mathrm{tri}}_M\big((\pPH(\hat X'),\tau,R)\in\cdot\mid\hx,a\big)=\hat Q_\beta\big(\cdot\mid\pPH(\hx),g_{\hx}(a)\big)\qquad\text{for all }\hx\in\hY,\ \Mom(\varpi(\hx)),\ a\in A(\varpi(\hx)),
+\]
+and under every phase-informed admissible policy (hence under every history-only one), almost surely at every decision epoch,
+\[
+\Law\big(\pPH(\hat X'),\tau,R\mid\hG^{\mathrm d}_n\big)=\hat Q_\beta\big(\cdot\mid\pPH(\hx),g_{\hx}(a)\big),
+\]
+with $R$ the negative weighted accrual cost. The conditioning is phase-informed even when the policy is history-only (Remark~\ref{g104:rem:d017}).
+\end{theorem}
+\begin{proposition}[Phases are latent; the observable process is G1-01's model with phase-type laws; form of C-04 \texttt{c04:prop:belief}, \texttt{c04:prop:obs}]\label{g104:prop:obs}
+Assume \ref{g104:as:ph}, \ref{g104:as:init} (including (c)) and fix a history-only admissible policy. (a) For every $\ell$, conditionally on $\mathcal H_\ell$ the phases of the clocks running in $\hat Y^\ast_\ell$ are independent, that of clock $i$ with law $b_i(a_i)$, $a_i$ its elapsed time in $\varpi(\hat Y^\ast_\ell)$; for an $\mathcal H_\ell$-measurable $Z$, $\Pr(p_i=Z\mid\mathcal H_\ell)\le\max_qb_i(a_i)_q$ on $\{i\text{ running}\}$, which is $<1$ for an Erlang family of order $\ge2$ at $a_i>0$ (C-04 Lemma \texttt{c04:lem:ph}(d)). (b) On the event of an $n$-th decision with $x=\varpi(\hx)$ and action $a$, the conditional law given $\mathcal G^{\mathrm d}_n$ of the observed stopped sequence $(\varpi(\hat Y_0),E_1,\dots,\varpi(\hat Y_N))$ is G1-01's $P_M(\cdot\mid x,a)$ for the laws $F^j_{\mathsf A}=\PH(\alpha^j,T^j)$, $F_r(\kappa,\xi;\cdot)=\PH(\alpha_{r,\kappa}(\xi),T_{r,\kappa}(\xi))$. Hence, for history-only policies, the decision process is G1-01's elapsed-time SMDP, Theorem~\ref{g104:thm:r3} applies to it with the exponential families (as laws) as deletion set, and the elapsed time of a non-exponential phase-type family is not deleted by it.
+\end{proposition}
+
+% Assumptions: (A) M in MF after R1 (G1-02) and R2 with resource classes g103:as:classes; deletion set g104:def:del (exponential stream laws and Borel sets of attributes with exponential service laws per authorized (class, case class)); G1-01 g101:as:dur, g101:as:obs, g101:as:init for the history-conditional form. (B) phase-type representations with attribute-independent orders, Borel in the attribute (g104:as:ph); innovations and phase-level initial condition g104:as:init(a)(b), plus (c) for g104:prop:obs; resource classes with equal representations, not only equal laws (g104:as:phclasses).
+% Proof sketch: (A) psi_R3 commutes with G1-03's ambient flow, arrival and departure maps; in G1-03's (K1) display the residual law of a deleted family equals its law (c03:lem:memo), so every race factor is a function of the reduced atom; a point of Z^amb lies in Z iff its image lies in Z_3 (deleted coordinates have positive survival); (K2), (K3) pass through psi_R3 (g104:lem:meas3); g103:lem:lumpY and g101:thm:ground(b) give the kernel and the conditional form. Converse: c03:prop:counter on Fig. 2 with simpn's laws. (B) the phase-augmented configuration is a Markov state under phase-informed policies (g104:prop:markov: C-04's argument with the class event list, service paths by a randomization map, regeneration from c04:lem:race(iii) on the full stopped paths); (M1)-(M4) of c04:lem:lump hold for hat phi because each race weight depends on a busy resource only through (class, atom, phase); history-only policies see G1-01's elapsed-time SMDP with PH laws (g104:prop:obs).
+% Scope: ages are kept (R4 and composition are G1-05); R3b is a zero-loss statement on the phase-augmented model with fixed representations relative to phase-informed information (D-017; history-only remark, class inclusion, C-40); no bound between the PH model and a non-PH original (H-005); mixed PH/general families and pooling of representation-different resources not claimed (C-44). Fig. 2 recovers C-01's phi, C-05's phi and C-04's phi_PH only after the age deletion.

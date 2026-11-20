@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "rounds": 2,
+  "codex_calls": 4,
+  "reviewer_model": "gpt-6-astra",
+  "reviewer_reasoning": "medium",
+  "applied_caps": "features.multi_agent forced false",
+  "threadId": "01a1f879-b4fa-7b12-9ebf-89501b154b8c",
+  "fatal_fixed": 0,
+  "critical_fixed": 2,
+  "major_fixed": 5,
+  "minor_fixed": 1,
+  "counterexamples_found": 0,
+  "counterexample_candidates": 3,
+  "opus_review": "not triggered (round 2 WARN, not FAIL)",
+  "acceptance_gate": "PASS",
+  "timestamp": "2026-11-20T10:21:59Z"
+}

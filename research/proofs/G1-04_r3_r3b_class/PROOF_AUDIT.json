@@ -1,0 +1,34 @@
+{
+  "audit_skill": "proof-checker",
+  "verdict": "PASS",
+  "reason_code": "all_proofs_complete",
+  "summary": "G1-04 (R3 and R3b on MF): round 1 pass A WARN (2 MAJOR), pass B FAIL (2 CRITICAL, 3 MAJOR, 1 MINOR); all fixed; round 2 WARN (1 new MAJOR); diff-only PASS. 4 Codex calls, gpt-6-astra medium.",
+  "audited_input_hashes": {
+    "main.tex": "sha256:d211ee4571b9ffb55c7d382befe4e7439ca5616b45506e339432997918559028"
+  },
+  "trace_path": "research/proofs/G1-04_r3_r3b_class/PROOF_AUDIT.md",
+  "thread_id": "01a1f879-b4fa-7b12-9ebf-89501b154b8c",
+  "thread_ids": [
+    "01a1f870-cde4-73f3-a286-fcbfd1b072c1",
+    "01a1f874-3821-7b81-947c-222b396d3dcd",
+    "01a1f877-c30c-7290-b57b-b60118302c8d",
+    "01a1f879-b4fa-7b12-9ebf-89501b154b8c"
+  ],
+  "reviewer_model": "gpt-6-astra",
+  "reviewer_reasoning": "medium",
+  "applied_caps": "features.multi_agent forced false",
+  "generated_at": "2026-11-20T10:21:59Z",
+  "details": {
+    "theorems_audited": 12,
+    "issues": [
+      {"id": "G104-B02", "severity": "CRITICAL", "category": "domain", "location": "main.tex after g104:as:ph", "note": "Y°=Y false for unauthorized pairs; fixed to Y°_au=Y_au. Closed."},
+      {"id": "G104-B03", "severity": "CRITICAL", "category": "independence", "location": "g104:prop:markov step (1)", "note": "race-lemma independence discharge made explicit; full-history part N01. Closed."},
+      {"id": "G104-N01", "severity": "MAJOR", "category": "filtration", "location": "g104:prop:markov step (1)", "note": "regeneration given full phase history via c04:lem:race(iii). Closed."},
+      {"id": "G104-A01", "severity": "MAJOR", "category": "reference", "location": "g104:prop:counter", "note": "exact c03:lem:memo statement quoted. Closed."},
+      {"id": "G104-A02", "severity": "MAJOR", "category": "missing_derivation", "location": "Test 4", "note": "explicit epoch-law comparison added. Closed."},
+      {"id": "G104-B01", "severity": "MAJOR", "category": "scope", "location": "Claim (B)", "note": "assumptions named. Closed."},
+      {"id": "G104-B04", "severity": "MAJOR", "category": "reference", "location": "after g104:def:r3b", "note": "Fig. 2 coordinate correspondence. Closed."},
+      {"id": "G104-R01", "severity": "MINOR", "category": "rule_interface", "location": "g104:def:del", "note": "annotation vs law-level deletion set. Closed."}
+    ]
+  }
+}
