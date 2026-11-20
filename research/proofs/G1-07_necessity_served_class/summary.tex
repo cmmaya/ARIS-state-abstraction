@@ -1,0 +1,47 @@
+% Summary of research/proofs/G1-07_necessity_served_class/main.tex @ bcacaac
+% Results: g107:thm:nec, g107:thm:suff, g107:prop:one, g107:thm:main, g107:cor:fig2 (definitions g107:def:blind, g107:def:exact copied for the statements)
+\begin{definition}[Blind abstractions]\label{g107:def:blind}
+For $y\in\Ya$ with $B_r=(c,\kappa,\xi,\alpha,\sigma)$ and $\kappa'\in\Kc_r$, let $y[r\!:\!\kappa']$ be $y$ with $B_r$ replaced by $(c,\kappa',\xi,\alpha,\sigma)$. A map $\zeta$ on $\Ya$ is \emph{blind at $r$} if $\zeta(y)=\zeta(y[r\!:\!\kappa'])$ whenever $y$ and $y[r\!:\!\kappa']$ both lie in $\Ya$ (the second may fail admissibility). It is \emph{blind} if it is blind at every $r\in\Rs$.
+\end{definition}
+\begin{definition}[Exactness with action relabelling; form of C-33 \texttt{c33:def:exact}]\label{g107:def:exact}
+Let $(\mathsf Z,\mathcal Z)$ be a measurable space and $\zeta:\Ya\to\mathsf Z$ a measurable map; adjoin a point $\dead$ to $\mathsf Z$ (with $\{\dead\}$ measurable) and set $\zeta(\dead)=\dead$, and extend $\zeta$ to $\mathcal Y^\circ$ by a fixed value off $\Ya$. For $x\in\Ya$ with $\Mom(x)$ and $a\in A(x)$, $X'\in\Ya\cup\{\dead\}$ $P_M(\cdot\mid x,a)$-a.s.\ (G1-03 Lemma \texttt{g103:lem:inv}(b),(c)), so the law of $(\zeta(X'),\tau,R)$ on $(\mathsf Z\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ does not depend on the extension; write $P^{\zeta}_M(\cdot\mid x,a)$ for it. $\zeta$ is \emph{exact} if there are a set $\mathcal A^\sharp$; for each $z\in\zeta(\{x\in\Ya:\Mom(x)\})$ a set $\Abar(z)\subseteq\mathcal A^\sharp$; for each $x\in\Ya$ with $\Mom(x)$ a map $g_x$ from $A(x)$ \emph{onto} $\Abar(\zeta(x))$; and for each such $z$ and $\bar a\in\Abar(z)$ a probability measure $Q(\cdot\mid z,\bar a)$, such that
+\[
+P^{\zeta}_M(\cdot\mid x,a)=Q\big(\cdot\mid\zeta(x),g_x(a)\big)\qquad\text{for all }x\in\Ya,\ \Mom(x),\ a\in A(x).\tag{E}
+\]
+\end{definition}
+\begin{theorem}[G1-07 (A): necessity]\label{g107:thm:nec}
+Let $M\in\MF$, with or without $\noop$, and $\beta\ge0$. Let $r^\ast\in\Rs$ violate \textup{(H$_{r^\ast}$)}, i.e.\ there are $\kappa_1\ne\kappa_2$ in $\Kc_{r^\ast}$ with
+\begin{enumerate}[label=(\alph*)]
+\item $F_{r^\ast}(\kappa_1,\xi^\ast;\cdot)\ne F_{r^\ast}(\kappa_2,\xi^\ast;\cdot)$ for some $\xi^\ast\in\Xi$, or
+\item $w_{\kappa_1}\ne w_{\kappa_2}$,
+\end{enumerate}
+and assume some $s\in\Rplus\setminus\{r^\ast\}$ exists. Then no map $\zeta$ on $\Ya$ that is blind at $r^\ast$ is exact (Definition~\ref{g107:def:exact}): there is no abstract action set, no family of state-dependent surjective action maps and no abstract kernel reproducing the law of $(\zeta(X'),\tau,R)$ for every ground pair. In case (a) already the law of $\tau$ separates two ground decision configurations with the same image.
+\end{theorem}
+\begin{theorem}[G1-07 (B): dropping the served class is exact]\label{g107:thm:suff}
+Let $M\in\MF$, with or without $\noop$, $\beta\ge0$, $\Pc$ satisfy G1-03 Assumption \texttt{g103:as:classes}, $\Ee$ a deletion set, and $\Pc'\subseteq\Pc$ a set of classes satisfying \textup{(H$_\rho$)} on which $\Ee$ is class-uniform (Definition~\ref{g107:def:D}). Then $\pD\circ\pf$ satisfies (K) on $\Ya$ with data $(\bar\kappa_{\mathrm D},\bar M_{\mathrm D},\bar n_{\mathrm D},\bar\Gamma_{\mathrm D},\ell_4,\bar\Delta_{\mathrm D})$; there is a probability kernel $Q^{\mathrm D}_\beta$ from $\bar\Gamma_{\mathrm D}$ to $(\mathcal Z_{\mathrm D}\cup\{\dead\})\times[0,\infty]\times[-\infty,0]$ with
+\[
+P^{\mathrm{tri}}_M\big((\pD\pf(X'),\tau,R)\in\cdot\mid x,a\big)=Q^{\mathrm D}_\beta\big(\cdot\mid\pD\pf(x),\ell_4(x,a)\big)\qquad\text{for all }x\in\Ya,\ \Mom(x),\ a\in A(x);
+\]
+under Assumptions \texttt{g101:as:dur}--\texttt{g101:as:init} and every admissible policy, almost surely at every decision epoch $n$ with configuration $x$ and action $a=a_n$, $\Law(\pD\pf(X'),\tau,R\mid\mathcal G^{\mathrm d}_n)=Q^{\mathrm D}_\beta(\cdot\mid\pD\pf(x),\ell_4(x,a))$; and $\pD\circ\pf$ is blind at every $r$ with $\rho(r)\in\Pc'$. In particular $\pD\circ\pf$ is exact in the sense of Definition~\ref{g107:def:exact}.
+\end{theorem}
+\begin{proposition}[One working resource]\label{g107:prop:one}
+Let $M\in\MF$, with or without $\noop$, $\beta\ge0$, and $|\Rplus|\le1$. Take singleton classes and $\Ee=\emptyset$, and let $\zeta_0=f\circ\pf$ with $f(\omega_4,(\beta^4_\rho)_\rho,e^\star)=(\omega_4,(|\beta^4_\rho|)_\rho,e^\star)$, $f(\dead)=\dead$. Then $\zeta_0$ is blind and exact.
+\end{proposition}
+\begin{theorem}[G1-07: when the served class can be dropped]\label{g107:thm:main}
+Let $M\in\MF$, with or without $\noop$, and $\beta\ge0$.
+\begin{enumerate}[label=(\roman*)]
+\item For $r\in\Rs$: some map on $\Ya$ blind at $r$ is exact (Definition~\ref{g107:def:exact}) if and only if \textup{(H$_r$)} holds or $\Rplus\subseteq\{r\}$.
+\item Some blind map on $\Ya$ is exact if and only if \textup{(H$_r$)} holds for every $r\in\Rs$ or $|\Rplus|\le1$. In particular, if $|\Rplus|\ge2$ and some resource serves two authorized classes with different processing-time kernels (for some attribute value) or different weights, then no map built from waiting counts and the idle set (or idle count), nor any other blind map, is exact, with any surjective state-dependent action labels.
+\end{enumerate}
+In each ``if'' direction the exact map can be taken to be G1-05's $\pf$ with the class dropped (Theorem~\ref{g107:thm:suff}, with singleton classes, $\Ee=\emptyset$, and $\Pc'=\{\{r\}\}$, resp.\ all classes) or the map of Proposition~\ref{g107:prop:one}.
+\end{theorem}
+\begin{corollary}[Fig.~2]\label{g107:cor:fig2}
+Let $M$ be Fig.~2 with exponential durations as in G1-05 Corollary \texttt{g105:cor:fig2} (G1-01 instance, $F^1_{\mathsf A}=\Exp(\lambda)$, $F_o(k,\xi;\cdot)=\Exp(\mu(o,k))$, $\auth=O\times\{1,2\}$, $w\equiv1$, read sets $\Lambda_{o,k}=\emptyset$), with or without $\noop$, $\beta\ge0$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\mu(o,1)\ne\mu(o,2)$ for some $o$, no blind map on $\Ya=\mathcal Y^\circ$ is exact; this covers the paper's $\tilde s=(n_{P1},n_{P2},I)$ and the count reading $(n_{P1},n_{P2},|I|)$, with any surjective state-dependent labels (the triple form of C-33 Theorem \texttt{c33:thm:main}).
+\item If $\mu(o,1)=\mu(o,2)$ for both $o$, the paper's $\tilde s$ with the labels $(k,o)$ (``assign a waiting type-$k$ patient to $o$'') is exact: there is a probability kernel $\tilde Q_\beta$ with $P^{\mathrm{tri}}_M((\tilde s(X'),\tau,R)\in\cdot\mid x,(c,o))=\tilde Q_\beta(\cdot\mid\tilde s(x),(k_c,o))$ and $P^{\mathrm{tri}}_M(\cdot\mid x,\noop)=\tilde Q_\beta(\cdot\mid\tilde s(x),\noop)$ for every decision configuration $x$, and the conditional form under every admissible policy. If moreover $\mu(o_1,1)=\mu(o_2,1)$, the count reading with labels $(k,\mathrm{Onc})$ is exact likewise.
+\end{enumerate}
+\end{corollary}
+% Assumptions: M in MF (g101:def:class), with or without postpone, any beta >= 0; exactness in C-33's sense on the authorized admissible configurations (g107:def:exact, form of c33:def:exact; no measurability of labels or kernel); (H_r) = class-independent ptime kernels (every attribute value) and weights at r (g107:def:H). Sufficiency: P satisfies g103:as:classes and the deletion set is class-uniform on the dropped classes (g107:def:D); conditional forms under g101:as:dur, g101:as:obs, g101:as:init. Cor fig2: the paper's state counts waiting patients (BPMN+OPT Sect. 4.2), unbounded queues.
+% Proof sketch: Necessity (g107:thm:nec): exactness forces equal sets of one-step laws at configurations with equal image (g107:lem:nec). Witnesses x_1, x_2 differ only in the class served by r*; every working resource but an idle s is busy and the queue holds two cases per selected class (g107:def:witness), so every epoch ends at the first departure, or at the first event after postpone, and tau is a minimum of independent residuals (g107:lem:epoch). Different laws: choose the elapsed time of r* so that its residual laws differ at small times (g107:lem:sep) and separate the finite sets of holding-time survival functions (g107:lem:prod). Equal laws, different weights: by coupling, (tau,R) at x_2 is a fixed shift of (tau,R) at x_1, and no finite set of laws is shift-invariant (g107:lem:shift). Sufficiency (g107:thm:suff): one more Lemma C step (g105:lem:compK) on G1-05's phi_4; race factors, cost rate, masks and post-action map do not read the dropped class (g107:lem:Dmeas, g107:lem:DK). One working resource (g107:prop:one): it is idle at every decision configuration. Fig. 2: the general witness is C-33's; with type-independent rates the class-dropped map is the paper's (n_P1, n_P2, I).
+% Scope: necessity holds on all authorized admissible decision configurations; the witness is not shown reachable on a general MF model (on-path failure for blind maps open, C-44). C-33's next-state-only strengthening is not lifted. "Keep the class" means "cannot discard all served-class information" (merging equivalent classes not claimed, C-44). Elapsed-time route only (PH route not written out, C-44); no value-loss statement (H-001).
