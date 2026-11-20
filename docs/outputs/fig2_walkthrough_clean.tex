@@ -1,0 +1,337 @@
+% Clean version of fig2_level1_walkthrough.tex without internal project references.
+\documentclass[11pt]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\emergencystretch=3em
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\idle}{\mathsf{idle}}
+\newcommand{\Mom}{\mathrm{Mom}}
+\newcommand{\Con}{\mathrm{Con}}
+\newcommand{\Obj}{\mathrm{Obj}}
+\newcommand{\src}[1]{{\footnotesize[#1]}}
+\newenvironment{keybox}{\par\medskip\noindent\begin{minipage}{\linewidth}\hrule\smallskip}{\smallskip\hrule\end{minipage}\par\medskip}
+
+\title{From BPMN+OPT annotations to an exact state abstraction:\\ a walkthrough on Fig.~2}
+\author{BPMN+OPT state abstraction project}
+\date{2026-11-15}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+BPMN+OPT (Dijkman, Senderovich, Rinderle-Ma) turns an annotated process model into a semi-Markov decision process (SMDP). For its Fig.~2 fragment (patients of two types, two oncologists) the paper solves the SMDP with a hand-made state $(n_{P1},n_{P2},I)$: the number of waiting patients of each type and the set $I$ of idle oncologists. The paper does not say what this state preserves.
+
+We derive a state for Fig.~2 instead of choosing it. Each step of the derivation is a \emph{rule}: a check on the model's annotations that, when it passes, licenses deleting one piece of information from the state. Four rules (R1--R4) are exact: together they are Level~1, the zero-loss abstraction. With exponential durations, R1--R4 give
+\[
+\varphi=(n_1,\ n_2,\ b_{o_1},\ b_{o_2}),
+\]
+where
+\begin{itemize}
+\item $n_1$, $n_2$ are the numbers of \emph{waiting} patients of type P1 and P2 (the paper's $n_{P1},n_{P2}$);
+\item $b_{o_1}$, $b_{o_2}$ are the statuses of oncologists $o_1$ and $o_2$ (the paper's $\phi_1,\phi_2$), each $\idle$, ``serving a P1 patient'' or ``serving a P2 patient''.
+\item \textbf{What the paper's state drops.} $(n_{P1},n_{P2},I)$ records only whether each oncologist is idle, not which type it serves. Two situations the paper cannot tell apart: one P1 patient waiting, $o_1$ idle, and $o_2$ serving a P1 patient vs.\ a P2 patient. Both map to $(1,0,\{o_1\})$.
+\end{itemize}
+The difference from the paper's state is the $b_o$: the paper keeps only \emph{which} oncologists are idle; $\varphi$ also keeps \emph{which type} a busy oncologist is serving.
+
+After R1--R4 the queues are still unbounded, so $\varphi$ has countably many values. Capping each queue at $K=5$ (R7, a Level~2 rule: approximate, its loss not computed here) leaves $6\cdot6\cdot3\cdot3=324$ states. The guarantees below are for R1--R4 only.
+
+\begin{enumerate}
+\item \textbf{Exactness.} Knowing $\varphi$ and the chosen action is enough to predict, with the correct probabilities, the next value of $\varphi$, the time until the next decision, and the cost incurred meanwhile. The deleted information (patient identities, ages, elapsed service times, time since the last arrival) adds nothing to that prediction.
+\item \textbf{Policy preservation.} Hence an optimal policy computed on $\varphi$ is optimal in the original model, for every horizon and discount rate, including the paper's undiscounted $H=200$ objective.
+\end{enumerate}
+
+%------------------------------------------------------------
+\section{The Fig.~2 model}\label{sec:model}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/fig2_bpmnopt.png}
+\caption{The resource-assignment fragment, BPMN+OPT model. Reproduced from Dijkman, Senderovich and Rinderle-Ma, Fig.~2.}\label{fig:fig2}
+\end{figure}
+
+Reading the figure:
+\begin{itemize}
+\item \textbf{Lane ``oncologist (2)''}: one resource type with two instances, $\phi_1$ and $\phi_2$ (we write $o_1,o_2$).
+\item \textbf{Start event ``patient arrives $\sim$ exp(10)''}: patients arrive with exponential interarrival times of mean 10. The label $[\mathrm{P1},\mathrm{P2},\mathrm{P1},\mathrm{P1},\mathrm{P2}]$ illustrates that each patient carries a type; in simpn each type has probability $0.5$.
+\item \textbf{Task ``Examination''}: one oncologist examines one patient. The duration depends on the pair (oncologist, type): $o_1$ needs U(2,4) for P1 and U(3,5) for P2; $o_2$ needs U(4,6) and U(5,7). So $o_1$ is faster, and both are faster on P1.
+\item \textbf{Decision}: whenever a patient waits and an oncologist is idle, the policy picks which waiting patient goes to which idle oncologist. The objective is to minimize total flow time (time in system, summed over patients) over $H=200$, without discounting.
+\end{itemize}
+The table of all annotations is at the end of Section~\ref{sec:walk}, once the rules that use them have been introduced.
+
+%------------------------------------------------------------
+\section{The method}\label{sec:method}
+
+Each rule deletes information that cannot change what happens next, how long it takes until the next decision, or what it costs. Section~\ref{sec:theory} makes this precise.
+
+\subsection{The rules}
+Each rule has a \emph{precondition} checked on the annotations and a \emph{deletion}. The precondition is the check on the annotations that makes the deletion safe.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l l Y Y l@{}}
+\toprule
+Rule & Name & Precondition (on the annotations) & Deletion & Kind\\
+\midrule
+R1 & relevance slicing & no condition, duration, $\Con$, $\Mom$ or $\Obj$ reads the attribute & drop the attribute & exact\\
+R2 & exchangeability & objects with the same relevant attributes (resources: same type and same durations) & replace them by counts & exact\\
+R3 & memoryless durations & the duration is exponential & drop its elapsed time & exact\\
+R4 & reward as a rate & $\Obj$ is flow time accrued over time & drop arrival times (ages) & exact\\
+R7 & queue truncation & a queue count is unbounded & cap it at $K$ & approximate (Level~2)\\
+\bottomrule
+\end{tabularx}
+\caption{The rules used on Fig.~2. R7's loss is not computed here, so the cap is an assumption of this document.}\label{tab:rules}
+\end{table}
+
+\paragraph{Rules in the catalog not used here.}
+\begin{itemize}
+\item \textbf{R3b (phase-type durations)} generalizes R3: a duration built from exponential phases stays exact if the state keeps each service's current phase. R3 is the one-phase case, which is why this document assumes exponential Examinations. The figure's uniform durations need many phases.
+\item \textbf{R5 (time bins)} rounds elapsed times to bins of width $\Delta$. It is a Level~2 rule. It is not needed here because R3 deletes elapsed times altogether. On Fig.~2 its bound is also vacuous.
+\item \textbf{R6 (near-identical objects)} merges oncologists or patient types whose durations are close. It is a Level~2 rule. On Fig.~2 the durations are not close ($d_{TV}=0.5$ for P1 vs.\ P2 on $o_1$), so nothing is merged.
+\end{itemize}
+
+%------------------------------------------------------------
+\section{Walkthrough on Fig.~2}\label{sec:walk}
+
+The walkthrough is for the \emph{exponential} version of Fig.~2: the examination durations are replaced by exponentials with rates $\mu(o,k)$ (one per oncologist and type). There all four exact rules apply. Section~\ref{sec:scope} says what changes with the figure's uniform durations.
+
+\subsection{Starting point: the ground state}
+BPMN+OPT's execution state is the object valuation (which patients and oncologists exist, with their attributes) plus an event calendar of sampled future event times. The policy cannot see sampled future times, only what has happened. So our starting state records \emph{elapsed} times, never remaining ones:
+\[
+y=(W,B,e,m).
+\]
+\begin{itemize}
+\item $W$: the waiting patients in arrival order, each with identifier $c$, type $k$, any further attribute $\xi$, and age $\alpha$ (time since arrival).
+\item $B=(B_{o_1},B_{o_2})$: each oncologist is $\idle$ or serves a patient $(c,k,\xi,\alpha)$ for an elapsed time $\sigma$.
+\item $e$: time since the last arrival. \quad $m$: number of arrivals so far.
+\end{itemize}
+This state is continuous and unbounded.
+
+\paragraph{Running example.}
+\begin{quote}
+waiting: patient 7 (P1, $\xi_7$, age 3.2) and patient 9 (P2, $\xi_9$, age 0.4);\\
+$o_1$ serves patient 6 (P2, $\xi_6$, age 5.1) since 1.3 time units; $o_2$ is idle;\\
+$e=0.4$, $m=9$.
+\end{quote}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/running_example_state.tex}}
+\caption{The running-example state $y$ drawn on the Fig.~2 model: tokens on the incoming arc are waiting patients, tokens in Examination are the oncologists' status, and the start event carries $e$ and $m$.}\label{fig:running}
+\end{figure}
+A decision is due (a patient waits, $o_2$ is idle). The feasible actions are ``7 to $o_2$'' and ``9 to $o_2$''.
+
+\subsection{R1: drop attributes nothing reads}
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[What we look at in the figure.] Every place an attribute could be read: the duration annotation of Examination (reads oncologist and type), the decision moment and constraint (read only whether a patient waits and an oncologist is idle), the objective (reads arrival time, see R4).
+\item[What is dropped.] Any other attribute $\xi$. Fig.~2's patient carries only type, identifier and arrival time, so in simpn R1 deletes nothing; we keep a generic $\xi$ (say, a clinical measurement) to show the mechanism.
+\item[What is kept.] Identifier, type, age, elapsed service times.
+\item[Why exact.] $\xi$ only appears when a new patient draws it; since nothing reads it, it integrates out of the next-state law.
+\item[Example.] $\xi_6,\xi_7,\xi_9$ disappear.
+\end{description}
+
+\subsection{R2: replace interchangeable objects by counts}
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[What we look at in the figure.] Whether two patients, or two oncologists, can be told apart by any annotation.
+\item[Patients: dropped.] No annotation reads the identifier. The duration reads the type; the decision moment and constraint read only ``waiting''. So identifiers and the arrival counter $m$ are dropped, and the waiting list becomes a multiset of (type, age) pairs.
+\item[Oncologists: kept apart.] The Examination annotation gives $o_1$ and $o_2$ different durations. The precondition fails, so each oncologist keeps its own status. (With identical durations they would be pooled into ``number busy with P1, number busy with P2''.)
+\item[Actions.] ``7 to $o_2$'' names a patient that no longer has a name. It becomes ``a P1 patient (of age 3.2) to $o_2$''. Two patients of the same kind give the same future, so the policy only has to say which kind of patient goes to which oncologist. The constraint survives as: at most one patient per idle oncologist, at most $n_k$ assignments of type $k$.
+\item[Example.] Waiting $\{(\mathrm{P1},3.2),(\mathrm{P2},0.4)\}$; $o_1$ serves (P2, 5.1) for 1.3; $o_2$ idle; $e=0.4$.
+\end{description}
+
+\subsection{R3: drop elapsed times of exponential clocks}
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[What we look at in the figure.] The distribution of each timed element: ``$\sim$ exp(10)'' on the arrival, and the Examination durations (exponential in this version).
+\item[What is dropped.] The time since the last arrival $e$, and every elapsed service time $\sigma$.
+\item[Why exact.] Exponential durations are memoryless: however long a clock has already run, the time it still needs has the same distribution. So the elapsed time tells us nothing about when it will fire.
+\item[Where it stops.] With the figure's U(2,4) for $o_1$ on P1, the elapsed time matters: in one configuration the probability that the next decision comes within one time unit is $0$ if $o_1$ started just now and $0.0238$ if it has worked $1.5$ units. Also, the rule must act on elapsed time: deleting a sampled \emph{remaining} time is not exact even for the exponential clock.
+\item[Example.] Waiting $\{(\mathrm{P1},3.2),(\mathrm{P2},0.4)\}$; $o_1$ serves (P2, 5.1); $o_2$ idle.
+\end{description}
+
+\subsection{R4: rewrite the objective as a rate}
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[What we look at in the figure.] The objective: total flow time, which as written reads each patient's arrival time.
+\item[Rewriting.] Summing each patient's time in system equals integrating the number in system over time:
+\[
+\sum_{c}\int_t^{t+\tau}\mathbf 1\{\texttt{c.start}\le u<\texttt{c.end}\}\,du\;=\;\int_t^{t+\tau}n(u)\,du .
+\]
+The right side reads only how many patients are present.
+\item[What is dropped.] Ages: after the rewriting nothing reads them. Multisets of (type, age) become counts $n_1,n_2$; a busy oncologist keeps only the type it serves.
+\item[Where it stops.] This needs cost accrued over time (simpn pays $n\times dt$). If the whole flow time were booked when a patient leaves, the cost of that epoch would read the patient's age.
+\item[Example.] $(n_1,n_2,b_{o_1},b_{o_2})=(1,1,\mathrm{P2},\idle)$; actions ``P1 to $o_2$'', ``P2 to $o_2$''.
+\end{description}
+
+\subsection{R7: cap the queues}
+After R4, $n_1$ and $n_2$ are unbounded. Capping each at $K=5$ (an arrival that finds five waiting of its type is lost) gives $6\cdot6\cdot9=324$ states, 175 of them decision states. This step changes the model, so it is approximate; its error bound is not derived yet. The cap is ours (simpn has none).
+
+\subsection{The running example, all steps}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l Y l@{}}
+\toprule
+After & State & Actions\\
+\midrule
+(ground) & $W=\big((7,\mathrm{P1},\xi_7,3.2),(9,\mathrm{P2},\xi_9,0.4)\big)$; $B_{o_1}=(6,\mathrm{P2},\xi_6,5.1,\sigma{=}1.3)$; $B_{o_2}=\idle$; $e=0.4$; $m=9$ & 7 to $o_2$, 9 to $o_2$\\
+R1 & same without $\xi_7,\xi_9,\xi_6$ & 7 to $o_2$, 9 to $o_2$\\
+R2 & $\{(\mathrm{P1},3.2),(\mathrm{P2},0.4)\}$; $B_{o_1}=(\mathrm{P2},5.1,\sigma{=}1.3)$; $B_{o_2}=\idle$; $e=0.4$ & (P1,3.2) to $o_2$, (P2,0.4) to $o_2$\\
+R3 & $\{(\mathrm{P1},3.2),(\mathrm{P2},0.4)\}$; $B_{o_1}=(\mathrm{P2},5.1)$; $B_{o_2}=\idle$ & as after R2\\
+R4 & $(1,\,1,\,\mathrm{P2},\,\idle)$ & P1 to $o_2$, P2 to $o_2$\\
+\bottomrule
+\end{tabularx}
+\caption{The running example after each rule.}\label{tab:chain}
+\end{table}
+
+\subsection{The resulting model}
+Actions are (type, oncologist) pairs, feasible when $n_k\ge1$ and $b_o=\idle$. The dynamics can be written down from the annotations. From a state where no decision is due, with the total event rate $\Lambda=\lambda+\sum_{o\text{ busy}}\mu(o,b_o)$:
+\begin{itemize}
+\item the time to the next event is exponential with rate $\Lambda$;
+\item it is an arrival of type $k$ with probability $\lambda p_k/\Lambda$, or a completion at $o$ with probability $\mu(o,b_o)/\Lambda$;
+\item cost accrues at rate $n_1+n_2+\#\{o\text{ busy}\}$.
+\end{itemize}
+
+\paragraph{One step example.} In $(1,1,\mathrm{P2},\idle)$ choose ``P1 to $o_2$''. The state becomes $(0,1,\mathrm{P2},\mathrm{P1})$: a P2 patient waits but nobody is idle, three patients are in the system. With rates matching simpn's means, $\lambda=1/10$, $\mu(o_1,\mathrm{P2})=1/4$, $\mu(o_2,\mathrm{P1})=1/5$, so $\Lambda=0.55$: the next event is an arrival with probability $0.18$, a completion at $o_1$ with $0.45$, at $o_2$ with $0.36$. None of this needed the identifiers, the ages, the 1.3 units $o_1$ has worked, or the time since the last arrival.
+
+\subsection{What each rule read from the model}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\toprule
+BPMN+OPT element & Fig.~2 & Read by\\
+\midrule
+Case type and attributes & Patient: \texttt{type} $\in\{\mathrm{P1},\mathrm{P2}\}$ (probability $0.5$ each), \texttt{start}, identifier & R1, R2, R4\\
+Resource type & Oncologists $o_1,o_2$ & R2\\
+Arrival event, time annotation & Exponential, mean 10 & R3\\
+Task \emph{Examination}, duration & Per (oncologist, type): $o_1$: U(2,4), U(3,5); $o_2$: U(4,6), U(5,7). Exponential with rates $\mu(o,k)$ in the walkthrough & R2, R3\\
+Decision variable & Assign a waiting patient to an idle oncologist & R2\\
+Decision moment $\Mom$ & A patient waits and an oncologist is idle & all (must stay readable)\\
+Constraint $\Con$ & One oncologist per patient, one patient per oncologist & R2\\
+Objective $\Obj$ & Minimize total flow time, $H=200$, no discounting & R4\\
+\bottomrule
+\end{tabularx}
+\caption{The annotations of Fig.~2 and the rules that read them.}\label{tab:annot}
+\end{table}
+
+%------------------------------------------------------------
+\section{Why the rules are exact: Li et al.\ and our condition}\label{sec:theory}
+
+\subsection{What ``exact'' means: Li et al.'s abstraction types}
+Li, Walsh \& Littman (2006) give the vocabulary. An abstraction $\varphi$ maps each state to an abstract state, merging some states. They define five types, ordered from finest (merges least) to coarsest (their Definition~3 and Theorem~2):
+\begin{enumerate}
+\item \textbf{model-irrelevance} $\varphi_{\text{model}}$: merged states have the same reward and the same probability of moving into each abstract state, for every action;
+\item $\varphi_{Q^\pi}$: merged states have the same value $Q^\pi$ for every policy $\pi$;
+\item $\varphi_{Q^*}$: the same optimal value $Q^*$;
+\item $\varphi_{a^*}$: a common optimal action with the same optimal value;
+\item $\varphi_{\pi^*}$: a common optimal action only.
+\end{enumerate}
+For types 1--4 an optimal policy of the abstract model is optimal in the original one (their Theorem~3); for type 5 it need not be. Types 2--5 are defined through value functions, which are unknown before the problem is solved. Type 1 is defined through the model alone, so it is the one that can be checked on annotations. \textbf{Our Level~1 is type~1.} Li et al.\ assume $\varphi$ is given and leave open how to find it (their Section~5); the rules of Section~\ref{sec:method} are our answer for BPMN+OPT. The rules are ours; Li et al.\ supply the criterion each rule must meet.
+
+\subsection{Our condition for the SMDP, and how it differs from Li et al.}
+Li et al.'s setting is a finite, discounted MDP with the same actions in the original and abstract model; Fig.~2 is none of these (Table~\ref{tab:li} below says why). So we restate type~1 for an SMDP. The idea is the same: two states may be merged only if, for every action, they lead to the same things. In an SMDP ``the same things'' are three quantities that are not independent: which abstract state comes next, how long until the next decision, and how much cost builds up meanwhile. Merged states must give the same \emph{joint} probabilities for these three. Formally:
+
+\begin{keybox}
+\textbf{Exactness condition.} An abstraction $\psi$ with action maps $g_x$ is exact if there is a kernel $\mathcal K$ (the abstract transition law) such that, for every ground state $x$ at a decision moment and every feasible action $a$,
+\[
+\Pr\big((\psi(X'),\tau,R)\in\cdot\ \big|\ x,a\big)=\mathcal K\big(\cdot\ \big|\ \psi(x),\,g_x(a)\big),
+\]
+where
+\begin{itemize}[nosep]
+\item $x$: the full (ground) state at a decision moment, e.g.\ the running example $y$ of Section~\ref{sec:walk}: who waits, with which ages, who serves whom and for how long;
+\item $\psi$: the abstraction, the map that deletes information (after R1--R4 it is $\varphi$);
+\item $a$: a feasible action in the full model, e.g.\ ``patient 7 to $o_2$'';
+\item $g_x(a)$: the same action written in abstract terms, once patient names are gone (R2): ``a P1 patient to $o_2$''. It depends on $x$ because $x$ tells us that patient 7 is a P1;
+\item $X'$: the full state at the next decision moment; $\tau$: the time until then; $R$: the cost collected in between;
+\item $\mathcal K$: a probability law that depends only on the abstract state and the abstract action.
+\end{itemize}
+\end{keybox}
+
+This condition is not the one Li et al.\ state, so their theorems cannot be quoted as they are. Table~\ref{tab:li} lists each difference row by row: what Li et al.\ assume, what Fig.~2 has instead, how our proofs cover the gap, and which assumptions those proofs need.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Y Y Y Y@{}}
+\toprule
+Li et al.\ 2006 assume & Fig.~2 needs & How we handle it & What we assume\\
+\midrule
+An MDP: one step, expected reward and next-state probabilities & An SMDP: the \emph{joint} law of (next abstract state, holding time $\tau$, cost), because cost accrues over $\tau$ & Exactness is stated for the joint law of $(\psi(X'),\tau,R)$ & Exponential interarrival and service times with generic rates $\mu(o,k)$, independent streams; cost accrued as $n(Y(u))$ per unit time; the policy sees past events, never residual times\\
+The same action set in both models & Actions name patients. Once identities are deleted, the action is renamed by what is left of the patient: $g_x(c,o)=(k_c,o)$ & State-dependent action map $g_x$ inside the exactness condition & One assignment per decision epoch, immediate epochs while a decision is due, optional postpone; no annotation reads patient identity (R2 precondition)\\
+Finite state space & Continuous ages and elapsed times, unbounded queues & The proof never uses finiteness; R3 and R4 remove the continuous parts & Fig.~2 structure with unbounded queues; finitely many initial patients. The 324 states hold only for queues capped at $K=5$, arrivals beyond the cap lost\\
+Discounting & No discounting, horizon $H=200$, decision epochs of length zero & No Bellman contraction: full-model and abstract policies reach the same trajectory laws & Non-negative flow-time cost over $[0,H)$, any $H$ and $\beta\ge0$, or simpn's ``first event after $H$''; abstract policies may use abstract history and time\\
+\bottomrule
+\end{tabularx}
+\caption{Why Li et al.'s theorems are not invoked directly, how our proofs replace them, and the assumptions they rest on.}\label{tab:li}
+\end{table}
+
+\noindent\textbf{Which durations are made exponential.} Arrivals are already $\sim$ exp(10) in Fig.~2. The only change is the Examination: the four uniform durations are replaced by $\mathrm{Exp}(\mu(o,k))$ with the same means ($o_1$: 3 for P1, 4 for P2; $o_2$: 5 and 6). This is what lets R3 drop the elapsed service time $\sigma$; under the original uniform durations, R3b or the Level~2 bounds are needed.
+
+\subsection{How the results are proved (proof ideas)}\label{sec:lump}
+
+We do not reproduce the proofs here; we give their ideas. Both results rest on one \emph{lumpability lemma}. It lists five questions the abstract state must still be able to answer after a deletion (Table~\ref{tab:lump}), and each question traces back to an annotation of Fig.~2. A rule's precondition is exactly what keeps these questions answerable: nothing reads $\xi$ (R1) or the identifier (R2), the event rates ignore elapsed times (R3), and the cost rate ignores ages (R4).
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+\toprule
+Condition & The abstract state must determine & Annotation\\
+\midrule
+L1 & the total event rate & time annotations\\
+L2 & how the state changes while time passes & attributes that are clocks\\
+L3 & the probabilities of the next event's outcome & time annotations, type distribution\\
+L4 & whether a decision is due, and the cost rate & $\Mom$, $\Obj$\\
+L5 & the feasible actions and their effect, after relabelling & decision variable, $\Con$\\
+\bottomrule
+\end{tabularx}
+\caption{Conditions of the lumpability lemma, in words.}\label{tab:lump}
+\end{table}
+
+\paragraph{Exactness.} Between two decisions the model waits an exponential time and then jumps (an arrival or a service completion). The lemma says: if the abstract state still answers L1--L5 (Table~\ref{tab:lump}), merged states have the same joint law of (next abstract state, $\tau$, $R$). The argument is an induction on the jumps. Each waiting time and each abstract jump depends only on the abstract state, so the whole abstract path up to the next decision has the same law. $\tau$ and $R$ are read off that same path, so their joint law with the next state is preserved too.
+
+\paragraph{Policy preservation.} Exactness is a one-step statement; the second result extends it to whole runs. Applied decision after decision, it shows that any policy of the full model, even one that sees identities, ages and elapsed times, produces the same law of abstract trajectories as some policy of the abstract model, and vice versa.
+
+%------------------------------------------------------------
+\section{Key results}\label{sec:results}
+
+\paragraph{1. Exactness after every rule.} In the exponential Fig.~2 model, the state after R1, after R1--R2, after R1--R3 and after R1--R4 each satisfies the exactness condition, for every discount rate $\beta\ge0$.
+
+\paragraph{2. State counts.} Table~\ref{tab:counts} compares the number of states, with queues capped at $K=5$.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{All} & \multicolumn{2}{c}{Reachable}\\
+State, queues capped at $K=5$ & states & decision & states & decision\\
+\midrule
+Ground state without its clocks (ordered queue, statuses) & 8{,}307 & 4{,}610 & 7{,}387 & 3{,}690\\
+Derived $\varphi=(n_1,n_2,b_{o_1},b_{o_2})$ & 324 & 175 & 291 & 142\\
+Paper's $\tilde s=(n_{P1},n_{P2},I)$ & 144 & 105 & 111 & 72\\
+\bottomrule
+\end{tabular}
+\caption{State counts on Fig.~2. ``Reachable'' is from the empty system with no postpone action.}\label{tab:counts}
+\end{table}
+
+\paragraph{3. Optimal policies carry over, for every horizon.} An optimal policy computed on $\varphi$ is optimal in the full model, even against policies that see identities, ages and elapsed times. This holds for any horizon and discount, so $H=200$ undiscounted is covered.
+
+\paragraph{4. What the policy needs to observe.} In the exponential model the current object valuation (who waits, of which type; who serves which type) determines $\varphi$.
+
+\paragraph{5. The paper's state is not exact.} It cannot tell whether a busy oncologist serves a P1 or a P2 patient. Since $o_2$'s speed depends on the type, two states the paper merges have different futures. $\varphi$ keeps them apart through $b_{o_2}$.
+
+%------------------------------------------------------------
+\section{Scope and what is still open}\label{sec:scope}
+This document covers only the first part of the method: the \textbf{exact} rules (Level~1) on Fig.~2. The approximate rules (Level~2: queue truncation R7, time bins R5, merging near-identical objects R6) are not yet finished. For each of them, the next step is to prove an error bound and compute the resulting loss on Fig.~2. Only after both levels work on this figure do we plan to generalize the rules to arbitrary BPMN+OPT models. The open points are:
+\begin{itemize}
+\item \textbf{Uniform durations (as in the figure).} R1, R2, R4 still apply, and R3 applies to the arrival clock only. The exact state is $(n_1,n_2,b_{o_1},b_{o_2})$ with $b_o=\idle$ or (type, elapsed service time): exact but continuous. Making it finite needs phase-type durations (R3b, exact on the phase-type model only) or time bins (R5, approximate; its current bound is vacuous).
+\item \textbf{One model, one order.} The theorems are for Fig.~2 and the order R1--R4. A general theorem for any BPMN+OPT model is open.
+\item \textbf{Truncation.} The 324 states include the R7 cap, whose error bound is open.
+\item \textbf{Exact, not minimal.} We do not claim 324 is the smallest exact state space.
+\item \textbf{Relation to Li et al.} Their Theorems 3--5 are for finite discounted MDPs with a shared action set and are not invoked; Q-learning convergence on the abstract SMDP is not claimed.
+\end{itemize}
+
+\end{document}

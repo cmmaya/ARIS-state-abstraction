@@ -71,3 +71,4 @@ _Append-only timeline._
 - `2026-11-19T20:37:35Z` add_claim: added claim:g101-class-ground-smdp [status=verified] prov=research/proofs/G1-01_class_ground_smdp/PROOF_AUDIT.md
 - `2026-11-19T23:14:40Z` add_claim: added claim:g102-r1-relevance-slicing [status=verified] prov=research/proofs/G1-02_r1_relevance_slicing/PROOF_AUDIT.md
 - `2026-11-20T07:45:20Z` add_claim: added claim:g103-r2-exchangeable-resources [status=verified] prov=research/proofs/G1-03_r2_exchangeable_resources/PROOF_AUDIT.md
+- `2026-11-20T10:23:15Z` add_claim: added claim:g104-r3-r3b-class [status=verified] prov=research/proofs/G1-04_r3_r3b_class/PROOF_AUDIT.md

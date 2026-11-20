@@ -132,6 +132,10 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   - Same settings as above (gpt-6-astra, xhigh, read-only, shell off, Codex sub-agents off, material inline). Max 5 Codex calls per run (2 + 1 + 1 blind + 1 diff-only). New issues from either extra call are fixed and listed as not re-reviewed; any call beyond these needs the user's OK.
   - Not adopted now: a one-off `ultra` calibration of xhigh (sub-agents still off) on a checked proof, and a non-Codex reviewer family for pass B. Both stay optional and need the user's OK.
   - Consequences: proofs whose last fixes were never re-reviewed (C-03 N1; C-04 N1, N2; C-05 R3-01) can get a diff-only call; that is a separate run and needs to be requested.
+- Amendment (user, 2026-11-19):
+  - Reviewer effort lowered from `xhigh` to `medium` for every Codex call (proof-checker rounds, blind round 3, diff-only, and other ARIS audit skills). Model, sandbox, shell off, sub-agents off, inline material and the 5-call cap are unchanged.
+  - This deliberately goes below ARIS's `xhigh` floor for verdict-giving reviews; CLAUDE.md overrides the skill default. The bridge cap (`CODEX_EXEC_MAX_EFFORT`) is a ceiling, so `medium` passes through unchanged.
+  - Consequences: cheaper reviews, but a medium-effort review may miss gaps that xhigh would catch (not measured). Proofs checked before this date were reviewed at xhigh; later audit files record `medium`. B-006's calibration question now also covers medium vs xhigh.
 - Links: C-01; research/proofs/C-01_level1_exactness/PROOF_CHECK_STATE.json
 
 ### D-013 · Reading of "operationally known" (BPMN+OPT, paragraph after Def. 2)

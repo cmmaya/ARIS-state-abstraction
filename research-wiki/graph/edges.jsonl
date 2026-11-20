@@ -38,3 +38,4 @@
 {"from": "claim:c05-r2-fig2-identity-bound-actions", "to": "claim:c03-r3-elapsed-time-exact", "type": "depends_on", "evidence": "claim c05-r2-fig2-identity-bound-actions depends on claim", "added": "2026-11-08T09:22:40Z"}
 {"from": "claim:c38-fig1-level1-markov-r134", "to": "claim:c03-r3-elapsed-time-exact", "type": "uses", "evidence": "claim c38-fig1-level1-markov-r134 uses paper", "added": "2026-11-09T04:45:29Z"}
 {"from": "claim:c38-fig1-level1-markov-r134", "to": "claim:c05-r2-fig1-identity-bound-actions", "type": "depends_on", "evidence": "claim c38-fig1-level1-markov-r134 depends on claim", "added": "2026-11-09T04:45:29Z"}
+{"from": "claim:g104-r3-r3b-class", "to": "claim:g103-r2-exchangeable-resources", "type": "depends_on", "evidence": "claim g104-r3-r3b-class depends on claim", "added": "2026-11-20T10:23:15Z"}
