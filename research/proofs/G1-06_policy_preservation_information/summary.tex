@@ -1,0 +1,41 @@
+% Summary of research/proofs/G1-06_policy_preservation_information/main.tex @ 8db9146
+% Results: g106:thm:main, g106:cor:flow, g106:cor:simpn, g106:cor:phi, g106:thm:info, g106:cor:opt (statements copied verbatim from main.tex)
+\begin{theorem}[G1-06 (A): policy preservation for every objective of the abstract trajectory]\label{g106:thm:main}
+Assume \ref{g106:as:model} and \ref{g106:as:K}. Then:
+\begin{enumerate}[label=(\alph*)]
+\item $\{\Law_\pi(\Upsilon):\pi\text{ admissible}\}=\{\bar P^{\bar\pi}_{\bar\mu_0}:\bar\pi\text{ abstract policy}\}$; precisely $\Law_\pi(\Upsilon)=\bar P^{\bar\pi^\pi}_{\bar\mu_0}$ for the projection, and $\Law_{\bar\pi^\uparrow}(\Upsilon)=\bar P^{\bar\pi}_{\bar\mu_0}$ for every lift (every $F_n$ and right inverse $s$ as in Lemma~\ref{g106:lem:lift}).
+\item For measurable $\mathcal C:\Tr\to[0,\infty]$, $V(\pi)=\mathbb E_\pi[\mathcal C(\Upsilon)]$ and $\bar V(\bar\pi)=\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C]$: $V(\pi)=\bar V(\bar\pi^\pi)$, $V(\bar\pi^\uparrow)=\bar V(\bar\pi)$, and $V^\ast:=\inf_\pi V(\pi)=\bar V^\ast:=\inf_{\bar\pi}\bar V(\bar\pi)$ in $[0,\infty]$.
+\item If $\bar V^\ast<\infty$, $\varepsilon\ge0$ and $\bar V(\bar\pi)\le\bar V^\ast+\varepsilon$, then $V(\bar\pi^\uparrow)\le V^\ast+\varepsilon$, among all admissible ground policies (which may read labels, attributes, ages, elapsed times and the time-$0$ information); conversely $V(\pi)\le V^\ast+\varepsilon$ implies $\bar V(\bar\pi^\pi)\le\bar V^\ast+\varepsilon$.
+\end{enumerate}
+\end{theorem}
+\begin{corollary}[{Clipped objective (a): every $H\in(0,\infty]$, $\beta\ge0$}]\label{g106:cor:flow}
+Assume \ref{g106:as:model}--\ref{g106:as:K}. For every $H\in(0,\infty]$ and $\beta\ge0$, in particular $H=200$, $\beta=0$:
+\[
+\inf_{\pi\text{ admissible}}J_{H,\beta}(\pi)=\inf_{\bar\pi}\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}],
+\]
+$J_{H,\beta}(\bar\pi^\uparrow)=\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}]$ for every lift, so the lift of an optimal (resp.\ $\varepsilon$-optimal) abstract policy is optimal (resp.\ $\varepsilon$-optimal) among all admissible ground policies, and the projection of an optimal ground policy is optimal for the abstract problem. If $\mathbb E[\nw(Y_{\mathrm{init}})]<\infty$ and ($H<\infty$ or $\beta>0$), both infima are finite. The same abstract model $(\mathcal Z,\Gamma,\Qs,\bar\mu_0)$ serves all $(H,\beta)$.
+\end{corollary}
+\begin{corollary}[simpn's convention (b)]\label{g106:cor:simpn}
+For $\upsilon\in\Tr$ let $T^\ast_H(\upsilon)=\inf\{t_n+S^n_i:n\in E(\upsilon),\ 1\le i\le r(\bar\sigma_n),\ t_n+S^n_i>H\}$ and $\mathcal C^{\mathrm{sim}}_H$ be $\mathcal C_{H,0}$ with $[0,H)$ replaced by $[0,T^\ast_H(\upsilon))$. Then $\mathcal C^{\mathrm{sim}}_H$ is measurable, $\mathcal C^{\mathrm{sim}}_H(\Upsilon)=\int_0^{T^\ast_H}\nw(Y(u))\,du$ a.s.\ under every admissible policy, and the conclusions of Corollary~\ref{g106:cor:flow} hold for $J^{\mathrm{sim}}_H$, $H\in(0,\infty)$. If $\mathbb E[\nw(Y_{\mathrm{init}})]<\infty$ and some stream $j_0$ has $F^{j_0}_{\mathsf A}=\Exp(\lambda)$, then $J^{\mathrm{sim}}_H(\pi)\le\big(\mathbb E[\nw(Y_{\mathrm{init}})]+w^{\max}a(H)\big)(H+1/\lambda)<\infty$.
+\end{corollary}
+\begin{corollary}[G1-05's maps]\label{g106:cor:phi}
+Let $M$, $\Pc$, $\Ee$ be as in G1-05 Theorem \texttt{g105:thm:main} and assume M1--M3 for $M$. For each $k\in\{1,2,3,4\}$, $\psi=\varphi^{(k)}$ with the data of the proof of that theorem satisfies Assumption~\ref{g106:as:K}. Hence Theorem~\ref{g106:thm:main} and Corollaries~\ref{g106:cor:flow}, \ref{g106:cor:simpn} hold for $\varphi^{(1)},\dots,\varphi^{(4)}$, in particular for $\varphi=\pRf\circ\pth\circ\pR$.
+\end{corollary}
+\begin{theorem}[G1-06 (B): exactness given the policy's information; forms of C-03 \texttt{c03:cor:info} and C-31 \texttt{c31:thm:main}]\label{g106:thm:info}
+Assume \ref{g106:as:model}, \ref{g106:as:rep}, \ref{g106:as:arr}, fix $\beta\ge0$ and an admissible policy (in particular any $\mathcal F$-based one). For $k\in\{3,4\}$, almost surely on $D_n$, for every $n$,
+\[
+\Law\big(\varphi^{(k)}(X'),\tau,R\ \big|\ \Fd_n\big)=Q^{(k)}_\beta\big(\cdot\mid\varphi^{(k)}(x_n),g^{(k)}_{x_n}(a_n)\big),
+\]
+with $Q^{(k)}_\beta$ of G1-05 Theorem \texttt{g105:thm:main} and $(X',\tau,R)$ the triple after the $n$-th decision. If every service family is deleted, the same holds for $k=4$ with $\sigma(\Ov_n,a_n)$ (localized, $\Ov_n=\cem$ off $D_n$) in place of $\Fd_n$. More generally it holds for every $\sigma$-field $\mathcal F'$ with $D_n\in\mathcal F'\subseteq\mathcal G^{\mathrm d}_n$ (localized) for which $\varphi^{(k)}(x_n)$ and $g^{(k)}_{x_n}(a_n)$, pasted with $\cem$ off $D_n$, are $\mathcal F'$-measurable.
+\end{theorem}
+\begin{corollary}[Optimality with the policy's information; form of C-31 \texttt{c31:cor:opt}]\label{g106:cor:opt}
+Assume \ref{g106:as:model}, \ref{g106:as:rep}, \ref{g106:as:arr}. For every $H\in(0,\infty]$, $\beta\ge0$ (in particular $H=200$, $\beta=0$):
+\begin{enumerate}[label=(\alph*)]
+\item the lift of every time-state-based abstract policy for $\varphi$ can be chosen $\mathcal F$-based; if every service family is deleted, $(T,\Ov)$-based;
+\item $\inf\{J_{H,\beta}(\pi):\pi\ \mathcal F\text{-based}\}=\inf\{J_{H,\beta}(\pi):\pi\text{ admissible}\}=\inf_{\bar\pi}\bar{\mathbb E}^{\bar\pi}_{\bar\mu_0}[\mathcal C_{H,\beta}]$, and if every service family is deleted the infimum over $(T,\Ov)$-based policies is the same;
+\item the lift of the time-state-based reduction (Lemma~\ref{g106:lem:reduce}) of an optimal or $\varepsilon$-optimal abstract policy is an $\mathcal F$-based (resp.\ $(T,\Ov)$-based) policy that is optimal or $\varepsilon$-optimal for $J_{H,\beta}$ among all admissible policies.
+\end{enumerate}
+\end{corollary}
+% Assumptions: g106:as:model (M in MF with G1-01 M1--M3, with or without noop); g106:as:obj (clipped weighted accrual J_{H,beta}, D-015 (a); simpn's to-first-event-after-H path integral J^sim_H, D-015 (b)); g106:as:K (I3: G1-05's kernel exactness (K) on the authorized configurations plus jointly Borel labels (K4) and a Borel selector (K5); (K) alone does not suffice, g106:rem:K4), verified for G1-05's prefixes phi^(1..4) in g106:cor:phi; for the information part g106:as:rep (labels = identifiers, start = arrival time) and g106:as:arr (every arrival stream exponential and deleted by R3).
+% Proof sketch: C-02's trajectory-law argument with its Fig. 2 inputs replaced by class results: (K1) and closure give the abstract jump-hold chain from every authorized configuration (g106:lem:chain), hence a beta-free segment kernel (g106:lem:seg) and a policy-independent initial segment law from G1-01's belief invariant (g106:lem:ini); the projection of any admissible policy generates the same trajectory law in the abstract model (g106:lem:charac, via g101:thm:ground(b)), and every abstract policy lifts through a Borel right inverse and fresh randomization U_n (g106:lem:sel, g106:lem:lift); so the sets of trajectory laws coincide (g106:thm:main). Flow time on [0,H) with any beta and simpn's convention are functionals of the abstract trajectory (g106:lem:path, g106:cor:simpn); finiteness by a renewal bound (g106:lem:finite). Information: the record (time, object valuation, action log, initial elapsed services) is observed (g106:lem:sub) and reconstructs phi^(3), phi^(4) and their labels, elapsed service = clock minus last assignment time (g106:lem:det); tower property (g106:thm:info); a time-state reduction (g106:lem:reduce) and a total Borel lift reading only the record give F-based optimality (g106:cor:opt). Fig. 2: transport by G1-05's bijections recovers c02:cor:flow, c02:cor:simpn (g106:cor:testc02) and c31:thm:main for every service-law set X_e plus c31:cor:opt, and extends c31:cor:opt to simpn's uniform services (g106:cor:testc31).
+% Scope: elapsed-time route only (phase-type route not covered, C-44/C-40); abstract policies may use the abstract history, no existence of optimal policies, projection for the given initial law only; information part needs every arrival stream exponential and deleted (kept streams: g106:rem:stream, C-44); F-based optimality for J_{H,beta} only, not J^sim_H; finiteness of J^sim_H only with an exponential stream; Bellman equations, stationarity and uniformization are C-06.
