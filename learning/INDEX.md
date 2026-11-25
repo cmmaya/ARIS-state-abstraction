@@ -46,6 +46,11 @@
 | K-14 | Phase-informed vs history-only policies | 2 | we cannot see phase, only elapsed times | mdp |
 | K-15 | Relaxed optimum as after-the-fact bound | 1 | phase-seeing optimum bounds the loss of implementable policies | mdp |
 | K-16 | Information set of a policy | 1 | what the policy may use; exactness needs only enough for φ | mdp |
+| K-17 | Merging values no observer can tell apart (Def. 3) | 2 | no output distinguishes them → merge; coarsest merge exists | abstraction |
+| K-18 | Observers vs writers | 2 | observers: same output; writers: same group after the update | abstraction |
+| K-19 | Quotient as a homomorphism | 2 | swap indistinguishable objects, relabel actions; not Li's notion | abstraction |
+| K-20 | Exactness as our own definition (kernel identity) | 1 | law of next abstract state, time, reward depends on abstract pair | abstraction |
+| K-21 | Model-free proof route | 2 | prove Def. 3 from assumptions; 𝔐_F2 becomes a corollary | proofs |
 
 ## Open confusions
 <!-- K-id: what is still shaky. /explain targets these first. -->
@@ -54,3 +59,5 @@
 - K-13: optimal on Fig. 2 = optimal among non-idling policies
 - K-14: phases are never visible in practice; phase-seeing policy is a benchmark
 - K-16: full-history assumption was ours, not the paper's; simpn enforces none
+- K-17: Li needs the same law over abstract next states, not same state
+- K-20: not explained yet; explain after the procedure (GR-13)

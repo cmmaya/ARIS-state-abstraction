@@ -6,3 +6,4 @@
 2026-11-08 · C-30 evaluation objectives · K-08 new (1), K-09 new (1), open confusion K-09
 2026-11-09 · C-36 postpone and same-time decisions · K-10 new (1), K-11 new (1), K-12 new (1), K-13 new (1), open confusions K-11, K-13
 2026-11-09 · C-26 phase scope, C-31 policy information · K-14 new (2), K-15 new (1), K-16 new (1), open confusions K-14, K-16
+2026-11-24 · Def. 3, observers/writers, proof route (S21) · K-17 new (2), K-18 new (2), K-19 new (2), K-20 new (1), K-21 new (2), open confusions K-17, K-20

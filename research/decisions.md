@@ -237,3 +237,33 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   - Experiments: the wrapper computes φ from O_t (case/resource loc and type), records assignment times itself, and never reads token times.
 - Links: C-31, C-01 (c01:as:obs), C-02, C-03 (c03:as:obs, c03:cor:info, c03:rem:a4), D-013, C-38
 - Amendment 2026-11-09 (C-31 /proof-checker round 1, M1): the information is made precise as r_n = (current time T_n, object valuation O_t at the decision, action log of the policy's own past actions with their times). The current time was implicit and is needed (same O_t and log, different T_n give different elapsed service times). On the uniform model the abstraction is C-05's φ (= R1, R2, R3 on exponential clocks, R4 on C-03's model), not C-03's ψ_R3. Past object valuations are not part of the information (a larger record is allowed by c31:rem:mono). Optimality (c31:cor:opt, all-exponential, J_{H,β}) needs only (T_n, O_n). Identifiers are assumed to be integer labels in arrival order (c31:as:rep, as in simpn). Proof: research/proofs/C-31_policy_information/ (checked).
+
+### D-019 · Focus: generalized rules on BPMN+OPT objects
+- Date: 2026-11-24
+- Context: G1-01–G1-07 (2026-11-19/20) proved Level 1 exactness of R1–R4 (and R3b on the phase model) for the class 𝔐_F2 of single-stage assignment models, all checked. Between 2026-11-21 and 2026-11-23, docs/outputs/generalized_rules_formulation.tex restated the rules for any BPMN+OPT model: an observable state y_t (times of past events replace the event calendar, D-013); four kinds of attribute (Id, Ptr, Time, Val); readers = the annotations, with f_{ρ,a} the grouping of an attribute's values a reader cannot tell apart and f_a their join; two operations (coarsen to f_a, quotient Id types into counts, with pointers handled by how they are read). experiments/fig2_generalized_rules/ showed that a program applying this procedure to Fig. 2's annotations derives φ = (n₁, n₂, b_o₁, b_o₂) and the known counts (experiments/results/g_rules_fig2.json).
+- Decision (user, 2026-11-24): the working objective is this formulation: make its definitions precise, test it mechanically on models, and prove it sound, first on 𝔐_F2 through the checked G1 results (GR-07), then on a scope still being evaluated (C-44, GR-08). The Fig. 2 and 𝔐_F2 Level 1 results are the proved base and the formulation's instances, not targets. Level 2, Level 3, the rigorous route and the Level 1 track's remaining experiments are parked (B-009, B-010).
+- Why: the formulation is what makes the contribution (deriving φ and its guarantee from annotations, D-002) general and mechanical, and it reuses every checked proof.
+- Alternatives: continue the G1 plan (G1-08 counts and Monte Carlo test, G1-09 general walkthrough), then Level 2 (archived plan).
+- Consequences:
+  - research/checklist.md replaced by GR-## items; old checklists frozen in research/archive/ (IDs stay valid); C-16, C-27, C-42, C-44 moved to the new checklist.
+  - G1-08 parked (B-010); G1-09 superseded by the formulation doc (X-012).
+  - Proof items use folders research/proofs/GR-##_<slug>/ with label prefix grNN:.
+  - RESEARCH_BRIEF.md and CLAUDE.md describe the new focus; D-002–D-018 stay in force (semantics, information, objective).
+- Links: D-002, D-003, D-013, D-018, C-44, C-27, H-007, GR-07, GR-08, G1-01–G1-07
+
+### D-020 · Proof route: model-free, observers vs writers, own kernel identity
+- Date: 2026-11-24
+- Context: D-019 planned soundness via 𝔐_F2 (GR-07) and then a class fixed by C-44 (GR-08: Fig. 2-like, A, A+). Discussion on the formulation doc: Def. 3 ("same output") works for readers that return a value but is too strict for readers that update the state (count := count + 1 would never be dropped, yet the experiment drops it); quotienting relabels actions, so it is a homomorphism, not Li's φ_model; Li's theorems are for finite MDPs. The G1 proofs already use their own exactness notion (kernel identity from K1–K3, g102:lem:lump / g103:lem:lumpY) and a model-free composition lemma (g105:lem:compK); only G1-01 (y_t gives an SMDP) depends on the class.
+- Decision (user, 2026-11-24): prove the formulation without a model class.
+  1. Readers are observers (cond, Mom, Con, auth, ptime, iat, Obj: same output on equivalent values) or writers (beh, gen, post-action map, time flow: same group after the update). Def. 3 gets the writer condition (GR-14); the procedure does not change.
+  2. Exactness is our own definition, the kernel identity; Li 2006, Ravindran & Barto 2003 and Givan et al. are cited only as "the SMDP analogue of", never as lemmas (C-42).
+  3. Quotient = SMDP homomorphism through the identifier-swap symmetry (GR-17).
+  4. The class is replaced by assumptions on the annotations (GR-15); 𝔐_F2 becomes a corollary.
+  - **Pending:** the user agrees with the kernel-identity part (point 2: what K1–K3 and the identity say) only after the procedure (doc §8) is explained; GR-13 is that gate. Points 1, 3, 4 are agreed.
+- Why: keeps the mechanism self-contained (no adapted theorems); reuses the model-free parts of the G1 proofs; avoids enumerating model classes (gateways and loops become readers and writers, not cases).
+- Alternatives: GR-07 bridge on 𝔐_F2 then GR-08 on a C-44 class (D-019 plan); cite an SMDP adaptation of Li's model irrelevance.
+- Consequences:
+  - New items GR-13 (gate), GR-14 (Def. 3 for writers), GR-15 (semantics lemma), GR-16 (exactness theorem), GR-17 (quotient lemma). GR-15–GR-17 wait for GR-13.
+  - GR-07 becomes an optional sanity check; GR-08 replaced as a route by GR-15–GR-17.
+  - C-44 becomes "which models meet GR-15's assumptions"; still to confirm with Arik.
+- Links: D-019, D-013, D-018, C-42, C-44, GR-03, GR-04, GR-05, GR-07, GR-08, GR-13–GR-17, G1-01, G1-03, G1-05, C-05

@@ -1,0 +1,498 @@
+{
+  "_meta": {
+    "commit": "63aaacc (working tree uncommitted)",
+    "date": "2026-11-23",
+    "env": "BPMN+OPT Fig. 2 (simpn bpmnopt @8776bf0 er_paper/models/fig2_problem.json)",
+    "simpn_commit": "8776bf0",
+    "script": "experiments/fig2_generalized_rules/run_fig2.py",
+    "plan": "experiments/fig2_generalized_rules/PLAN.md",
+    "K": 5,
+    "variants": "E = exponential examination laws with simpn's means (a+b)/2; U = simpn's uniform laws",
+    "objective": "none (state counts)",
+    "seeds": "none (no simulation); ground states for the image check drawn with random.Random(0)",
+    "notes": "The procedure, given the annotations, derives phi = (n1, n2, b_o1, b_o2) under (E). This shows derivability, not exactness: exactness comes from C-01, C-03, C-05, G1-01..G1-07; soundness of the reading procedure itself is not proved."
+  },
+  "_format": {
+    "reduction_start_to_phi": ".1f"
+  },
+  "_reproduced": {
+    "_note": "Re-derived with scripts/count_states_fig2.py and asserted equal to experiments/results/rq1_state_counts_fig2.json; cite that file (README P4).",
+    "start_without_clocks": {
+      "cartesian": {
+        "states": 8307,
+        "decision_states": 4610
+      },
+      "reachable": {
+        "states": 7387,
+        "decision_states": 3690
+      }
+    },
+    "phi": {
+      "cartesian": {
+        "states": 324,
+        "decision_states": 175
+      },
+      "reachable": {
+        "states": 291,
+        "decision_states": 142
+      }
+    },
+    "paper_s_tilde": {
+      "cartesian": {
+        "states": 144,
+        "decision_states": 105
+      },
+      "reachable": {
+        "states": 111,
+        "decision_states": 72
+      }
+    }
+  },
+  "_read_table": {
+    "E": {
+      "Patient.id": {
+        "kind": "Id",
+        "groups": "{Dom}",
+        "op": "quotient",
+        "rule": "R2",
+        "step": 2,
+        "note": "read only by naming (relabel actions by g_y)",
+        "reads": {
+          "Con": [
+            "naming"
+          ]
+        }
+      },
+      "Patient.type": {
+        "kind": "Val",
+        "groups": "{P1} | {P2}",
+        "op": "keep",
+        "rule": "-",
+        "step": 0,
+        "note": "groups {P1} | {P2}",
+        "reads": {
+          "ptime_Examination": [
+            "table"
+          ]
+        }
+      },
+      "Patient.loc.place": {
+        "kind": "Val",
+        "groups": "{waiting} | {exec}",
+        "op": "keep",
+        "rule": "-",
+        "step": 0,
+        "note": "groups {waiting} | {exec}",
+        "reads": {
+          "Mom": [
+            "constants"
+          ],
+          "Con": [
+            "constants"
+          ]
+        }
+      },
+      "Patient.loc.ptr": {
+        "kind": "Ptr",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R2",
+        "step": 2,
+        "note": "pointer not read",
+        "reads": {}
+      },
+      "Patient.start": {
+        "kind": "Time",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R4",
+        "step": 4,
+        "note": "read by Obj as written (cycle time), not by its accrual form",
+        "reads": {}
+      },
+      "Patient.complete": {
+        "kind": "Time",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R4",
+        "step": 4,
+        "note": "read by Obj as written (cycle time), not by its accrual form",
+        "reads": {}
+      },
+      "Patient.loc_since": {
+        "kind": "Time",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R1",
+        "step": 3,
+        "note": "unread clock",
+        "reads": {}
+      },
+      "Patient.xi": {
+        "kind": "Val",
+        "groups": "{x0, x1}",
+        "op": "drop",
+        "rule": "R1",
+        "step": 1,
+        "note": "read by no annotation",
+        "reads": {}
+      },
+      "Oncologist.id": {
+        "kind": "Id",
+        "groups": "{phi1} | {phi2}",
+        "op": "keep identity",
+        "rule": "-",
+        "step": 0,
+        "note": "objects told apart by ptime_Examination",
+        "reads": {
+          "ptime_Examination": [
+            "table"
+          ],
+          "Con": [
+            "naming"
+          ]
+        }
+      },
+      "Oncologist.name": {
+        "kind": "Val",
+        "groups": "{Dr. Smith, Dr. Johnson}",
+        "op": "drop",
+        "rule": "R1",
+        "step": 1,
+        "note": "read by no annotation",
+        "reads": {}
+      },
+      "Oncologist.loc.place": {
+        "kind": "Val",
+        "groups": "{idle} | {exec}",
+        "op": "keep",
+        "rule": "-",
+        "step": 0,
+        "note": "groups {idle} | {exec}",
+        "reads": {
+          "beh": [
+            "constants"
+          ],
+          "Mom": [
+            "constants"
+          ],
+          "Con": [
+            "constants"
+          ]
+        }
+      },
+      "Oncologist.loc.ptr": {
+        "kind": "Ptr",
+        "groups": "{Dom}",
+        "op": "replace by target",
+        "rule": "R2",
+        "step": 2,
+        "note": "read through Patient.type",
+        "reads": {
+          "ptime_Examination": [
+            "through Patient.type"
+          ]
+        }
+      },
+      "Oncologist.loc_since": {
+        "kind": "Time",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R3",
+        "step": 3,
+        "note": "memoryless law in ptime_Examination",
+        "reads": {
+          "ptime_Examination": [
+            "time"
+          ]
+        }
+      },
+      "A_arrival.id": {
+        "kind": "Id",
+        "groups": "{A}",
+        "op": "quotient",
+        "rule": "R2",
+        "step": 2,
+        "note": "not read",
+        "reads": {}
+      },
+      "A_arrival.last": {
+        "kind": "Time",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R3",
+        "step": 3,
+        "note": "memoryless law in iat_E",
+        "reads": {
+          "iat_E": [
+            "time"
+          ]
+        }
+      },
+      "A_arrival.count": {
+        "kind": "Val",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R2",
+        "step": 2,
+        "note": "read only to write A_arrival.count, Patient.id, which is removed",
+        "reads": {}
+      }
+    },
+    "U": {
+      "Patient.id": {
+        "kind": "Id",
+        "groups": "{Dom}",
+        "op": "quotient",
+        "rule": "R2",
+        "step": 2,
+        "note": "read only by naming (relabel actions by g_y)",
+        "reads": {
+          "Con": [
+            "naming"
+          ]
+        }
+      },
+      "Patient.type": {
+        "kind": "Val",
+        "groups": "{P1} | {P2}",
+        "op": "keep",
+        "rule": "-",
+        "step": 0,
+        "note": "groups {P1} | {P2}",
+        "reads": {
+          "ptime_Examination": [
+            "table"
+          ]
+        }
+      },
+      "Patient.loc.place": {
+        "kind": "Val",
+        "groups": "{waiting} | {exec}",
+        "op": "keep",
+        "rule": "-",
+        "step": 0,
+        "note": "groups {waiting} | {exec}",
+        "reads": {
+          "Mom": [
+            "constants"
+          ],
+          "Con": [
+            "constants"
+          ]
+        }
+      },
+      "Patient.loc.ptr": {
+        "kind": "Ptr",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R2",
+        "step": 2,
+        "note": "pointer not read",
+        "reads": {}
+      },
+      "Patient.start": {
+        "kind": "Time",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R4",
+        "step": 4,
+        "note": "read by Obj as written (cycle time), not by its accrual form",
+        "reads": {}
+      },
+      "Patient.complete": {
+        "kind": "Time",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R4",
+        "step": 4,
+        "note": "read by Obj as written (cycle time), not by its accrual form",
+        "reads": {}
+      },
+      "Patient.loc_since": {
+        "kind": "Time",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R1",
+        "step": 3,
+        "note": "unread clock",
+        "reads": {}
+      },
+      "Patient.xi": {
+        "kind": "Val",
+        "groups": "{x0, x1}",
+        "op": "drop",
+        "rule": "R1",
+        "step": 1,
+        "note": "read by no annotation",
+        "reads": {}
+      },
+      "Oncologist.id": {
+        "kind": "Id",
+        "groups": "{phi1} | {phi2}",
+        "op": "keep identity",
+        "rule": "-",
+        "step": 0,
+        "note": "objects told apart by ptime_Examination",
+        "reads": {
+          "ptime_Examination": [
+            "table"
+          ],
+          "Con": [
+            "naming"
+          ]
+        }
+      },
+      "Oncologist.name": {
+        "kind": "Val",
+        "groups": "{Dr. Smith, Dr. Johnson}",
+        "op": "drop",
+        "rule": "R1",
+        "step": 1,
+        "note": "read by no annotation",
+        "reads": {}
+      },
+      "Oncologist.loc.place": {
+        "kind": "Val",
+        "groups": "{idle} | {exec}",
+        "op": "keep",
+        "rule": "-",
+        "step": 0,
+        "note": "groups {idle} | {exec}",
+        "reads": {
+          "beh": [
+            "constants"
+          ],
+          "Mom": [
+            "constants"
+          ],
+          "Con": [
+            "constants"
+          ]
+        }
+      },
+      "Oncologist.loc.ptr": {
+        "kind": "Ptr",
+        "groups": "{Dom}",
+        "op": "replace by target",
+        "rule": "R2",
+        "step": 2,
+        "note": "read through Patient.type",
+        "reads": {
+          "ptime_Examination": [
+            "through Patient.type"
+          ]
+        }
+      },
+      "Oncologist.loc_since": {
+        "kind": "Time",
+        "groups": "one group per value",
+        "op": "keep",
+        "rule": "-",
+        "step": 0,
+        "note": "law not memoryless in ptime_Examination: clock kept",
+        "reads": {
+          "ptime_Examination": [
+            "time"
+          ]
+        }
+      },
+      "A_arrival.id": {
+        "kind": "Id",
+        "groups": "{A}",
+        "op": "quotient",
+        "rule": "R2",
+        "step": 2,
+        "note": "not read",
+        "reads": {}
+      },
+      "A_arrival.last": {
+        "kind": "Time",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R3",
+        "step": 3,
+        "note": "memoryless law in iat_E",
+        "reads": {
+          "iat_E": [
+            "time"
+          ]
+        }
+      },
+      "A_arrival.count": {
+        "kind": "Val",
+        "groups": "{Dom}",
+        "op": "drop",
+        "rule": "R2",
+        "step": 2,
+        "note": "read only to write A_arrival.count, Patient.id, which is removed",
+        "reads": {}
+      }
+    }
+  },
+  "_walkthrough_final_phi": [
+    1,
+    1,
+    "P2",
+    "idle"
+  ],
+  "variantE": {
+    "attributes": 16,
+    "readers": 8,
+    "dropped": 9,
+    "quotiented": 2,
+    "pointer_replaced": 1,
+    "kept": 3,
+    "kept_identity": 1,
+    "clocks_kept": 0,
+    "indirect_reads_propagated": 0
+  },
+  "variantU": {
+    "attributes": 16,
+    "readers": 8,
+    "dropped": 8,
+    "quotiented": 2,
+    "pointer_replaced": 1,
+    "kept": 4,
+    "kept_identity": 1,
+    "clocks_kept": 1,
+    "indirect_reads_propagated": 0
+  },
+  "attribute_sets": {
+    "Patient": {
+      "grid_groups": 4,
+      "set_groups": 4
+    },
+    "Oncologist": {
+      "grid_groups": 2,
+      "set_groups": 2
+    },
+    "Aarrival": {
+      "grid_groups": 1,
+      "set_groups": 1
+    }
+  },
+  "start_with_xi": {
+    "cartesian": {
+      "states": 11333325,
+      "decision_states": 4079988
+    },
+    "reachable": {
+      "states": 10879997,
+      "decision_states": 3626660
+    }
+  },
+  "variantU_phi_by_busy": {
+    "cartesian": {
+      "busy_0": 36,
+      "busy_1": 144,
+      "busy_2": 144
+    },
+    "reachable": {
+      "busy_0": 3,
+      "busy_1": 144,
+      "busy_2": 144
+    }
+  },
+  "reduction_start_to_phi": 25.6
+}

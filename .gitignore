@@ -37,3 +37,15 @@ __pycache__/
 .env
 .DS_Store
 Thumbs.db
+
+# --- LaTeX build output elsewhere (docs/outputs, proofs, experiments) ---
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+/main.log
+docs/outputs/*.log
+research/proofs/**/*.log
+experiments/**/REPORT.log

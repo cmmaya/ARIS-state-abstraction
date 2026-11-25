@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Oplus}{\mathcal O^{+}_t}
+\newcommand{\Dom}{\mathrm{Dom}}
+\newcommand{\Attr}{\mathrm{Attr}}
+\newcommand{\Ann}{\mathrm{Ann}}
+\newcommand{\idle}{\mathsf{idle}}
+\newcommand{\LOC}{\mathcal{LOC}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{Generalized rules: a formulation on BPMN+OPT objects}
+\author{}
+\date{Draft, 2026-11-21}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Proposal. This note restates the Level~1 rules (R1--R4, R3b) for any BPMN+OPT model, in terms of objects, attributes and readers. Only the instances on the class $\mathfrak M_{F2}$ are proved (G1-01 to G1-05); the general form and its completeness are not.
+
+\paragraph{Purpose.} The rules delete parts of the state. To state them for any model, we describe the state as objects with attributes, and sort the attributes into kinds by their domain, because each kind can be deleted in a different way.
+
+%------------------------------------------------------------
+\section{Starting point: BPMN+OPT}\label{sec:bpmn}
+
+A BPMN+OPT model (Dijkman, Senderovich, Rinderle-Ma, Def.~1) is
+\[
+\mathcal M=(\mathcal T,\mathcal E,\mathcal G,\mathcal F,\mathcal C,\mathcal R,\mathsf{auth},\mathcal X,\mathsf{Obj},\mathsf{Con},\mathsf{Mom}):
+\]
+the process diagram (tasks, events, gateways, flows), the object types $\mathcal C$ (cases) and $\mathcal R$ (resources), and the decision part (authorization, decision variables, objective, constraints, decision moments). An object type is a template: a list of attributes, each with a domain. Objects are its instances at a given time.
+
+The execution state at time $t$ (Def.~2) is
+\[
+\sigma_t=(\mathcal O_t,\ \mathcal Q_t),
+\]
+where $\mathcal O_t$ is what exists now (the objects and their attribute values) and $\mathcal Q_t$ is what is already scheduled (pending events and their times). The SMDP's states are the execution states in which a decision is due (Def.~3): $S=\{\sigma_t \mid \exists m\in\mathsf{Mom}:\ [\![m]\!]_{\sigma_t}=\mathsf{true}\}$.
+
+%------------------------------------------------------------
+\section{The observable state}\label{sec:state}
+
+$\mathcal Q_t$ holds remaining times, which the policy cannot know (D-013). We replace it by times of events that have already happened. On $\mathfrak M_{F2}$ the result is still Markov (G1-01).
+
+\begin{definition}[Object types]\label{def:types}
+$\mathcal O^{+}=\mathcal C\cup\mathcal R\cup\mathcal A$, where $\mathcal A$ contains one \emph{source} type per start event $E\in\mathcal E$.
+\end{definition}
+
+\begin{definition}[Observable state]\label{def:state}
+\[
+y_t=(\Oplus,\ t),\qquad \Oplus=\big\{\,o\mapsto (v_t(o,a))_{a\in\Attr(O(o))}\,\big\},
+\]
+where $o$ ranges over the objects existing at $t$, $O(o)$ is the type of $o$, $\Attr(O)$ is the set of attributes of type $O$ (Definition~\ref{def:attr}), and $v_t(o,a)\in\Dom(a)$ is the value of attribute $a$ of $o$ at time $t$.
+\end{definition}
+
+\begin{definition}[Attributes]\label{def:attr}
+Each type $O\in\mathcal O^{+}$ has a finite set of attributes $\Attr(O)$, each attribute $a$ with a domain $\Dom(a)$:
+\begin{itemize}[nosep]
+\item cases and resources: the attributes declared in $\mathcal M$ (always $\mathit{id}$ and $\mathit{loc}$), plus $\mathit{loc\_since}\in\mathbb T$, the time of the last change of $\mathit{loc}$;
+\item sources: $\mathit{last}\in\mathbb T$, the time of the last arrival, and $\mathit{count}\in\mathbb N$, the number of arrivals so far.
+\end{itemize}
+\end{definition}
+
+\noindent $\Oplus$ is $\mathcal O_t$ plus the time attributes and the source objects. Every clock is an elapsed time $t-v_t(o,a)$ for a time attribute $a$.
+
+%------------------------------------------------------------
+\section{Kinds of attribute}\label{sec:kinds}
+
+\begin{definition}[Kind of an attribute]\label{def:kinds}
+The kind of an attribute $a$ is read off its domain:
+\begin{itemize}[nosep]
+\item \textbf{Id}: $a=\mathit{id}$, with $\Dom(a)=\mathcal I$ (identifiers);
+\item \textbf{Ptr}: $\Dom(a)$ consists of identifiers of other objects;
+\item \textbf{Time}: $\Dom(a)\subseteq\mathbb T\cup\{\bot\}$;
+\item \textbf{Val}: any other domain (finite sets, numbers, booleans).
+\end{itemize}
+\end{definition}
+
+The location is the one attribute whose domain mixes two kinds. By Def.~1,
+\begin{align*}
+\LOC_{\mathcal C}&=\big(\{\mathsf{waiting}\}\times(\mathcal T\cup\mathcal E\cup\mathcal G)\big)\ \cup\ \big(\{\mathsf{executing}\}\times(\mathcal T\cup\mathcal E)\times\underline{\mathcal R}\big),\\
+\LOC_{\mathcal R}&=\{\idle\}\ \cup\ \big(\{\mathsf{executing}\}\times\mathcal T\times\underline{\mathcal C}\big).
+\end{align*}
+The underlined component (with whom) is an identifier of another object; the rest (where) is a value. So we split $\mathit{loc}=(\mathit{loc.place},\mathit{loc.ptr})$, with $\mathit{loc.place}$ of kind Val and $\mathit{loc.ptr}$ of kind Ptr.
+
+\paragraph{Why categorize by domain.} The domain fixes how a value behaves, and each operation of Section~\ref{sec:ops} relies on that:
+\begin{itemize}[nosep]
+\item \textbf{Id, Ptr} change when objects are renamed: the quotient (forgetting who is who) acts on them.
+\item \textbf{Time} is read relative to $t$, so its meaning changes as time passes: a clock can only be coarsened to something that evolves on its own.
+\item \textbf{Val} changes only when a behavior ($\mathsf{beh}$) writes it.
+\end{itemize}
+
+%------------------------------------------------------------
+\section{Readers}\label{sec:readers}
+
+\begin{definition}[Readers and what they read]\label{def:readers}
+The readers of $\mathcal M$ are its annotations
+\[
+\Ann=\{\mathsf{cond}_T,\mathsf{cond}_F,\mathsf{ptime}_T,\mathsf{ptime}_E,\mathsf{iat}_E,\mathsf{gen}_E,\mathsf{beh},\mathsf{auth},\mathsf{Obj},\mathsf{Con},\mathsf{Mom},\mathcal X\}.
+\]
+Each reader $\rho\in\Ann$ is a function of $y_t$ (for $\mathsf{Con}$ and $\mathcal X$, also of the action).
+
+A reader $\rho$ \emph{reads $a$ through} a function $f$ on $\Dom(a)$ if changing the value of $a$ without changing $f(a)$ never changes $\rho$. Let $f_{\rho,a}$ be the coarsest such $f$ (constant if $\rho$ does not read $a$). The part of $a$ that must be kept is
+\[
+f_a=\bigvee_{\rho\in\Ann} f_{\rho,a},
+\]
+the coarsest function that determines every $f_{\rho,a}$: a distinction between two values of $a$ is kept if at least one reader needs it.
+\end{definition}
+
+\begin{remark}
+Reads through behaviors count: if $\mathsf{beh}$ writes an attribute $b$ using $a$ and some reader reads $b$, then $a$ is read. In general $f_a$ is therefore a fixpoint through $\mathsf{beh}$. $\mathfrak M_{F2}$ has no such updates (G1-02).
+\end{remark}
+
+\subsection*{Per attribute vs.\ per record}
+
+Definition~\ref{def:readers} treats one attribute at a time. A reader can also depend on a \emph{combination} of an object's attribute values in a way no single attribute shows. The joint version works on the object's whole record.
+
+\begin{definition}[Record of an object, and what readers read from it]\label{def:record}
+For a type $O$ with attributes $\Attr(O)=\{a_1,\dots,a_k\}$, the \emph{record} of an object $o$ of type $O$ is the tuple of its values
+\[
+v_t(o)=\big(v_t(o,a_1),\dots,v_t(o,a_k)\big)\in\Dom(a_1)\times\cdots\times\Dom(a_k).
+\]
+A reader $\rho$ \emph{reads the record through} a function $f$ on $\Dom(a_1)\times\cdots\times\Dom(a_k)$ if changing the record without changing $f$ of it never changes $\rho$; $f_{\rho,O}$ is the coarsest such $f$, and
+\[
+f_O=\bigvee_{\rho\in\Ann} f_{\rho,O}.
+\]
+Two records are in the same group of $f_O$ if no reader can tell them apart.
+\end{definition}
+
+\noindent The per-attribute version is the special case in which the groups of $f_O$ form a grid: one partition of each $\Dom(a_i)$ (given by $f_{a_i}$), crossed with the others. The per-record version allows groups of any shape, so it is never finer, and it can be strictly coarser.
+
+\paragraph{Example.} A patient has $\mathit{type}\in\{\mathrm{P1},\mathrm{P2}\}$ and $\mathit{priority}\in\{\mathrm{low},\mathrm{high}\}$, and $\mathsf{ptime}$ is the only reader:
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & low & high\\
+\midrule
+P1 & $L_1$ & $L_3$\\
+P2 & $L_2$ & $L_3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}[nosep]
+\item Per attribute: $\mathit{type}$ is needed (P1 and P2 differ when the priority is low) and $\mathit{priority}$ is needed (low and high differ for P1). All 4 combinations are kept.
+\item Per record: (P1, high) and (P2, high) receive the same law, so they merge. Three groups remain: $\{(\mathrm{P1},\mathrm{low})\}$, $\{(\mathrm{P2},\mathrm{low})\}$, $\{(\mathrm{P1},\mathrm{high}),(\mathrm{P2},\mathrm{high})\}$.
+\end{itemize}
+
+\paragraph{Cost.} For finite domains, the number of combinations is the product of the domain sizes, over one object's attributes only (not over the whole state). For numeric attributes (times, measurements) the groups must be read symbolically from the conditions, e.g.\ the region $\mathit{priority}=\mathrm{high}$. Reads that compare attributes of two different objects go through pointers and are handled by the quotient (Definition~\ref{def:quotient}), not by $f_O$.
+
+%------------------------------------------------------------
+\section{The two operations}\label{sec:ops}
+
+\begin{definition}[Coarsen]\label{def:coarsen}
+For a type $O$ and an attribute $a\in\Attr(O)$ of kind Val, Ptr or Time, and a function $f$ on $\Dom(a)$, \emph{coarsening $a$ to $f$} replaces $v_t(o,a)$ by $f(v_t(o,a))$ for every object $o$ of type $O$.
+For a Time attribute, the kept part must evolve on its own as time passes: $f(a)$ at a later time is determined by $f(a)$ now and by the events in between.
+More generally, \emph{coarsening the record of $O$ to $f_O$} (Definition~\ref{def:record}) replaces $v_t(o)$ by $f_O(v_t(o))$ for every object $o$ of type $O$; coarsening one attribute is the case where $f_O$ acts on a single coordinate.
+\end{definition}
+
+Two special cases:
+\begin{itemize}
+\item \textbf{Drop:} $f$ is constant, so the attribute is removed. Example: R1 removes an attribute that no reader reads (Fig.~2: $\xi$).
+\item \textbf{Clock:} $a$ is a Time attribute. Example: R3 drops the elapsed time of an exponential duration (Fig.~2: $\mathit{loc\_since}$ of the oncologists, $\mathit{last}$ of the source); R4 drops $\mathit{start}$ under an accrual objective; R3b replaces the elapsed time of a phase-type duration by its current phase.
+\end{itemize}
+
+\begin{definition}[Quotient]\label{def:quotient}
+For a type $O$ and a partition of its objects into classes, \emph{quotienting $O$} forgets $\mathit{id}$ and replaces the objects of $O$ in each class by the multiset of their kept attribute values (counts). Pointers into $O$ are handled according to how they are read:
+\begin{enumerate}[nosep]
+\item not read: the pointer is dropped;
+\item read through the target's attributes: the pointer is replaced by the target's kept attribute values;
+\item read by equality: the link structure is kept up to a renaming of identifiers.
+\end{enumerate}
+Decision-variable instances in $\mathcal X$ name objects by identifier, so actions are relabelled by a state-dependent map $g_y$.
+\end{definition}
+
+\noindent Example (R2 on Fig.~2): patients are quotiented by $\mathit{type}$, giving the counts $n_1,n_2$; each oncologist's pointer is read through the served patient's $\mathit{type}$, giving $b_o\in\{\idle,\mathrm{P1},\mathrm{P2}\}$; the action ``patient 7 to $o_2$'' becomes ``a P1 patient to $o_2$''.
+
+%------------------------------------------------------------
+\section{Rules: how the pieces connect}
+
+A rule combines the kind of an attribute, which fixes the operation, with its readers, which fix how much must be kept:
+\begin{gather*}
+\text{rule}\;=\;\underbrace{\text{kind of }a}_{\text{which operation}}\;+\;\underbrace{\text{readers of }a\text{ and how they read it}}_{\text{what is kept, }f_a}\\[2pt]
+\Longrightarrow\;\text{coarsen to }f_a\ \text{ or quotient by classes.}
+\end{gather*}
+For each object type $O$ and attribute $a\in\Attr(O)$:
+\begin{enumerate}
+\item \textbf{List the readers} $\rho\in\Ann$ of $a$, including reads through $\mathsf{beh}$.
+\item \textbf{Find what each reader extracts:} $f_{\rho,a}$.
+\item \textbf{Combine:} $f_a=\bigvee_\rho f_{\rho,a}$ (Definition~\ref{def:readers}); or, per record, $f_O=\bigvee_\rho f_{\rho,O}$ over all of $O$'s non-Id attributes at once (Definition~\ref{def:record}), which can merge more.
+\item \textbf{Apply the operation of the kind:}
+\begin{itemize}[nosep]
+\item Val, Ptr, Time: coarsen $a$ to $f_a$ (Definition~\ref{def:coarsen}); a drop if $f_a$ is constant, a clock rule if $a$ is a Time attribute;
+\item Id: quotient $O$ (Definition~\ref{def:quotient}), with classes given by $f_{\mathit{id}}$: objects with the same $f_{\mathit{id}}$ become counts.
+\end{itemize}
+\end{enumerate}
+Read as: keep a distinction if at least one reader needs it; drop it if no reader does.
+
+\end{document}

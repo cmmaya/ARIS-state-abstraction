@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-11-24 (D-019).** Frozen record of the general Level 1 plan on class 𝔐_F2 (G1-01–G1-07 done and checked). G1-08 parked (B-010); G1-09 superseded by docs/outputs/generalized_rules_formulation.tex (X-012). Active to-do list: research/checklist.md. IDs and proof folders stay valid for citations.
+
 # CHECKLIST: general Level 1 for Fig. 2-type models (scope A, single-stage assignment)
 <!-- Written 2026-11-19. Sub-plan of C-44 (research/checklist.md), scope (A) restricted to Fig. 2-type models.
 Same conventions as research/checklist.md: stable ids, never delete, tick [x] with date + evidence.

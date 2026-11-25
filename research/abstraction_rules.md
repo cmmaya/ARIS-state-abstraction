@@ -5,6 +5,8 @@ Route: safe = exponential/phase-type durations (Li/Abel after uniformization); r
 Figures refer to Dijkman et al. (paper:dijkman2026_bpmnopt_conceptual_modeling): Fig. 1 = chemotherapy clinic, Fig. 2 = oncologist fragment.
 Source: literature/notes_2026-11-05_state_abstraction_context.pdf. -->
 
+> **2026-11-24 (D-019).** These rule blocks are the Fig. 2-era catalog. The current formulation restates R1–R4 as instances of two operations on BPMN+OPT objects (coarsen an attribute to f_a, quotient an Id type), chosen by attribute kind and by what the annotations read: docs/outputs/generalized_rules_formulation.tex, to-do in research/checklist.md (GR-##). Mapping: R1 = drop (read form "absent"); R2 = quotient + pointers read through the target; R3 = drop a Time attribute read by a memoryless law; R4 = drop `start` under an accrual Obj; R3b not yet placed (GR-04). R5–R7 (Level 2) are parked (B-009). Keep the blocks below as the record; add new rules in the formulation doc first.
+
 ## Template
 ```
 ### R<n>: <name>

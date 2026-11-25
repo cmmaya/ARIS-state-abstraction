@@ -6,15 +6,15 @@ Research repo on ARIS. Human guide: docs/GUIDE.md (don't load it, except inside 
 
 ```yaml
 stage: implementation  # idle | idea-discovery | implementation | training | review | paper
-idea: "idea:language_derived_abstraction_levels (D-002)"
+idea: "idea:language_derived_abstraction_levels (D-002), focus since D-019: generalized rules on BPMN+OPT objects; proof route D-020 (model-free)"
 contract: ""
 current_branch: ""
 baseline: "BPMN+OPT hand-made abstraction (n_P1, n_P2, I); FIFO/SPT policies"
 training_status: idle
 language: en
-active_tasks: ["Formalize Level 1 on Fig. 2, exponential durations (324 states)", "Verify chair release semantics in simpn (H-002)", "Abel bound for R6/R7 on uniformized safe-route model (H-003)"]
-next: "Do G1-06 (policy preservation and information, research/checklist_level1_general.md), building on research/proofs/G1-05_r4_composition_main/main.tex; C-27 and C-44 still wait for the meeting with Arik."
-last_updated: "2026-11-20"
+active_tasks: ["Generalized rules formulation: definitions GR-01–GR-06 (docs/outputs/generalized_rules_formulation.tex)", "Soundness on class MF2 via G1-05 (GR-07)", "Scope of the formulation, with the supervisor (C-44)"]
+next: "GR-13: explain the procedure (doc §8), then the exactness notion (/explain); record the user's agreement (checklist + D-020). GR-15–GR-17 wait for it. C-27 and C-44 wait for the meeting with Arik."
+last_updated: "2026-11-24"
 ```
 
 ## Rules
@@ -23,7 +23,8 @@ last_updated: "2026-11-20"
 - Session end: if /explain ran or the user said what they understood, run /learn-log first; then /stage-summarizer.
 - Prior work, ideas, results ("did we try X?", "which paper…"): /research-wiki query "<topic>" first; open wiki pages only if the pack names them. Never read the whole wiki.
 - "Was X decided / discarded / parked?": read research/backlog.md.
-- "What's left / to-do / what do we still need to check?": read research/checklist.md. New open check → C-## item there; done → tick [x] with date + evidence.
+- Current focus (D-019): the generalized rules formulation. Document of record: docs/outputs/generalized_rules_formulation.tex (the user edits it; change it only when asked). Experiment: experiments/fig2_generalized_rules/.
+- "What's left / to-do / what do we still need to check?": read research/checklist.md (GR-## items, plus carried-over C-16, C-27, C-42, C-44). New open check → GR-## item there; done → tick [x] with date + evidence. Old checklists are frozen in research/archive/ (C-01–C-44, G1-01–G1-09, Level 2): open them only when a task cites one of those ids; never add items there.
 - New file(s) in literature/ ("I added/sent a paper", "ingest the new files"): for each PDF not yet in research-wiki/index.md, read its first pages, get title/authors/year/venue (and arXiv id or DOI if printed), run `python3 .aris/tools/research_wiki.py ingest_paper research-wiki/ …` with them (prefer --arxiv-id), then /wiki-enrich the new page(s) from the PDF. Non-paper documents: ingest only if the user asks; otherwise just read them for the task. Reply with the new paper:<slug> ids.
 - General concepts unrelated to the project: answer directly; no wiki, no state files.
 - Explanations ("explain X", "I don't get X", "what does this formula mean", "walk me through…"), project or general: /explain. It reads learning/INDEX.md (what the user already understands); open learning/areas/ only for the K-ids it names. Don't load learning/ for other tasks.
@@ -31,8 +32,8 @@ last_updated: "2026-11-20"
 - Methodology (design, metrics, baselines, seeds): read research/backlog.md, research/hypotheses.md; open research/decisions.md only for a D-id's rationale. New decision → D-### row in backlog.md "Decided" + full entry in decisions.md. New hypothesis → H-### in hypotheses.md.
 - Idea discovery: read backlog.md first; don't re-propose Discarded items, or Parked items whose "Revisit when" isn't met. After selection: chosen → Decided; unselected → Parked (with revisit condition) or Discarded (with reason).
 - Related work: /related-work-matrix → research/related_work_matrix.md.
-- Proofs and formal statements (C-ids that need a proof): one folder `research/proofs/<C-id>_<slug>/` with `main.tex` (format: research/proofs/README.md). First read the C-id's checklist item, every D-/H-id it links (decisions.md, hypotheses.md) and every rule it names (abstraction_rules.md); pass them to /proof-writer as assumptions and definitions, naming those files in the prompt. /proof-writer with that target, then /proof-checker on the folder. New proofs follow README conventions P1–P4 (C-id-prefixed labels, shared research/proofs/macros.tex, every open item → C-id, quoted numbers → results JSON). Checked → write `summary.tex` (README "Feeding the paper"), then tick the C-id with the folder as evidence.
-- "Do G1-##" / "next G1 item": read research/checklist_level1_general.md (§1, §2, the item) and the files the item lists under "Read"; stop if an item it depends on is unticked. Proof items follow the proof rule above with the G1-id as C-id (folder research/proofs/G1-##_<slug>/, labels g1NN:), then run the item's Test, write summary.tex, tick it in that file only (never copy G1 items into checklist.md). G1-08/G1-09 are not proofs: do their Deliverable/Test. Round 1 > 15 issues or a FATAL on definitions → split the item and stop.
+- Proofs and formal statements (C-/GR-ids that need a proof): one folder `research/proofs/<C-id>_<slug>/` with `main.tex` (format: research/proofs/README.md). First read the C-id's checklist item, every D-/H-id it links (decisions.md, hypotheses.md) and every rule it names (abstraction_rules.md); pass them to /proof-writer as assumptions and definitions, naming those files in the prompt. /proof-writer with that target, then /proof-checker on the folder. New proofs follow README conventions P1–P4 (C-id-prefixed labels, shared research/proofs/macros.tex, every open item → C-id, quoted numbers → results JSON). Checked → write `summary.tex` (README "Feeding the paper"), then tick the C-id with the folder as evidence.
+- "Do GR-##" / "next GR item": read research/checklist.md §0 and the item, plus the files and ids it links; stop if an item it depends on is unticked (GR-08 waits for C-44). Section A items are edits to the formulation doc: propose the change to the user first. Proof items (GR-07–GR-09) follow the proof rule above with the GR-id as C-id (folder research/proofs/GR-##_<slug>/, labels grNN:); the checked G1 proofs (research/proofs/G1-*/summary.tex) are their main inputs. Round 1 > 15 issues or a FATAL on definitions → split the item and stop.
 - Codex reviewer budget (D-012; overrides ARIS skill defaults): Codex calls run at `model: gpt-6-astra`, `model_reasoning_effort: "medium"` (D-012 amendment 2026-11-19; never `ultra`/`max`), `sandbox: "read-only"`, `features: {"shell_tool": false}`, with all material pasted into the prompt (the full proof plus the exact excerpts of linked D-/H-/R- entries); the bridge also caps effort at xhigh and turns off Codex sub-agents. /proof-checker: round 1 = exactly 2 fresh `mcp__codex__codex` calls on the full proof with the same checklist, pass A focused on taxonomy Groups A+B (logic, measure theory, stochastic process), pass B on Groups C+D (model/parameter tracking, rules and counts, scope); merge their findings. Round 2 = exactly 1 fresh call covering the fix re-review and the Phase 3.5 check of FATAL/CRITICAL fixes, which is then not blind; record that in PROOF_AUDIT.md. Round 3 (blind) = 1 fresh call only if round 1 found a FATAL: the revised proof plus the original FATAL/CRITICAL issues, no fix notes, no round-2 output. Diff-only call = 1 fresh call if fixes landed after the last call: per fix, the issue, before/after excerpt and the full statements it touches. Max 5 calls per run (D-012 amendment). RENDER_HTML = false. Any other Codex call (more rounds, separate blind review, render gate, ultra calibration): ask the user first. Record the effort that actually ran (the result's `appliedCaps`) in the audit files.
 - Experiments: write one JSON per run to experiments/results/ (format: experiments/results/README.md), then `python scripts/make_results_tex.py`.
 - Writing paper/*.tex: read the relevant results JSON and STATUS.md. Numbers only via \res… macros from paper/results.tex; check with `python scripts/make_results_tex.py --lint-paper`. Theorems: only from `Status: checked` proofs. Main body from their `summary.tex`, appendix copied from `main.tex` with labels unchanged and a `% from … @ <commit>` line (research/proofs/README.md, "Writing the paper").
@@ -47,9 +48,9 @@ last_updated: "2026-11-20"
 - research/decisions.md: full rationale per D-id. research/hypotheses.md: H-ids + status.
 - research/log/YYYY-MM-DD.md: archive of every session entry.
 - research/related_work_matrix.md: papers × dimensions + gaps.
-- research/checklist_level1_general.md: plan G1-01–G1-09 for general Level 1 on Fig. 2-type models (sub-plan of C-44); one item per proof session.
-- research/checklist_level2.md: Level 2 onward checks (safe route, Level 3, rigorous route), split from checklist.md; start after Level 1 is done.
-- research/checklist.md: the to-do list (Level 1 only). Every open check, proof, computation and pending decision (C-##), grouped by phase, with done-when criteria.
+- research/checklist.md: the to-do list for the generalized formulation (GR-##, D-019), with done-when criteria.
+- research/archive/: frozen checklists of the Level 1 track (checklist_level1_fig2.md: C-01–C-44; checklist_level1_general.md: G1-01–G1-09 on class 𝔐_F2; checklist_level2.md: parked Level 2 onward, B-009).
+- docs/outputs/generalized_rules_formulation.tex: the formulation (document of record for the current focus). docs/outputs/: other user-requested reports.
 - research/proofs/: one folder per proof item (C-id): main.tex (file of record) + summary.tex (paper fragment, once checked) + /proof-checker audit files; macros.tex holds notation shared across proofs.
 - research/abstraction_rules.md: rule catalog R1–R7, R3b (level, route, ε, checks on Figs. 1–2). Add new rules in its template.
 - learning/: what the user understands. INDEX.md (how they learn, big picture, K-## concept table with levels 0–4, open confusions; ≤ 100 lines) → areas/<area>.md (one entry per K-id, current understanding only) + log.md (append-only). /learn-log writes it, /explain reads it.
@@ -72,7 +73,7 @@ last_updated: "2026-11-20"
 
 ## Compute Budget
 
-- Not yet stated. Current work is tabular/theory on small fragments (Fig. 2 exact: 324 states).
+- Not yet stated. Current work is theory plus small programs on small fragments (Fig. 2 exact: 324 states); a laptop is enough.
 <!-- ARIS:BEGIN -->
 ## ARIS Skill Scope
 ARIS skills installed in this project: 71 entries.

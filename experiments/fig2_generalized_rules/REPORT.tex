@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Experiment report: the generalized rules derived mechanically on Fig.~2}
+\author{}
+\date{2026-11-23}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\noindent\textbf{In short.} A program read the Fig.~2 model, written as BPMN+OPT annotations, and applied the procedure of \code{docs/outputs/generalized\_rules\_formulation.tex} (readers, $f_a$, coarsen, quotient) without any hand-made choice of abstraction. With exponential examination laws it reaches exactly $\varphi=(n_1,n_2,b_{o_1},b_{o_2})$ and the known counts (324 states, 291 reachable, 142 reachable decision states). With simpn's uniform laws it also keeps the clock of each busy oncologist, as it should. This shows that the rules can be \emph{derived} from the annotations by a fixed procedure; it does not show that they are exact (that comes from the checked proofs).
+
+\medskip
+\noindent\textbf{Files.} Plan: \code{PLAN.md}. Code: \code{model\_fig2.py}, \code{readers.py}, \code{abstraction.py}, \code{run\_fig2.py}, \code{tests/test\_fig2.py} (all in this folder). Results: \code{experiments/results/g\_rules\_fig2.json}.
+
+%------------------------------------------------------------
+\section{Goal}
+
+Run the generalized procedure on Fig.~2 by code:
+\begin{enumerate}[nosep]
+\item write Fig.~2 as BPMN+OPT annotations (types, attributes, readers as expressions);
+\item for every pair (reader $\rho$, attribute $a$), decide from the written expression how $\rho$ reads $a$ and compute the groups $f_{\rho,a}$;
+\item combine over readers ($f_a$, and $f_O$ for attribute sets) and choose the operation per attribute: drop, coarsen, quotient, or keep;
+\item apply the operations to a state and count the states before and after.
+\end{enumerate}
+\textbf{Success criterion}: the procedure, given only the annotations, reaches $\varphi$ of C-01 and the counts already recorded in \code{experiments/results/rq1\_state\_counts\_fig2.json} ($K=5$).
+
+%------------------------------------------------------------
+\section{Setup}
+
+\paragraph{Model source.} simpn, branch \code{bpmnopt}, commit \code{8776bf0}, file \code{er\_paper/models/fig2\_problem.json} (the commit every Fig.~2 result uses). What the code found there:
+\begin{itemize}[nosep]
+\item \textbf{Parsed from the JSON} (declarative data, checked against the JSON by a test): $\mathsf{ptime}$ of Examination (rules per oncologist and patient type, i.e.\ a table), the arrival law $\mathsf{iat}_E$ (exponential, mean 10), the type mix in $\mathsf{gen}_E$ (P1/P2, 1/2 each), the behaviours, $\mathsf{auth}$, and the two oncologists.
+\item \textbf{Written by hand} (simpn stores only a label; the meaning is in its Python code), following BPMN+OPT Def.~1 and Sect.~4: $\mathsf{Mom}$ (``an unassigned feasible pair exists''), $\mathsf{Con}$ (at most one resource per case and one case per resource), $\mathsf{Obj}$ (total cycle time, plus its accrual form $\int n(u)\,du$).
+\item \textbf{Added} as in Def.~1 of the formulation: $\mathit{loc}$ (split into $\mathit{loc.place}$ and $\mathit{loc.ptr}$), $\mathit{loc\_since}$, the source type $A_E=\{\mathit{id},\mathit{last},\mathit{count}\}$, and a synthetic patient attribute $\xi\in\{x_0,x_1\}$ that no annotation reads.
+\end{itemize}
+
+\paragraph{Two variants.}
+\begin{itemize}[nosep]
+\item \textbf{(E)} exponential examination laws with simpn's means, $(a+b)/2$ for each uniform $U(a,b)$. This is the version the formulation's walkthrough uses; the mean values are our choice, since the formulation names rates $\mu(o,k)$ without values.
+\item \textbf{(U)} simpn's uniform examination laws, as given.
+\end{itemize}
+
+\paragraph{Counting.} $K=5$ (queue cap), states reachable from the empty system, no postpone action (D-016). Counts reuse \code{scripts/count\_states\_fig2.py}; no second enumerator was written.
+
+%------------------------------------------------------------
+\section{Procedure}
+
+\paragraph{Step 1: model as expressions.} Each reader is an expression tree over $v_t(o,a)$ (\code{model\_fig2.py}). Each attribute gets its kind (Id, Ptr, Time, Val) from its domain.
+
+\paragraph{Step 2: how each reader reads each attribute.} For each reader $\rho$ and attribute $a$, the code walks $\rho$'s expression and classifies every place where $a$ occurs (\code{readers.py}):
+
+\begin{center}\small
+\begin{tabular}{@{}clp{6.2cm}@{}}
+\toprule
+Case & How $a$ occurs in $\rho$ & Groups $f_{\rho,a}$\\
+\midrule
+1 & not at all & one group, $\mathrm{Dom}(a)$\\
+2 & only in comparisons with constants ($a=c$, $a>c$) & the regions cut by those constants\\
+3 & as the index of a table (e.g.\ $\mathsf{ptime}$ per oncologist and type) & values whose table entries are equal\\
+4 & inside arithmetic or a general function & one group per value (keep everything)\\
+5 & Time attribute read through a duration law & one group if the law is memoryless (exponential); otherwise keep the clock\\
+\bottomrule
+\end{tabular}
+\end{center}
+Two further read modes appear on Fig.~2: \emph{naming} (an identifier used only to name an action, e.g.\ ``patient 7 to $o_2$'' in $\mathsf{Con}$) and \emph{through} (a pointer followed to an attribute of its target).
+
+For case 3 the code builds the table explicitly and compares its cells. It also checks indirect reads through $\mathsf{beh}$ (an attribute written from another one that some reader reads) and the time condition of Coarsen for Time attributes.
+
+\paragraph{Step 3: combine and choose the operation} (\code{abstraction.py}). $f_a$ is the combination over readers; $f_O$ is computed per type for attribute sets. The operation per attribute is: one group $\Rightarrow$ drop; several groups $\Rightarrow$ keep or coarsen to $f_a$; Id $\Rightarrow$ quotient, unless some reader tells the objects apart; Ptr read through its target $\Rightarrow$ replaced by the target's kept value ($b_o$).
+
+\paragraph{Step 4: apply.} The operations are applied in the walkthrough's order: (1) drop unread values (R1), (2) quotient identities (R2), (3) drop clocks (R3), (4) drop objective times (R4). The state is recorded after each step, and the counts are taken.
+
+\paragraph{Step 5: report and tests.} \code{run\_fig2.py} prints the tables below and writes the results JSON; \code{tests/test\_fig2.py} checks the expected outcomes (Section~\ref{sec:tests}).
+
+%------------------------------------------------------------
+\section{Results}
+
+\subsection{What the procedure decided, per attribute (variant E)}
+
+\begin{center}\small
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.1cm}llc@{}}
+\toprule
+Attribute & Kind & Read by (case) & Groups $f_a$ & Operation & Rule\\
+\midrule
+Patient.$\mathit{id}$ & Id & $\mathsf{Con}$ (naming) & -- & quotient & R2\\
+Patient.$\mathit{type}$ & Val & $\mathsf{ptime}$ (3, table) & $\{P1\}\,|\,\{P2\}$ & keep & --\\
+Patient.$\mathit{loc.place}$ & Val & $\mathsf{Mom}$, $\mathsf{Con}$ (2) & $\{\text{waiting}\}\,|\,\{\text{exec}\}$ & keep & --\\
+Patient.$\mathit{loc.ptr}$ & Ptr & none & one group & drop & R2\\
+Patient.$\mathit{start}$, $\mathit{complete}$ & Time & none (accrual $\mathsf{Obj}$) & one group & drop & R4\\
+Patient.$\mathit{loc\_since}$ & Time & none & one group & drop & R1\\
+Patient.$\xi$ & Val & none & one group & drop & R1\\
+\midrule
+Oncologist.$\mathit{id}$ & Id & $\mathsf{ptime}$ (3), $\mathsf{Con}$ (naming) & $\{o_1\}\,|\,\{o_2\}$ & keep identity & --\\
+Oncologist.$\mathit{name}$ & Val & none & one group & drop & R1\\
+Oncologist.$\mathit{loc.place}$ & Val & $\mathsf{beh}$, $\mathsf{Mom}$, $\mathsf{Con}$ (2) & $\{\text{idle}\}\,|\,\{\text{exec}\}$ & keep & --\\
+Oncologist.$\mathit{loc.ptr}$ & Ptr & $\mathsf{ptime}$ (through Patient.$\mathit{type}$) & -- & replace by target & R2\\
+Oncologist.$\mathit{loc\_since}$ & Time & $\mathsf{ptime}$ (5, exponential) & one group & drop & R3\\
+\midrule
+$A_E$.$\mathit{id}$ & Id & none & -- & quotient & R2\\
+$A_E$.$\mathit{last}$ & Time & $\mathsf{iat}_E$ (5, exponential) & one group & drop & R3\\
+$A_E$.$\mathit{count}$ & Val & $\mathsf{gen}_E$ (only to write ids) & one group & drop & R2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Of the 16 attributes, 9 are dropped, 2 quotiented, 1 pointer replaced, 3 kept and 1 identity kept; no clock is kept. No indirect read through $\mathsf{beh}$ was found. $A_E.\mathit{count}$ is read only to give new patients their identifiers, and these are quotiented away, so it is dropped too.
+
+\paragraph{Variant U differs in one attribute.} Oncologist.$\mathit{loc\_since}$ is read by a uniform law, which is not memoryless, so case 5 keeps the clock (one group per value). Everything else is the same: 8 dropped, 4 kept.
+
+\subsection{\texorpdfstring{The table behind case 3: $\mathsf{ptime}$ of Examination}{The table behind case 3: ptime of Examination}}
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{\qquad}cc@{}}
+\toprule
+& \multicolumn{2}{c}{(E) exponential, mean} & \multicolumn{2}{c}{(U) uniform}\\
+& P1 & P2 & P1 & P2\\
+\midrule
+$o_1$ & 3.0 & 4.0 & $U(2,4)$ & $U(3,5)$\\
+$o_2$ & 5.0 & 6.0 & $U(4,6)$ & $U(5,7)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All four cells differ, so $\mathit{type}$ keeps $\{P1\}\,|\,\{P2\}$ and the oncologists keep their identities ($\{o_1\}\,|\,\{o_2\}$). This is why $\varphi$ needs $b_o$: a busy oncologist's completion law depends on the type it serves.
+
+\paragraph{Attribute sets.} Checking the attribute sets jointly (Patient over $\mathit{type},\mathit{loc.place},\xi$; Oncologist over $\mathit{name},\mathit{loc.place}$) gives the same number of groups as per attribute (4 and 2): on Fig.~2 the attribute-set version merges nothing extra.
+
+\subsection{The walkthrough state, before and after}
+
+The running state of the formulation (patients $c_7$, $c_9$ waiting; $o_1$ serving $c_6$ since $t-1.3$; $o_2$ idle; last arrival the 9th, at $t-0.4$; actions ``$c_7\to o_2$'', ``$c_9\to o_2$''):
+\begin{itemize}[nosep]
+\item \textbf{after step 1}: $\xi$ and the oncologists' names are gone;
+\item \textbf{after step 2}: patients become a multiset of attribute sets, $o_1$'s pointer is replaced by the served patient's kept values, and the actions become ``a P1 patient to $o_2$'', ``a P2 patient to $o_2$'';
+\item \textbf{after step 3}: all clocks are gone (in U, the oncologists' $\mathit{loc\_since}$ stays);
+\item \textbf{after step 4}: $\mathit{start}$ and $\mathit{complete}$ are gone. What remains is one waiting P1, one waiting P2, $o_1$ busy with a P2, $o_2$ idle, i.e.\ $\varphi=(1,1,\mathrm{P2},\text{idle})$.
+\end{itemize}
+
+\subsection{\texorpdfstring{State counts ($K=5$)}{State counts (K = 5)}}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{all} & \multicolumn{2}{c}{reachable}\\
+State & states & decision & states & decision\\
+\midrule
+start with $\xi$, no clocks (new) & 11{,}333{,}325 & 4{,}079{,}988 & 10{,}879{,}997 & 3{,}626{,}660\\
+after step 1 (no $\xi$, no clocks) & 8{,}307 & 4{,}610 & 7{,}387 & 3{,}690\\
+after steps 2--4: $\varphi$ & 324 & 175 & 291 & 142\\
+paper's $\tilde s$ (not exact) & 144 & 105 & 111 & 72\\
+\bottomrule
+\end{tabular}
+\end{center}
+The rows from ``after step 1'' down equal \code{rq1\_state\_counts\_fig2.json} (the script asserts this and stops otherwise). Only the first row is new. From the start without clocks to $\varphi$ the reduction is about $25.6\times$ ($8{,}307\to324$). The map was also checked on one ground state per abstract state: its image is exactly $\varphi$'s state set, up to renaming.
+
+\paragraph{Variant U.} The discrete part is still $\varphi$, plus one continuous clock per busy oncologist. By the number of busy oncologists, $\varphi$'s 324 states split into 36 / 144 / 144 (0 / 1 / 2 busy); reachable: 3 / 144 / 144. So the state is continuous in 288 of the 291 reachable discrete states. This is where a phase-type or approximate rule (Level 2) would come in; it is out of scope here.
+
+\subsection{Tests}\label{sec:tests}
+
+All 14 tests in \code{tests/test\_fig2.py} pass (rerun on 2026-11-23 for this report):
+\begin{itemize}[nosep]
+\item every annotation parsed from simpn's JSON equals the JSON value, and variant E uses simpn's means;
+\item read cases: $\xi$ absent for every reader; $\mathit{type}$ in $\mathsf{ptime}$ is a table with two groups; $\mathit{loc.place}$ in $\mathsf{Mom}$ is case 2; $\mathit{start}$ is absent from the accrual $\mathsf{Obj}$; $\mathit{loc\_since}$ is case 5 (one group in E, kept in U); indirect reads are checked, not assumed;
+\item the walkthrough reaches $\varphi$; the derived map equals $\varphi$ on random ground states; the counts equal the RQ1 file;
+\item \textbf{negative tests}: if $\mathsf{ptime}$ gives P1 and P2 the same law, $\mathit{type}$ is dropped; if $o_1$ and $o_2$ get the same laws, the oncologists are pooled; a constructed example where the attribute set merges more than the grid is detected.
+\end{itemize}
+
+%------------------------------------------------------------
+\section{What this shows, and what it does not}
+
+\begin{itemize}
+\item \textbf{Shows}: given the annotations, a fixed procedure produces the same abstraction that was built by hand ($\varphi$, 324 / 291 / 142), and reacts correctly when the annotations change (negative tests, variant U).
+\item \textbf{Does not show exactness.} That $\varphi$ is exact comes from the checked proofs (C-01, C-03, C-05, G1-01 to G1-07). That the reading procedure is sound \emph{in general} (its groups are never coarser than the true $f_{\rho,a}$) is not proved; it has no C-id yet.
+\item \textbf{Hand-written parts.} $\mathsf{Mom}$, $\mathsf{Con}$ and $\mathsf{Obj}$ were written by hand from the paper, because simpn stores them as code. A different reading of them would change the result.
+\item \textbf{R4 depends on the objective's form.} $\mathit{start}$ is dropped because the procedure reads the accrual form $\int n(u)\,du$. The objective as written (total cycle time) reads $\mathit{start}$; the two are equal by BPMN+OPT Sect.~4.2.
+\item \textbf{Variant E's means are our choice}, not given by the formulation.
+\item \textbf{Scope}: one task, no AND gateways or loops (outside $\mathfrak M_{F2}$); groups are safe, not necessarily minimal.
+\end{itemize}
+
+%------------------------------------------------------------
+\section{How to reproduce}
+
+From the repository root, with a simpn checkout (branch \code{bpmnopt}, commit \code{8776bf0}) at \code{<simpn>}:
+\begin{verbatim}
+python experiments/fig2_generalized_rules/run_fig2.py --simpn <simpn>
+SIMPN_DIR=<simpn> python -m pytest experiments/fig2_generalized_rules/tests -q
+\end{verbatim}
+Add \code{--no-write} to print the report without rewriting \code{g\_rules\_fig2.json}.
+
+\end{document}

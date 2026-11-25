@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-11-24 (D-019).** Level 2 onward (safe route, Level 3, rigorous route) is parked (B-009). Active to-do list: research/checklist.md. IDs stay valid for citations.
+
 # CHECKLIST, Level 2 onward
 <!-- Level 2 (safe route: uniformization, Abel bounds, R5-R7 epsilons), Level 3 (Monte Carlo epsilon-hat) and the rigorous route.
 Split from research/checklist.md on 2026-11-19; same conventions (stable C-ids, never delete, tick [x] with date + evidence).

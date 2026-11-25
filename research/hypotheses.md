@@ -65,3 +65,13 @@ Added · Statement · Test (experiment + metric) · Supported if · Refuted if �
 - Status: open
 - Evidence: —
 - Links: D-005, B-005
+
+### H-007 · The read-form procedure is sound
+- Added: 2026-11-24
+- Statement: for every model in the class C-44 fixes, the abstraction the generalized procedure outputs (docs/outputs/generalized_rules_formulation.tex: coarsen each attribute to f_a, quotient Id types by f_O, handle pointers by how they are read) is an exact abstraction of the ground SMDP in the C-42 sense.
+- Test: proof, first on 𝔐_F2 (GR-07: the output equals G1-05's φ), then on the C-44 class (GR-08); mechanical check on models (GR-10 Fig. 2 done, GR-12 Fig. 1).
+- Supported if: GR-07 and GR-08 are checked.
+- Refuted if: a model in the class where a read form's grouping merges states with different joint laws of (next abstract state, τ, reward).
+- Status: open. Fig. 2 (variant E): the procedure's output equals φ of C-01 (experiments/results/g_rules_fig2.json); that shows derivability only.
+- Evidence: experiments/results/g_rules_fig2.json
+- Links: D-019, GR-07, GR-08, GR-09, C-42, C-44
