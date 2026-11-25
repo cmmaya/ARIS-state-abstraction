@@ -3,9 +3,12 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{enumitem}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{definition}{Definition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 
@@ -32,6 +35,14 @@ A BPMN+OPT process (Dijkman, Senderovich, Rinderle-Ma, Def.~1) is a tuple
 \[
 \mathcal M=(\mathcal T,\mathcal E,\mathcal G,\mathcal F,\mathcal C,\mathcal R,\mathsf{auth},\mathcal X,\mathsf{Obj},\mathsf{Con},\mathsf{Mom}).
 \]
+
+\paragraph{Running example.} We use Fig.~2 of BPMN+OPT throughout (Figure~\ref{fig:running}). Patients arrive with exponential interarrival times of mean 10, each of type P1 or P2 (probability $1/2$ each). A waiting patient is examined by one of two oncologists, $o_1$ or $o_2$; the examination time depends on the oncologist and on the patient's type. Whenever a patient waits and an oncologist is idle, a decision assigns one to the other. The objective is the patients' flow time.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/fig2_bpmnopt.png}
+\caption{Running example: Fig.~2 of BPMN+OPT (Dijkman, Senderovich, Rinderle-Ma).}\label{fig:running}
+\end{figure}
 
 %------------------------------------------------------------
 \section{The induced SMDP}
@@ -87,10 +98,11 @@ Let $\mathcal O^{+}=\mathcal C\cup\mathcal R\cup\{A_E\mid E\in\mathcal E\}$ be t
 \[
 y_t=(\Oplus,\ t),
 \]
-where $\Oplus$ is the set of objects existing at $t$ (cases, resources and sources), and $\mathbb T$ is the time domain. For an object $o$ of type $O\in\mathcal O^{+}$, $v_t(o,a)\in\Dom(a)$ is the value of attribute $a\in O$ of $o$ at time $t$, and $v_t(o)=\{(a,v_t(o,a))\mid a\in O\}$ is the emph{attribute set} of $o$.
+where $\Oplus$ is the set of objects existing at $t$ (cases, resources and sources), and $\mathbb T$ is the time domain. For an object $o$ of type $O\in\mathcal O^{+}$, $v_t(o,a)\in\Dom(a)$ is the value of attribute $a\in O$ of $o$ at time $t$, and $v_t(o)=\{(a,v_t(o,a))\mid a\in O\}$ is the \emph{attribute set} of $o$.
 \end{definition}
 
-\paragraph{Example (Fig.~2).} Patient $c_7$ waits, oncologist $o_1$ has been serving $c_6$ for 1.3 time units, $o_2$ is idle, and the last arrival, the 9th, was 0.4 time units ago. Then $\Oplus=\{c_7,o_1,o_2,A\}$, and the event calendar
+\begin{example}[Observable state on Fig.~2]\label{ex:state}
+Patient $c_7$ waits, oncologist $o_1$ has been serving $c_6$ for 1.3 time units, $o_2$ is idle, and the last arrival, the 9th, was 0.4 time units ago. Then $\Oplus=\{c_7,o_1,o_2,A\}$, and the event calendar
 \[
 \mathcal Q_t=\{(\text{completion of }c_6,\ t+1.7),\ (\text{arrival},\ t+2.1)\}
 \]
@@ -99,6 +111,7 @@ is replaced by
 v_t(o_1,\mathit{loc})=(\text{exec},c_6),\quad v_t(o_1,\mathit{loc\_since})=t-1.3,\quad v_t(A,\mathit{last})=t-0.4,\quad v_t(A,\mathit{count})=9:
 \]
 $\mathcal Q_t$ says what will happen, $y_t$ what has happened.
+\end{example}
 
 %------------------------------------------------------------
 \section{Kinds of attribute}\label{sec:kinds}
@@ -128,46 +141,65 @@ The annotations of $\mathcal M$ are computed from the observable state $y_t$. Th
 \end{itemize}
 The decision variables $\mathcal X$ are neither: they are inputs that $\mathsf{Con}$, $\mathsf{Obj}$ and $\mathsf{Mom}$ read. Two state changes that are not annotations behave like writers: a decision, which starts the chosen tasks, and the passing of time, which moves every elapsed time.
 
-Each observer and writer is an expression over object attributes. For example, on Fig.~2,
+Each observer and writer is an expression over object attributes (Example~\ref{ex:obswri}).
+
+\begin{example}[An observer and a writer on Fig.~2]\label{ex:obswri}
+\leavevmode
+\begin{itemize}[nosep]
+\item the \emph{observer} $\mathsf{Mom}$ says that a decision is due when some patient waits and some oncologist is idle,
 \[
-\mathsf{Mom}:\quad \exists c,r:\ v_t(c,\mathit{loc})=(\text{waiting},\text{Examination})\ \wedge\ v_t(r,\mathit{loc})=\idle .
+\mathsf{Mom}:\quad \exists c,r:\ v_t(c,\mathit{loc})=(\text{waiting},\text{Examination})\ \wedge\ v_t(r,\mathit{loc})=\idle ;
 \]
-The \emph{output} of an observer $\rho$ in a state $y_t$, written $[\![\rho]\!]_{y_t}$, is the value of its expression when every attribute takes its value in $y_t$: a truth value for $\mathsf{cond}$, $\mathsf{Mom}$, $\mathsf{Con}$ and $\mathsf{auth}$; for $\mathsf{ptime}$ and $\mathsf{iat}$, the law of the remaining time given the elapsed time; a cost for $\mathsf{Obj}$; for observers with arguments, one such value for each choice of arguments. The output of a writer $w$, written $w(y_t)$, is the state after its update.
+it returns true or false and changes nothing;
+\item the \emph{writer} $\mathsf{gen}_E$ creates a new patient $c$ at an arrival and updates the source $A$,
+\[
+\mathsf{gen}_E:\quad
+\begin{aligned}[t]
+&v(c,\mathit{id}):=v_t(A,\mathit{count})+1,\quad v(c,\mathit{type})\sim\{\mathrm{P1},\mathrm{P2}\},\quad v(c,\mathit{loc}):=\text{waiting},\\
+&v(A,\mathit{count}):=v_t(A,\mathit{count})+1 .
+\end{aligned}
+\]
+\end{itemize}
+\end{example}
+
+The \emph{output} of an observer $\rho$ in a state $y_t$, written $\rho(y_t)$, is the value of its expression when every attribute takes its value in $y_t$: a truth value for $\mathsf{cond}$, $\mathsf{Mom}$, $\mathsf{Con}$ and $\mathsf{auth}$; for $\mathsf{ptime}$ and $\mathsf{iat}$, the law of the remaining time given the elapsed time; a cost for $\mathsf{Obj}$; for observers with arguments, one such value for each choice of arguments. The output of a writer $w$, written $w(y_t)$, is likewise the value of its expression: the values it writes ($\mathsf{beh}$: the new attribute values; $\mathsf{gen}_E$: the attributes of the new object). Writing them gives the state right after the update, $y_t^{+}$.
 
 An observer only needs to tell apart the values of an attribute that change its output. A writer needs its result to be told apart only up to what is kept.
 
-\begin{definition}[What the annotations need]\label{def:readers}
-Let $a$ be an attribute and $v,v'\in\Dom(a)$. Take a state $y_t$ and an object $o$ with $v_t(o,a)=v$, and let $y'_t$ be the same state except that $v_t(o,a)=v'$.
+\begin{definition}[What an annotation needs]\label{def:readers}
+Fix an object $o$ and an attribute $a$. For a value $v\in\Dom(a)$, write $y_t[v]$ for a state in which $v_t(o,a)=v$, and $y_t[v']$ for the same state with $v$ replaced by $v'$.
 \begin{enumerate}[label=(\roman*),nosep]
-\item \emph{Observers.} The values $v$ and $v'$ are \emph{equivalent} for an observer $\rho$ if $[\![\rho]\!]_{y'_t}=[\![\rho]\!]_{y_t}$ for every such state $y_t$ and object $o$. We write $f_{\rho,a}(v)$ for the group of values equivalent to $v$.
-\item \emph{Writers.} A grouping $f$, one partition $f_a$ of $\Dom(a)$ for each attribute $a$, is \emph{stable} under a writer $w$ if, whenever $v$ and $v'$ are in the same group of $f_a$, the states $w(y_t)$ and $w(y'_t)$ differ only by values that are in the same groups of $f$.
-\end{enumerate}
-The grouping that must be kept, $f$, is the coarsest grouping that is stable under every writer and in which two values share a group of $f_a$ only if no observer separates them, i.e.\ $f_a$ is finer than
+\item \emph{Observers.} Values in the same group $f_{\rho,a}(v)$ are indistinguishable for $\rho$: $\rho(y_t[v])=\rho(y_t[v'])$ in every state and for every object $o$. Combining all observers, $v$ and $v'$ share a group only if every observer puts them together:
 \[
-f^{\mathsf{Obs}}_a=\bigvee_{\rho\in\mathsf{Obs}} f_{\rho,a}.
+\hat f_a(v)=\bigcap_{\rho} f_{\rho,a}(v).
 \]
+\end{enumerate}
+A \emph{grouping} $f$ is a partition $f_a$ of $\Dom(a)$ for every attribute $a$; $f(y_t)$ replaces every value $v_t(o,a)$ by its group $f_a(v_t(o,a))$.
+\begin{enumerate}[label=(\roman*),nosep,resume]
+\item \emph{Writers.} A writer $w$ needs grouped values to stay grouped after its update:
+\[
+f(y_t[v]^{+})=f(y_t[v']^{+})\quad\text{whenever } f_a(v)=f_a(v').
+\]
+\end{enumerate}
+A grouping that is finer than $\hat f$ and meets (ii) for every writer carries all the information the annotations need. We keep the coarsest one, $f$: the \emph{minimum information} the annotations need.
 \end{definition}
 
-\noindent The coarsest such grouping exists. Start from $f^{\mathsf{Obs}}$; whenever a writer sends two values of one group to results in different groups, split that group; repeat until nothing changes. Every grouping with the two properties is finer than each intermediate result, so the final one is the coarsest. On finite domains this stops. For instance, if $\mathsf{beh}$ writes $b:=a$, then $a$ keeps every distinction that $b$ keeps.
-
-\noindent For example:
+\begin{example}[Groupings]\label{ex:groupings}
+\leavevmode
 \begin{itemize}[nosep]
 \item Suppose $\mathit{age}$ has values A, B, C, and $\mathsf{ptime}$ gives the same law to A and B but a different one to C. Then $\mathsf{ptime}$ only sees the groups $\{\mathrm A,\mathrm B\}$ and $\{\mathrm C\}$:
 \[
 f_{\mathsf{ptime},\mathit{age}}(\mathrm A)=f_{\mathsf{ptime},\mathit{age}}(\mathrm B)=\{\mathrm A,\mathrm B\},\qquad f_{\mathsf{ptime},\mathit{age}}(\mathrm C)=\{\mathrm C\}.
 \]
 \item If $\rho$ does not use $a$ at all, all values of $a$ are equivalent, so $f_{\rho,a}(v)=\Dom(a)$ for every $v$: there is a single group, and $\rho$ sees nothing. On Fig.~2 this holds for $\xi$ and every observer; no writer uses $\xi$ either, so $f_\xi$ has a single group.
+\item If $\mathsf{beh}$ writes $b:=a$, then $a$ keeps every distinction that $b$ keeps, even if no observer uses $a$: two values of $a$ in one group would be written into different groups of $b$.
 \end{itemize}
+\end{example}
 
-\subsection*{Per attribute vs.\ per attribute set}
+\paragraph{Attributes read together.} An observer may read several attributes of an object together, so that what it needs from one attribute depends on the values of the others. Then we apply Definition~\ref{def:readers} to the combination of the object's values instead of to each value alone: two combinations share a group if no observer separates them and every writer keeps them grouped. The object's group is the group of its combination, and the quotient counts objects per such group. Per attribute, the groups are the cells of a grid; per combination, they can be fewer (Example~\ref{ex:together}).
 
-Some observers depend on a \emph{combination} of an object's attribute values that no single attribute shows. The same idea then applies to a whole attribute set: for a type $O\in\mathcal O^{+}$, a possible attribute set is
-\[
-v_{\mathrm{set}}=\{(a,v_a)\mid a\in O\},\qquad v_a\in\Dom(a),
-\]
-and two attribute sets $v_{\mathrm{set}},v'_{\mathrm{set}}$ are equivalent for $\rho$ if replacing an object's attribute set $v_t(o)=v_{\mathrm{set}}$ by $v'_{\mathrm{set}}$ never changes $[\![\rho]\!]_{y_t}$, exactly as in Definition~\ref{def:readers}. The same holds for any subset of $O$'s attributes. We write $f_{\rho,O}(v_{\mathrm{set}})$ for the group of attribute sets equivalent to $v_{\mathrm{set}}$, and $f^{\mathsf{Obs}}_O=\bigvee_{\rho\in\mathsf{Obs}} f_{\rho,O}$ for the combination over all observers; $f_O$ is the coarsest grouping finer than it and stable under the writers, as in Definition~\ref{def:readers}. Per attribute, each attribute is split the same way whatever the values of the others, so the groups are the cells of a grid. Per attribute set, how one attribute is split may depend on the others: in the example below, P1 and P2 are kept apart when the priority is low but merged when it is high. So $f_O$ never has more groups than the grid, and can have fewer. Annotations that combine several objects are handled by the quotient (Definition~\ref{def:quotient}).
-
-\paragraph{Example.} A patient has $\mathit{type}\in\{\mathrm{P1},\mathrm{P2}\}$ and $\mathit{priority}\in\{\mathrm{low},\mathrm{high}\}$, and $\mathsf{ptime}$ is the only observer that uses them:
+\begin{example}[Attributes read together]\label{ex:together}
+A patient has $\mathit{type}\in\{\mathrm{P1},\mathrm{P2}\}$ and $\mathit{priority}\in\{\mathrm{low},\mathrm{high}\}$, and $\mathsf{ptime}$ gives these laws:
 \begin{center}\small
 \begin{tabular}{@{}lcc@{}}
 \toprule
@@ -178,18 +210,14 @@ P2 & $L_2$ & $L_3$\\
 \bottomrule
 \end{tabular}
 \end{center}
-\begin{itemize}[nosep]
-\item Per attribute: $\mathit{type}$ is needed (P1 and P2 differ when the priority is low) and $\mathit{priority}$ is needed (low and high differ for P1). All 4 combinations are kept.
-\item Per attribute set: (P1, high) and (P2, high) receive the same law, so they merge. Three groups remain: $\{(\mathrm{P1},\mathrm{low})\}$, $\{(\mathrm{P2},\mathrm{low})\}$, $\{(\mathrm{P1},\mathrm{high}),(\mathrm{P2},\mathrm{high})\}$.
-\end{itemize}
-
-\paragraph{Cost.} For finite domains, the number of combinations is the product of the domain sizes, over one object's attributes only (not over the whole state). For numeric attributes (times, measurements) the groups must be read symbolically from the conditions, e.g.\ the region $\mathit{priority}=\mathrm{high}$. Comparisons of attributes of two different objects go through pointers and are handled by the quotient (Definition~\ref{def:quotient}), not by $f_O$.
+Per attribute, $\mathit{type}$ and $\mathit{priority}$ are both needed, so all 4 combinations are kept. Per combination, (P1, high) and (P2, high) get the same law and merge, leaving 3 groups. On Fig.~2 the two ways give the same groups.
+\end{example}
 
 %------------------------------------------------------------
 \section{The two operations}\label{sec:ops}
 
 \begin{definition}[Coarsen]\label{def:coarsen}
-\emph{Coarsening} an attribute $a$ replaces each value $v_t(o,a)$ by its group $f_a(v_t(o,a))$. \emph{Coarsening an attribute set} replaces $v_t(o)$ by $f_O(v_t(o))$.
+\emph{Coarsening} an attribute $a$ replaces each value $v_t(o,a)$ by its group $f_a(v_t(o,a))$.
 \end{definition}
 
 \noindent Id attributes are not coarsened but quotiented (Definition~\ref{def:quotient}).
@@ -222,7 +250,7 @@ On the class $\mathfrak M_{F2}$ these hold and the statement is proved (G1-01, G
 \end{itemize}
 
 \begin{definition}[Quotient]\label{def:quotient}
-\emph{Quotienting} a type $O$ forgets $\mathit{id}$ and replaces the objects of $O$ by the number of objects in each group of $f_O$.
+\emph{Quotienting} a type $O$ forgets $\mathit{id}$ and replaces the objects of $O$ by the number of objects with each list of groups $\big(f_a(v_t(o,a))\big)_{a\in O}$.
 \end{definition}
 
 \noindent Other objects may point into $O$ (attributes of kind Ptr). Once identifiers are forgotten, each pointer is handled according to how it is read:
@@ -232,13 +260,15 @@ On the class $\mathfrak M_{F2}$ these hold and the statement is proved (G1-01, G
 \item \textbf{read by equality}: observers only ask whether two pointers name the same object, so only that pattern is kept: which pointers are equal and which are not, under new, arbitrary names.
 \end{enumerate}
 
-\paragraph{Example (R2 on Fig.~2).} Patients are quotiented by $\mathit{type}$, giving the counts $n_1,n_2$. Each oncologist's pointer $\mathit{loc.ptr}$ is read through the served patient's $\mathit{type}$ (case~2), giving $b_o\in\{\idle,\mathrm{P1},\mathrm{P2}\}$. Actions name objects by identifier too (the decision variables $\mathcal X$), so they are relabelled in the same way, by a state-dependent map $g_y$: the action ``patient $c_7$ to $o_2$'' becomes ``a P1 patient to $o_2$''.
+\begin{example}[Quotient on Fig.~2]\label{ex:quotient}
+Patients are quotiented: their identifiers are forgotten, and a waiting patient counts only through its type, giving $n_1$ and $n_2$, the numbers of waiting P1 and P2 patients. An oncologist's pointer $\mathit{loc.ptr}$ names the patient it serves, and $\mathsf{ptime}$ reads it only through that patient's type (case~2). So it is replaced by that type, and each oncologist $o$ keeps $b_o\in\{\idle,\mathrm{P1},\mathrm{P2}\}$: idle, or examining a P1 or a P2 patient. Actions name patients by identifier too (the decision variables $\mathcal X$), so they are relabelled by $g_y$: if $c_7$ is of type P1, the action ``patient $c_7$ to $o_2$'' becomes ``a P1 patient to $o_2$''.
+\end{example}
 
 \begin{remark}[Writers that create objects]
 $\mathsf{gen}_E$ creates a patient with identifier $\mathit{count}+1$ and increments $\mathit{count}$. No observer uses $\mathit{count}$, but a writer does: two values of $\mathit{count}$ give different new identifiers. Once patients are quotiented, identifiers are forgotten, so the new patient is just one more in its group, and the two results fall in the same group: $\mathit{count}$ can be dropped. If patients kept their identifiers, $\mathit{count}$ would have to be kept too.
 \end{remark}
 
-\paragraph{Why quotienting is exact (sketch).} Take two objects of $O$ in the same group of $f_O$ and swap their identifiers everywhere: in the state, in the pointers to them, and in the actions. No observer output changes, because observers see only groups and $\mathsf{Con}$ uses identifiers only to name actions; and swapping before or after a writer's update gives the same result. So the swap is a \emph{symmetry} of the SMDP: it maps states to states and actions to actions and keeps every law and reward. Forgetting identifiers identifies the states that differ by such swaps and relabels the actions by $g_y$. This is an SMDP homomorphism (Ravindran and Barto, 2003, Section~3): a map of states, with a state-dependent map of actions, under which the abstract laws are well defined. It is exactness as above, with $g_y$ in place of the identity, under the same assumptions (A1)--(A3). Proved for Fig.~2 (C-05) and on $\mathfrak M_{F2}$ (G1-03); in general it is GR-17.
+\paragraph{Why quotienting is exact (sketch).} Take two objects of $O$ whose attributes are in the same groups and swap their identifiers everywhere: in the state, in the pointers to them, and in the actions. No observer output changes, because observers see only groups and $\mathsf{Con}$ uses identifiers only to name actions; and swapping before or after a writer's update gives the same result. So the swap is a \emph{symmetry} of the SMDP: it maps states to states and actions to actions and keeps every law and reward. Forgetting identifiers identifies the states that differ by such swaps and relabels the actions by $g_y$. This is an SMDP homomorphism (Ravindran and Barto, 2003, Section~3): a map of states, with a state-dependent map of actions, under which the abstract laws are well defined. It is exactness as above, with $g_y$ in place of the identity, under the same assumptions (A1)--(A3). Proved for Fig.~2 (C-05) and on $\mathfrak M_{F2}$ (G1-03); in general it is GR-17.
 
 %------------------------------------------------------------
 \section{The procedure}\label{sec:rules}
@@ -250,14 +280,14 @@ Definition~\ref{def:readers} says what must be kept, $f_a$, but not how to find 
 \begin{enumerate}
 \item \textbf{Kinds.} Split $\mathit{loc}$ into $(\mathit{loc.place},\mathit{loc.ptr})$ and give every attribute its kind (Definition~\ref{def:kinds}).
 \item \textbf{Read forms.} For every observer $\rho$ and attribute $a$, classify each occurrence of $a$ in $\rho$ into a read form (table below). Each form gives a grouping of $\Dom(a)$ that is safe: values it puts together are equivalent for $\rho$. It may keep apart values that are equivalent.
-\item \textbf{Combine the observers.} $f^{\mathsf{Obs}}_a=\bigvee_\rho f_{\rho,a}$: two values share a group if no observer separates them. If an observer combines several attributes of one object, use $f^{\mathsf{Obs}}_O$ instead (Section~\ref{sec:readers}).
+\item \textbf{Combine the observers.} $\hat f_a(v)=\bigcap_\rho f_{\rho,a}(v)$: two values share a group only if every observer puts them together.
 \item \textbf{Split for the writers.} If a writer ($\mathsf{beh}$, $\mathsf{gen}$) sends two values of one group to results in different groups, for instance because it writes $b$ from $a$ and $b$ keeps a distinction, split that group. Repeat until no group splits; the result is $f_a$ (Definition~\ref{def:readers}(ii)).
 \item \textbf{Apply the operation of the kind.}
 \begin{itemize}[nosep]
 \item Val: coarsen to $f_a$; drop if $f_a$ has one group (R1).
 \item Time: the same, provided the groups evolve on their own (Remark in Section~\ref{sec:ops}). A memoryless law gives one group (R3); $\mathit{start}$ is unread when $\mathsf{Obj}$ is in accrual form (R4).
 \item Ptr: drop it, replace it by the target's kept values, or keep its equality pattern, according to how it is read (Section~\ref{sec:ops}).
-\item Id: quotient $O$ by the groups of $f_O$ and relabel the actions by $g_y$ (R2). If an observer separates the objects of $O$, they keep their identifiers.
+\item Id: quotient $O$ by the groups of its attributes and relabel the actions by $g_y$ (R2). If an observer separates the objects of $O$, they keep their identifiers.
 \end{itemize}
 \end{enumerate}
 
@@ -314,7 +344,7 @@ $\mathit{count}$ & Val & $\mathsf{gen}_E$, only to write new patient ids & one g
 \end{tabular}
 \end{center}
 
-\noindent In step 4, $\mathsf{beh}$ needs no distinction beyond the observers'; $\mathit{count}$ is used only by the writer $\mathsf{gen}_E$ and is dropped because the only attribute written from it, the patient $\mathit{id}$, is quotiented (Remark in Section~\ref{sec:ops}). Per attribute set, $f_O$ gives the same groups as the grid (4 for patients, 2 for oncologists), so $f_a$ is enough here.
+\noindent In step 4, $\mathsf{beh}$ needs no distinction beyond the observers'; $\mathit{count}$ is used only by the writer $\mathsf{gen}_E$ and is dropped because the only attribute written from it, the patient $\mathit{id}$, is quotiented (Remark in Section~\ref{sec:ops}).
 
 \paragraph{Result.} Patients become the counts $n_k$ of waiting patients of type $k$; the oncologists keep their identities, because $\mathsf{ptime}$ separates them, and each one's $\mathit{loc.place}$ and replaced pointer give $b_o\in\{\idle,\mathrm{P1},\mathrm{P2}\}$. An action becomes a pair (type $k$, oncologist $o$), feasible when $n_k\ge1$ and $b_o=\idle$. The running state ($c_7$ of type P1 and $c_9$ of type P2 waiting, $o_1$ serving the P2 patient $c_6$, $o_2$ idle) maps to $(1,1,\mathrm{P2},\idle)$, and its actions ``$c_7$ to $o_2$'', ``$c_9$ to $o_2$'' to ``P1 to $o_2$'', ``P2 to $o_2$''. This is $\varphi$.
 
@@ -338,7 +368,7 @@ start & -- & 11{,}333{,}325 (4{,}079{,}988) & 10{,}879{,}997 (3{,}626{,}660) & a
 
 \noindent Steps 1--2 shrink the discrete part from 8{,}307 states (without the test attribute $\xi$) to 324, about 26 times fewer; steps 3--4 remove every continuous coordinate, so the state becomes finite. All four steps are exact. The paper's $\tilde s$ is smaller but not exact: it cannot tell whether a busy oncologist serves a P1 or a P2 patient, which have different service rates (C-33). Sources: \texttt{g\_rules\_fig2.json}, \texttt{rq1\_state\_counts\_fig2.json}.
 
-\paragraph{Variant (U) and negative tests.} In (U) the oncologists' $\mathit{loc\_since}$ is kept, because the uniform law is not memoryless: the state is $\varphi$ plus one clock per busy oncologist, present in 288 of the 291 reachable states. The outcome follows the annotations: if $\mathsf{ptime}$ gives P1 and P2 the same law, $\mathit{type}$ is dropped; if $o_1$ and $o_2$ have the same laws, the oncologists are pooled; and a constructed case where $f_O$ merges more than the grid is detected.
+\paragraph{Variant (U) and negative tests.} In (U) the oncologists' $\mathit{loc\_since}$ is kept, because the uniform law is not memoryless: the state is $\varphi$ plus one clock per busy oncologist, present in 288 of the 291 reachable states. The outcome follows the annotations: if $\mathsf{ptime}$ gives P1 and P2 the same law, $\mathit{type}$ is dropped; if $o_1$ and $o_2$ have the same laws, the oncologists are pooled; and a constructed case where grouping whole attribute sets merges more than the $f_a$ is detected.
 
 \paragraph{Scope.} The experiment shows that $\varphi$ is \emph{derived} from the annotations by a fixed procedure. Exactness comes from the checked proofs (C-01, C-03, C-05, G1-01 to G1-07); that the procedure always returns what they cover is GR-07. The groupings are safe but not necessarily the coarsest (GR-09). $\mathsf{Mom}$, $\mathsf{Con}$, $\mathsf{Obj}$ are written by hand (GR-11), and R4 relies on the accrual form of $\mathsf{Obj}$. The cap $K=5$ is a Level~2 step whose loss is not bounded yet.
 

@@ -267,3 +267,13 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   - GR-07 becomes an optional sanity check; GR-08 replaced as a route by GR-15–GR-17.
   - C-44 becomes "which models meet GR-15's assumptions"; still to confirm with Arik.
 - Links: D-019, D-013, D-018, C-42, C-44, GR-03, GR-04, GR-05, GR-07, GR-08, GR-13–GR-17, G1-01, G1-03, G1-05, C-05
+
+### D-021 · Def. 3 as minimum information
+- Date: 2026-11-24
+- Context: Def. 3 of the formulation doc called a grouping that every writer keeps grouped "stable"; the user asked "stable with respect to what?" and proposed reading the definition as the minimum information the annotations need.
+- Decision (user, 2026-11-24): frame Def. 3 as minimizing information. Observers decide what the abstract state must show now (f̂), writers what it must keep to show it after every update (condition (ii)). The kept grouping f, the coarsest grouping finer than f̂ that meets (ii) for every writer, is *the minimum information the annotations need*; the abstract state f(y_t) carries exactly that. The word "stable" is no longer used in the doc.
+- Scope of "minimum": minimum among groupings that meet Def. 3's conditions (per-attribute or per-attribute-set reading of the annotations). It is not a claim that f is the coarsest exact abstraction of the model: that is GR-09, and Reads(M) is sufficient, not necessary (g102:prop:incomplete).
+- Why: one principle explains observers, writers and the procedure ("keep a distinction only if an annotation needs it"); reads better than "stable"; matches the paper narrative.
+- Alternatives: keep "stable under every writer" (fixpoint language).
+- Consequences: doc §6 (Def. 3 closing sentence and the paragraph after it, per-attribute-set paragraph) reworded; the paper's claim must keep the scope above.
+- Links: D-019, D-020, GR-09, GR-14, GR-16
