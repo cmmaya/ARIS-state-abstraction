@@ -1,6 +1,6 @@
 # Research Brief: Annotation-Derived State Abstraction for BPMN+OPT
 
-> Updated 2026-11-24 (D-019: focus on the generalized rules formulation). Original source: literature/notes_2026-11-05_state_abstraction_context.pdf (proposal 2026-10-24 + validation). Document of record for the current focus: docs/outputs/generalized_rules_formulation.tex. To-do list: research/checklist.md. Keep this brief under ~6k chars (it feeds query_pack.md).
+> Updated 2026-11-24 (D-019: focus on the generalized rules formulation). Original source: literature/notes_2026-11-05_state_abstraction_context.pdf (proposal 2026-10-24 + validation). Document of record for the current focus: paper/generalized_rules_formulation.tex. To-do list: research/checklist.md. Keep this brief under ~6k chars (it feeds query_pack.md).
 
 ## Problem Statement
 BPMN+OPT (paper:dijkman2026_bpmnopt_conceptual_modeling) adds an optimization layer to BPMN: case/resource attributes, stochastic durations, decision moments, decision variables, constraints and objectives. Its execution semantics is an SMDP whose state holds every object with its attributes and the event calendar Q_t. The paper solves its Fig. 2 fragment (P1/P2 patients, exp(10) arrivals, two oncologists) with the hand-made abstraction (n_P1, n_P2, I) and never states what it preserves; it is in fact not exact (C-33).
@@ -8,7 +8,7 @@ BPMN+OPT (paper:dijkman2026_bpmnopt_conceptual_modeling) adds an optimization la
 Li, Walsh & Littman (2006) and Abel et al. (2016) say what an exact or ε-approximate abstraction is, but assume φ is given. Our contribution is the derivation: checks on the model's annotations decide which state information can be dropped, with a stated guarantee.
 
 ## What I'm Looking For
-**Current focus (D-019): one formulation of the rules for any BPMN+OPT model** (docs/outputs/generalized_rules_formulation.tex):
+**Current focus (D-019): one formulation of the rules for any BPMN+OPT model** (paper/generalized_rules_formulation.tex):
 - Observable state y_t: objects with attributes, plus `loc_since` per object and a source type A_E (last arrival, count). Times of past events replace the event calendar, whose residual times are latent (D-013).
 - Each attribute has a kind (Id, Ptr, Time, Val), which picks the operation. Each annotation is a reader; f_{ρ,a} groups the values of a that ρ cannot tell apart, and f_a joins them over readers (or f_O over whole attribute sets).
 - Two operations: coarsen a to f_a (one group = drop; Time attributes only if groups evolve on their own), and quotient an Id type into counts, with pointers dropped, replaced by the target's kept values, or kept as an equality pattern; actions are relabelled.

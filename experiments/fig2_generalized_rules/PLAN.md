@@ -1,6 +1,6 @@
 # Experiment plan: generalized rules on Fig. 2 (simpn)
 
-Written 2026-11-23. Source of the method: `docs/outputs/generalized_rules_formulation.tex`
+Written 2026-11-23. Source of the method: `paper/generalized_rules_formulation.tex`
 (observable state Def. 1, readers Def. 3 + attribute sets, Coarsen Def. 5, Quotient Def. 6, Fig. 2 walkthrough).
 
 ## Goal

@@ -1,6 +1,6 @@
 """Combine the reads over readers, choose the operation per attribute, and apply the steps (PLAN Step 3).
 
-Formulation (docs/outputs/generalized_rules_formulation.tex): f_a = V_rho f_{rho,a} (Def. 3), indirect reads
+Formulation (paper/generalized_rules_formulation.tex): f_a = V_rho f_{rho,a} (Def. 3), indirect reads
 as a fixpoint through beh (remark after Def. 3), Coarsen (Def. 5) with the time condition, Quotient (Def. 6).
 
 Operation per attribute (PLAN Step 3):

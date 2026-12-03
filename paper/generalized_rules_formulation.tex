@@ -156,11 +156,11 @@ A domain may also contain $\bot$, meaning \emph{not assigned}; this does not cha
 
 Two things evaluate the observable state $y_t$ and update it: the annotations of $\mathcal M$, which are expressions over object attributes written for each model, and the execution semantics of BPMN+OPT (Def.~2), which moves the process forward in the same way for every model. Each of them is of one of two sorts:
 \begin{itemize}[nosep]
-\item an \emph{observer} $\rho$ returns a value and leaves the state unchanged:
+\item an \emph{observer} is a function \chg{on $\mathcal Y$: it maps a state $y$ to a value $\rho(y)$ and leaves the state unchanged. The value is a truth value, $\rho:\mathcal Y\to\{\mathsf{true},\mathsf{false}\}$, for $\mathsf{cond}$, $\mathsf{Mom}$, $\mathsf{Con}$ and $\mathsf{auth}$; a law on $\mathbb T$ for $\mathsf{ptime}$ and $\mathsf{iat}$ (the law of the remaining time given the elapsed time); and a cost, $\rho:\mathcal Y\to\mathbb R$, for $\mathsf{Obj}$.} The observers are
 \[
 \mathsf{Obs}=\{\mathsf{cond}_T,\ \mathsf{cond}_F,\ \mathsf{ptime}_T,\ \mathsf{ptime}_E,\ \mathsf{iat}_E,\ \mathsf{auth},\ \mathsf{Obj},\ \mathsf{Con},\ \mathsf{Mom}\};
 \]
-\item a \emph{writer} $w$ changes the state:
+\item a \emph{writer} is a function \chg{$w:\mathcal Y\to\mathcal Y$: it maps a state $y$ to the updated state $y^{+}=w(y)$.} The writers are
 \[
 \mathsf{Wri}=\{\mathsf{beh},\ \mathsf{gen}_E,\ \mathsf{step},\ \mathsf{clock}\}.
 \]
@@ -186,7 +186,7 @@ it returns true or false and changes nothing;
 \end{itemize}
 \end{example}
 
-The \emph{output} of an observer $\rho$ in a state $y_t$, written $\rho(y_t)$, is the value of its expression when every attribute takes its value in $y_t$: a truth value for $\mathsf{cond}$, $\mathsf{Mom}$, $\mathsf{Con}$ and $\mathsf{auth}$; for $\mathsf{ptime}$ and $\mathsf{iat}$, the law of the remaining time given the elapsed time; a cost for $\mathsf{Obj}$; for observers with arguments, one such value for each choice of arguments. The output of a writer $w$, written $w(y_t)$, is likewise the value of its expression: the values it writes ($\mathsf{beh}$ and $\mathsf{step}$: the new attribute values; $\mathsf{gen}_E$: the attributes of the new object; $\mathsf{clock}$: the new time). Writing them gives the state right after the update, $y_t^{+}$.
+\chg{The output $\rho(y)$ of an observer is the value of its expression when every attribute takes its value in $y$. A writer's output $w(y)$ is $y$ with the attributes it writes replaced ($\mathsf{beh}$, $\mathsf{step}$), with a new object added ($\mathsf{gen}_E$), or with $t$ advanced ($\mathsf{clock}$). Observers and writers that take arguments (a task, an event, an action, a time step $\Delta$ for $\mathsf{clock}$) are one such function per choice of arguments. $\mathsf{gen}_E$ draws the new case's type, so $\mathsf{gen}_E(y)$ is random, with a law fixed by $y$.}
 
 An observer only needs to tell apart the values of an attribute that change its output. A writer needs its result to be told apart only up to what is kept.
 
@@ -202,7 +202,7 @@ Let $f$ be a partition $f_a$ of $\Dom(a)$ for every attribute $a$; $f(y_t)$ repl
 \begin{enumerate}[label=(\roman*),nosep,resume]
 \item \emph{Writers.} A writer $w$ needs states that look the same before its update to look the same after it:
 \[
-f(y_t[v]^{+})=f(y_t[v']^{+})\quad\text{whenever } f(y_t[v])=f(y_t[v']).
+\chg{f\big(w(y_t[v])\big)=f\big(w(y_t[v'])\big)}\quad\text{whenever } f(y_t[v])=f(y_t[v']).
 \]
 \end{enumerate}
 A partition that is finer than $\hat f$ and meets (ii) for every writer carries all the information the annotations need. We keep the coarsest one, $f$: the \emph{minimum information} the annotations need.

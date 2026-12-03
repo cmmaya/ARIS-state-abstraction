@@ -18,7 +18,7 @@ Li, Walsh & Littman (2006) and Abel et al. (2016) say what an exact or ε-approx
 
 **Direction**
 
-**Current focus (D-019): one formulation of the rules for any BPMN+OPT model** (docs/outputs/generalized_rules_formulation.tex):
+**Current focus (D-019): one formulation of the rules for any BPMN+OPT model** (paper/generalized_rules_formulation.tex):
 - Observable state y_t: objects with attributes, plus `loc_since` per object and a source type A_E (last arrival, count). Times of past events replace the event calendar, whose residual times are latent (D-013).
 - Each attribute has a kind (Id, Ptr, Time, Val), which picks the operation. Each annotation is a reader; f_{ρ,a} groups the values of a that ρ cannot tell apart, and f_a joins them over readers (or f_O over whole attribute sets).
 - Two operations: coarsen a to f_a (one group = drop; Time attributes only if groups evolve on their own), and quotient an Id type into counts, with pointers dropped, replaced by the target's kept values, or kept as an equality pattern; actions are relabelled.

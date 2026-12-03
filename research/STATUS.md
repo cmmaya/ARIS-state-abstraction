@@ -1,7 +1,7 @@
 # STATUS
 <!-- Last 3 sessions only, newest first. Written by /stage-summarizer. Older sessions: research/log/. -->
 
-**Resume:** GR-13: explain the procedure (docs/outputs/generalized_rules_formulation.tex §8), then the exactness notion with /explain, and record the user's agreement in research/checklist.md and D-020; GR-15–GR-17 wait for it. C-27 and C-44 wait for the meeting with Arik.
+**Resume:** GR-13: explain the procedure (paper/generalized_rules_formulation.tex §8), then the exactness notion with /explain, and record the user's agreement in research/checklist.md and D-020; GR-15–GR-17 wait for it. C-27 and C-44 wait for the meeting with Arik.
 **Stage:** implementation · **Updated:** 2026-11-24
 
 ## S21 · 2026-11-24 · Formulation doc: observers/writers, proof route

@@ -1,6 +1,6 @@
 """Expression AST for BPMN+OPT readers, and the read-case classifier (PLAN.md Step 2).
 
-Source of the method: docs/outputs/generalized_rules_formulation.tex, Def. 3 (what a reader reads,
+Source of the method: paper/generalized_rules_formulation.tex, Def. 3 (what a reader reads,
 f_{rho,a}), the per-attribute-set paragraph (f_{rho,O}), and the indirect-reads remark (fixpoint
 through beh).  Every reader is an expression over v_t(o, a); the classifier walks it and decides,
 per occurrence of an attribute, which of the five read cases applies:
