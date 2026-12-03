@@ -154,39 +154,56 @@ A domain may also contain $\bot$, meaning \emph{not assigned}; this does not cha
 %------------------------------------------------------------
 \section{Observers and writers}\label{sec:readers}
 
-Two things evaluate the observable state $y_t$ and update it: the annotations of $\mathcal M$, which are expressions over object attributes written for each model, and the execution semantics of BPMN+OPT (Def.~2), which moves the process forward in the same way for every model. Each of them is of one of two sorts:
+Two things act on the observable state $y_t$: the annotations of $\mathcal M$, which are expressions over object attributes written for each model, and the execution semantics of BPMN+OPT (Def.~2), which moves the process forward in the same way for every model. Each annotation and each part of the semantics is an observer or a writer. Both read attribute values $v_t(o,a)$ of the state; they differ in what they return. An observer returns a value and leaves the state unchanged; a writer returns the updated state.
+
+\begin{definition}[Observers and writers]\label{def:obswri}
+\leavevmode
 \begin{itemize}[nosep]
-\item an \emph{observer} is a function \chg{on $\mathcal Y$: it maps a state $y$ to a value $\rho(y)$ and leaves the state unchanged. The value is a truth value, $\rho:\mathcal Y\to\{\mathsf{true},\mathsf{false}\}$, for $\mathsf{cond}$, $\mathsf{Mom}$, $\mathsf{Con}$ and $\mathsf{auth}$; a law on $\mathbb T$ for $\mathsf{ptime}$ and $\mathsf{iat}$ (the law of the remaining time given the elapsed time); and a cost, $\rho:\mathcal Y\to\mathbb R$, for $\mathsf{Obj}$.} The observers are
+\item An \emph{observer} is a function
 \[
-\mathsf{Obs}=\{\mathsf{cond}_T,\ \mathsf{cond}_F,\ \mathsf{ptime}_T,\ \mathsf{ptime}_E,\ \mathsf{iat}_E,\ \mathsf{auth},\ \mathsf{Obj},\ \mathsf{Con},\ \mathsf{Mom}\};
+\rho:\ \mathcal Y\to V_\rho,\qquad y\mapsto\rho(y),
 \]
-\item a \emph{writer} is a function \chg{$w:\mathcal Y\to\mathcal Y$: it maps a state $y$ to the updated state $y^{+}=w(y)$.} The writers are
+that maps a state to a value in its value set $V_\rho$.
+\item A \emph{writer} is a function
+\[
+w:\ \mathcal Y\to\mathcal Y,\qquad y\mapsto y^{+}=w(y),
+\]
+that maps a state to the updated state.
+\end{itemize}
+\end{definition}
+
+\noindent The observers are
+\[
+\mathsf{Obs}=\{\mathsf{cond}_T,\ \mathsf{cond}_F,\ \mathsf{ptime}_T,\ \mathsf{ptime}_E,\ \mathsf{iat}_E,\ \mathsf{auth},\ \mathsf{Obj},\ \mathsf{Con},\ \mathsf{Mom}\}.
+\]
+Their value is a truth value, $V_\rho=\{\mathsf{true},\mathsf{false}\}$, for $\mathsf{cond}$, $\mathsf{Mom}$, $\mathsf{Con}$ and $\mathsf{auth}$; a law on $\mathbb T$ for $\mathsf{ptime}$ and $\mathsf{iat}$ (the law of the remaining time given the elapsed time); and a cost, $V_\rho=\mathbb R$, for $\mathsf{Obj}$. The output $\rho(y)$ is the value of the observer's expression when every attribute takes its value in $y$.
+
+The writers are
 \[
 \mathsf{Wri}=\{\mathsf{beh},\ \mathsf{gen}_E,\ \mathsf{step},\ \mathsf{clock}\}.
 \]
-\end{itemize}
-The first two writers are annotations: $\mathsf{beh}$ updates attributes when an event happens, and $\mathsf{gen}_E$ creates a new case at an arrival. The other two are the execution semantics. At a decision or an event, $\mathsf{step}$ writes the locations $\mathit{loc}$ and the clocks $\mathit{loc\_since}$ and $\mathit{last}$ (set to $t$), creates objects at arrivals and removes them at end events; the values it writes depend only on the step, the flow $\mathcal F$ and observer outputs such as $\mathsf{Con}$ and $\mathsf{cond}_F$. Between steps, $\mathsf{clock}$ advances $t$, so every elapsed time $t-v_t(o,a)$ grows. The decision variables $\mathcal X$ are neither observers nor writers: they are the inputs that $\mathsf{Con}$, $\mathsf{Obj}$ and $\mathsf{Mom}$ read. Example~\ref{ex:obswri} shows one observer and one writer.
+The first two are annotations: $\mathsf{beh}$ updates attributes when an event happens, and $\mathsf{gen}_E$ creates a new case at an arrival, with its attributes and location, and updates the source $o_E$. The other two are the execution semantics. At a decision or an event, $\mathsf{step}$ moves objects along the flow: it writes their locations $\mathit{loc}$ and sets $\mathit{loc\_since}:=t$, and it removes objects at end events; the values it writes depend only on the step, the flow $\mathcal F$ and observer outputs such as $\mathsf{Con}$ and $\mathsf{cond}_F$. Between steps, $\mathsf{clock}$ advances $t$, so every elapsed time $t-v_t(o,a)$ grows. The output $w(y)$ is $y$ with the attributes the writer writes replaced ($\mathsf{beh}$, $\mathsf{step}$), with a new object added ($\mathsf{gen}_E$), or with $t$ advanced ($\mathsf{clock}$). $\mathsf{gen}_E$ draws the new case's type, so $\mathsf{gen}_E(y)$ is random, with a law fixed by $y$.
+
+Observers and writers that take arguments (a task, an event, an action, a time step $\Delta$ for $\mathsf{clock}$) are one such function per choice of arguments. The decision variables $\mathcal X$ are neither observers nor writers, and they are not part of $y$: a value $x$ of $\mathcal X$ is an argument of $\mathsf{Con}$, $\mathsf{Obj}$ and $\mathsf{Mom}$, which are one observer per $x$. Example~\ref{ex:obswri} shows one observer and one writer.
 
 \begin{example}[An observer and a writer on Fig.~2]\label{ex:obswri}
 \leavevmode
 \begin{itemize}[nosep]
 \item the \emph{observer} $\mathsf{Mom}$ says that a decision is due when some patient waits and some oncologist is idle,
 \[
-\mathsf{Mom}:\quad \exists c,r:\ v_t(c,\mathit{loc})=(\text{waiting},\text{Examination})\ \wedge\ v_t(r,\mathit{loc})=\idle ;
+\mathsf{Mom}(y)=\big[\,\exists c,r:\ v_y(c,\mathit{loc.place})=(\text{waiting},\text{Examination})\ \wedge\ v_y(r,\mathit{loc.place})=\idle\,\big],
 \]
-it returns true or false and changes nothing;
-\item the \emph{writer} $\mathsf{gen}_E$ creates a new patient $c$ at an arrival and updates the source $o_E$,
+where $v_y(o,a)$ is the value of $a$ of $o$ in $y$; it returns true or false and changes nothing;
+\item the \emph{writer} $\mathsf{gen}_E$ creates a new patient $c$ at an arrival and updates the source $o_E$: $y^{+}=\mathsf{gen}_E(y)$ is $y$ with $c$ added and
 \[
-\mathsf{gen}_E:\quad
-\begin{aligned}[t]
-&v(c,\mathit{id}):=v_t(o_E,\mathit{count})+1,\quad v(c,\mathit{type}):=Z,\quad v(c,\mathit{loc}):=\text{waiting},\\
-&v(o_E,\mathit{count}):=v_t(o_E,\mathit{count})+1,\qquad Z\sim\mathrm{Unif}\{\mathrm{P1},\mathrm{P2}\}.
+\begin{aligned}
+&v_{y^+}(c,\mathit{id})=v_y(o_E,\mathit{count})+1,\quad v_{y^+}(c,\mathit{type})=Z,\quad Z\sim\mathrm{Unif}\{\mathrm{P1},\mathrm{P2}\},\\
+&v_{y^+}(c,\mathit{loc.place})=(\text{waiting},\text{Examination}),\quad v_{y^+}(c,\mathit{loc.ptr})=\bot,\quad v_{y^+}(c,\mathit{loc\_since})=t,\\
+&v_{y^+}(o_E,\mathit{count})=v_y(o_E,\mathit{count})+1,\quad v_{y^+}(o_E,\mathit{last})=t.
 \end{aligned}
 \]
 \end{itemize}
 \end{example}
-
-\chg{The output $\rho(y)$ of an observer is the value of its expression when every attribute takes its value in $y$. A writer's output $w(y)$ is $y$ with the attributes it writes replaced ($\mathsf{beh}$, $\mathsf{step}$), with a new object added ($\mathsf{gen}_E$), or with $t$ advanced ($\mathsf{clock}$). Observers and writers that take arguments (a task, an event, an action, a time step $\Delta$ for $\mathsf{clock}$) are one such function per choice of arguments. $\mathsf{gen}_E$ draws the new case's type, so $\mathsf{gen}_E(y)$ is random, with a law fixed by $y$.}
 
 An observer only needs to tell apart the values of an attribute that change its output. A writer needs its result to be told apart only up to what is kept.
 
@@ -202,8 +219,9 @@ Let $f$ be a partition $f_a$ of $\Dom(a)$ for every attribute $a$; $f(y_t)$ repl
 \begin{enumerate}[label=(\roman*),nosep,resume]
 \item \emph{Writers.} A writer $w$ needs states that look the same before its update to look the same after it:
 \[
-\chg{f\big(w(y_t[v])\big)=f\big(w(y_t[v'])\big)}\quad\text{whenever } f(y_t[v])=f(y_t[v']).
+\chg{f\big(w(y_t[v])\big)=f\big(w(y_t[v'])\big)}\quad\text{whenever } f(y_t[v])=f(y_t[v']),
 \]
+where a random writer ($\mathsf{gen}_E$) uses the same draw $Z$ on both sides.
 \end{enumerate}
 A partition that is finer than $\hat f$ and meets (ii) for every writer carries all the information the annotations need. We keep the coarsest one, $f$: the \emph{minimum information} the annotations need.
 \end{definition}
