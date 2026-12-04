@@ -38,9 +38,9 @@ A BPMN+OPT process (Dijkman, Senderovich, Rinderle-Ma, Def.~1) is a tuple
 \mathcal M=(\mathcal T,\mathcal E,\mathcal G,\mathcal F,\mathcal C,\mathcal R,\mathsf{auth},\mathcal X,\mathsf{Obj},\mathsf{Con},\mathsf{Mom}).
 \]
 
-\paragraph{Notation.} Random variables are written in capitals and their realized values in lowercase: $Y_t$ is the observable state at time $t$ as a random variable, and $y_t$ is a value it takes. Calligraphic letters ($\mathcal T$, $\mathcal O_t$, \dots) denote sets, and sans-serif names ($\mathsf{ptime}$, $\mathsf{Obj}$, \dots) denote annotations. The other capitals ($S$, $A$, $P$, $\Theta$, types $O$, tasks $T$, events $E$, the cap $K$) name sets, laws and model elements, not random variables.
+\paragraph{Notation.} Random variables are written in capitals and their realized values in lowercase: $Y_t$ is the observable state at time $t$ as a random variable, and $y_t$ is a value it takes. Calligraphic letters ($\mathcal T$, $\mathcal O_t$, \dots) denote sets, and sans-serif names ($\mathsf{ptime}$, $\mathsf{Obj}$, \dots) denote annotations. The other capitals ($S$, $A$, $P$, $\Theta$, object types $O$, tasks $T$, events $E$, the cap $K$) name sets, laws and model elements, not random variables. Three things are called a type, and we always say which: the \emph{object type} $O$ of an object (Section~\ref{sec:exec}), the \emph{attribute type} of an attribute (Definition~\ref{def:kinds}), and, on Fig.~2, the \emph{patient type} P1 or P2, the value of the patient's attribute $\mathit{type}$.
 
-\paragraph{Running example.} We use Fig.~2 of BPMN+OPT throughout (Figure~\ref{fig:running}). Patients arrive with exponential interarrival times of mean 10, each of type P1 or P2 (probability $1/2$ each). A waiting patient is examined by one of two oncologists, $o_1$ or $o_2$; the examination time depends on the oncologist and on the patient's type. Whenever a patient waits and an oncologist is idle, a decision assigns one to the other. The objective is the patients' flow time.
+\paragraph{Running example.} We use Fig.~2 of BPMN+OPT throughout (Figure~\ref{fig:running}). Patients arrive with exponential interarrival times of mean 10, each of patient type P1 or P2 (probability $1/2$ each). A waiting patient is examined by one of two oncologists, $o_1$ or $o_2$; the examination time depends on the oncologist and on the patient type. Whenever a patient waits and an oncologist is idle, a decision assigns one to the other. The objective is the patients' flow time.
 
 \begin{figure}[h]
 \centering
@@ -81,7 +81,7 @@ where
 \item $\mathcal O_t$ is the object valuation: the objects existing at $t$ (cases and resources) with their attribute values;
 \item $\mathcal Q_t$ is the event calendar: the pending events with their scheduled times.
 \end{itemize}
-Each object $o$ is named by its identifier $\mathit{id}\in\mathcal I$, where $\mathcal I$ is the set of identifiers, and has a type $O\in\mathcal C\cup\mathcal R$: a case type or a resource type. A \emph{case} is what flows through the process (in Fig.~2, a patient), and a \emph{resource} does the work (in Fig.~2, an oncologist). The attribute values of an object change over time. A type is a finite set of typed attributes $a$, each with a label and a data type $\Dom(a)$, the set of values the attribute may take.
+Each object $o$ is named by its identifier $\mathit{id}\in\mathcal I$, where $\mathcal I$ is the set of identifiers, and has an object type $O\in\mathcal C\cup\mathcal R$: a case type or a resource type. A \emph{case} is what flows through the process (in Fig.~2, a patient), and a \emph{resource} does the work (in Fig.~2, an oncologist). The attribute values of an object change over time. An object type is a finite set of attributes $a$, each with a label and a domain $\Dom(a)$, the set of values the attribute may take.
 
 %------------------------------------------------------------
 \section{The observable state}\label{sec:state}
@@ -94,7 +94,7 @@ The times in $\mathcal Q_t$ are remaining times of events that have not happened
 We add to $\mathcal M$:
 \begin{itemize}[nosep]
 \item to every case and resource type, the attribute $(\mathit{loc\_since},\mathbb T)$: the time the object entered its current location;
-\item for every start event $E\in\mathcal E_s\subseteq\mathcal E$, one \emph{source} object $o_E$ of type
+\item for every start event $E\in\mathcal E_s\subseteq\mathcal E$, one \emph{source} object $o_E$ of object type
 \[
 A_E=\{(\mathit{id},\mathcal I),\ (\mathit{last},\mathbb T),\ (\mathit{count},\mathbb N)\},
 \]
@@ -104,11 +104,29 @@ The observable state at time $t$ is a random variable $Y_t$; its value is
 \[
 y_t=(\Oplus,\ t),\qquad \Oplus=\mathcal O_t\cup\{o_E\mid E\in\mathcal E_s\},
 \]
-the cases and resources existing at $t$ plus the sources. For an object $o$ with type $O$, $v_t(o,a)\in\Dom(a)$ is the value of its attribute $a\in O$ at time $t$, and $v_t(o)=\{(a,v_t(o,a))\mid a\in O\}$ is its \emph{attribute set}. \chg{The \emph{observable state space} $\mathcal Y$ is the set of all values that $y_t$ can take, and, as for $S$, the \emph{decision states} are those in which a decision is due:
+the cases and resources existing at $t$ plus the sources. For an object $o$ with object type $O$, $v_t(o,a)\in\Dom(a)$ is the value of its attribute $a\in O$ at time $t$, and $v_t(o)=\{(a,v_t(o,a))\mid a\in O\}$ is its \emph{attribute set}.
+\end{definition}
+
+\begin{definition}[Observable state space]\label{def:statespace}
+\chg{The \emph{observable state space} $\mathcal Y$ is the set of all values that $y_t$ can take, and, as for $S$, the \emph{decision states} are those in which a decision is due:
 \[
 \mathcal Y_{\mathrm{dec}}=\big\{\,y\in\mathcal Y\ \big|\ \exists\, m\in\mathsf{Mom}:\ [\![m]\!]_{y}=\mathsf{true}\,\big\}.
 \]}
 \end{definition}
+
+\begin{remark}[Same model, different information]\label{rem:samemodel}
+Going from $\omega_t$ to $y_t$ changes what the state records, not the process. Write $J^*$ for the least expected cost over a class of policies.
+\begin{enumerate}[label=(\roman*),nosep]
+\item \emph{Same model.} $y_t$ is computed from the run up to $t$: $\mathit{loc\_since}$ is when the object last moved, $\mathit{last}$ the time of the last arrival, $\mathit{count}$ the number of arrivals. No randomness is added, and decisions are due at the same instants, because $\mathsf{Mom}$ reads only object attributes. Given $y_t$, the remaining time of each running clock has the law of its duration given its elapsed time, independently across clocks (assumption (A1), Section~\ref{sec:ops}). Drawing $\mathcal Q_t$ from these laws and continuing gives the future the same law. So the actions $A$ are unchanged, and $P$, $\mathit{Rew}$ and $\Theta$ become averages over the remaining times that $y_t$ does not show.
+\item \emph{Admissible policies.} A policy may use only what has happened: past events and its own decisions (BPMN+OPT, paragraph after Def.~2). A policy of $\omega_t$ reads $\mathcal Q_t$, the future, so it is not admissible; its optimum $J^*_{\mathcal Q}$ is a clairvoyant bound.
+\item \emph{No loss.} Since $(Y_t)$ is Markov, a policy of $y_t$ alone does as well as any admissible policy that uses the whole observed history:
+\[
+J^*_{\mathcal Q}\ \le\ J^*_{y}\ =\ J^*_{\mathrm{hist}},
+\]
+and the inequality is usually strict.
+\end{enumerate}
+(i) and (iii) are proved on the class $\mathfrak M_{F2}$ (G1-01, G1-06); for a general model they are open (GR-15, GR-18).
+\end{remark}
 
 \noindent The state $y_t$ thus tells how long each object has been in its current location, $t-\mathit{loc\_since}$, and how long ago and how many times each start event has fired, $t-\mathit{last}$ and $\mathit{count}$. This is all the annotations need in place of $\mathcal Q_t$: the remaining time of a running task is unknown, but $\mathsf{ptime}$ gives its law given the elapsed time; $\mathsf{iat}_E$ does the same for the time to the next arrival, given $t-\mathit{last}$; and $\mathsf{gen}_E$ uses $\mathit{count}$ to give each new case a fresh identifier. Since the law of the future given the past then depends only on the current state, the process $(Y_t)_{t\ge0}$ is Markov.
 \begin{example}[Observable state on Fig.~2]\label{ex:state}
@@ -132,24 +150,6 @@ The event calendar
 \]
 is no longer needed: $y_t$ records instead when these two clocks started, $v_t(o_1,\mathit{loc\_since})=t-1.3$ and $v_t(o_E,\mathit{last})=t-0.4$. $\mathcal Q_t$ says what will happen, $y_t$ what has happened.
 \end{example}
-
-%------------------------------------------------------------
-\section{Types of attribute}\label{sec:kinds}
-
-Attributes behave differently depending on their domain $\Dom(a)$: an identifier, a time and a label are not handled alike by the rules. The location $\mathit{loc}$ is a single attribute in BPMN+OPT (Def.~1), but its value mixes two things, \emph{where} the object is (waiting or executing, at which process element) and \emph{with whom} (the identifier of another object). So we split it into two attributes, $\mathit{loc}=(\mathit{loc.place},\ \mathit{loc.ptr})$. In Example~\ref{ex:state}, $v_t(o_1,\mathit{loc})=(\text{exec},\text{Examination},c_6)$ splits into $\mathit{loc.place}=(\text{exec},\text{Examination})$ and $\mathit{loc.ptr}=c_6$.
-
-\begin{definition}[Types of attribute]\label{def:kinds}
-Each attribute $a$ is of one of four attribute types, according to $\Dom(a)$:
-\begin{itemize}[nosep]
-\item \textbf{Id}: the identifier $\mathit{id}$, with domain $\mathcal I$;
-\item \textbf{Ptr}: an attribute whose value is the identifier of another object: $\mathit{loc.ptr}$;
-\item \textbf{Time}: an attribute whose value is a time, with domain $\mathbb T$: $\mathit{start}$, $\mathit{complete}$, $\mathit{loc\_since}$ and $\mathit{last}$;
-\item \textbf{Val}: every other attribute (finite sets, numbers, booleans): $\mathit{loc.place}$, $\mathit{type}$ and $\mathit{count}$.
-\end{itemize}
-A domain may also contain $\bot$, meaning \emph{not assigned}; this does not change the attribute type.
-\end{definition}
-
-\noindent For instance, the idle oncologist $o_2$ serves no one, so $v_t(o_2,\mathit{loc.ptr})=\bot$, and $\mathit{loc.ptr}$ is still a Ptr attribute.
 
 %------------------------------------------------------------
 \section{Observers and writers}\label{sec:readers}
@@ -176,13 +176,13 @@ that maps a state to the updated state.
 \[
 \mathsf{Obs}=\{\mathsf{cond}_T,\ \mathsf{cond}_F,\ \mathsf{ptime}_T,\ \mathsf{ptime}_E,\ \mathsf{iat}_E,\ \mathsf{auth},\ \mathsf{Obj},\ \mathsf{Con},\ \mathsf{Mom}\}.
 \]
-Their value is a truth value, $V_\rho=\{\mathsf{true},\mathsf{false}\}$, for $\mathsf{cond}$, $\mathsf{Mom}$, $\mathsf{Con}$ and $\mathsf{auth}$; a law on $\mathbb T$ for $\mathsf{ptime}$ and $\mathsf{iat}$ (the law of the remaining time given the elapsed time); and a cost, $V_\rho=\mathbb R$, for $\mathsf{Obj}$. The output $\rho(y)$ is the value of the observer's expression when every attribute takes its value in $y$.
+Their value is a truth value, $V_\rho=\{\mathsf{true},\mathsf{false}\}$, for $\mathsf{cond}$, $\mathsf{Mom}$, $\mathsf{Con}$ and $\mathsf{auth}$; a law on $\mathbb T$ for $\mathsf{ptime}$ and $\mathsf{iat}$, $V_\rho=\mathcal P(\mathbb T)$, the set of probability laws on $\mathbb T$ (the law of the remaining time given the elapsed time); and a cost, $V_\rho=\mathbb R$, for $\mathsf{Obj}$. The output $\rho(y)$ is the value of the observer's expression when every attribute takes its value in $y$.
 
 The writers are
 \[
 \mathsf{Wri}=\{\mathsf{beh},\ \mathsf{gen}_E,\ \mathsf{step},\ \mathsf{clock}\}.
 \]
-The first two are annotations: $\mathsf{beh}$ updates attributes when an event happens, and $\mathsf{gen}_E$ creates a new case at an arrival, with its attributes and location, and updates the source $o_E$. The other two are the execution semantics. At a decision or an event, $\mathsf{step}$ moves objects along the flow: it writes their locations $\mathit{loc}$ and sets $\mathit{loc\_since}:=t$, and it removes objects at end events; the values it writes depend only on the step, the flow $\mathcal F$ and observer outputs such as $\mathsf{Con}$ and $\mathsf{cond}_F$. Between steps, $\mathsf{clock}$ advances $t$, so every elapsed time $t-v_t(o,a)$ grows. The output $w(y)$ is $y$ with the attributes the writer writes replaced ($\mathsf{beh}$, $\mathsf{step}$), with a new object added ($\mathsf{gen}_E$), or with $t$ advanced ($\mathsf{clock}$). $\mathsf{gen}_E$ draws the new case's type, so $\mathsf{gen}_E(y)$ is random, with a law fixed by $y$.
+The first two are annotations: $\mathsf{beh}$ updates attributes when an event happens, and $\mathsf{gen}_E$ creates a new case at an arrival, with its attributes and location, and updates the source $o_E$. The other two are the execution semantics. At a decision or an event, $\mathsf{step}$ moves objects along the flow: it writes their locations $\mathit{loc}$ and sets $\mathit{loc\_since}:=t$, and it removes objects at end events; the values it writes depend only on the step, the flow $\mathcal F$ and observer outputs such as $\mathsf{Con}$ and $\mathsf{cond}_F$. Between steps, $\mathsf{clock}$ advances $t$, so every elapsed time $t-v_t(o,a)$ grows. The output $w(y)$ is $y$ with the attributes the writer writes replaced ($\mathsf{beh}$, $\mathsf{step}$), with a new object added ($\mathsf{gen}_E$), or with $t$ advanced ($\mathsf{clock}$). $\mathsf{gen}_E$ draws the new case's patient type, so $\mathsf{gen}_E(y)$ is random, with a law fixed by $y$.
 
 Observers and writers that take arguments (a task, an event, an action, a time step $\Delta$ for $\mathsf{clock}$) are one such function per choice of arguments. The decision variables $\mathcal X$ are neither observers nor writers, and they are not part of $y$: a value $x$ of $\mathcal X$ is an argument of $\mathsf{Con}$, $\mathsf{Obj}$ and $\mathsf{Mom}$, which are one observer per $x$. Example~\ref{ex:obswri} shows one observer and one writer.
 
@@ -191,14 +191,14 @@ Observers and writers that take arguments (a task, an event, an action, a time s
 \begin{itemize}[nosep]
 \item the \emph{observer} $\mathsf{Mom}$ says that a decision is due when some patient waits and some oncologist is idle,
 \[
-\mathsf{Mom}(y)=\big[\,\exists c,r:\ v_y(c,\mathit{loc.place})=(\text{waiting},\text{Examination})\ \wedge\ v_y(r,\mathit{loc.place})=\idle\,\big],
+\mathsf{Mom}(y)=\big[\,\exists c,r:\ v_y(c,\mathit{loc})=(\text{waiting},\text{Examination})\ \wedge\ v_y(r,\mathit{loc})=\idle\,\big],
 \]
 where $v_y(o,a)$ is the value of $a$ of $o$ in $y$; it returns true or false and changes nothing;
 \item the \emph{writer} $\mathsf{gen}_E$ creates a new patient $c$ at an arrival and updates the source $o_E$: $y^{+}=\mathsf{gen}_E(y)$ is $y$ with $c$ added and
 \[
 \begin{aligned}
 &v_{y^+}(c,\mathit{id})=v_y(o_E,\mathit{count})+1,\quad v_{y^+}(c,\mathit{type})=Z,\quad Z\sim\mathrm{Unif}\{\mathrm{P1},\mathrm{P2}\},\\
-&v_{y^+}(c,\mathit{loc.place})=(\text{waiting},\text{Examination}),\quad v_{y^+}(c,\mathit{loc.ptr})=\bot,\quad v_{y^+}(c,\mathit{loc\_since})=t,\\
+&v_{y^+}(c,\mathit{loc})=(\text{waiting},\text{Examination}),\quad v_{y^+}(c,\mathit{loc\_since})=t,\\
 &v_{y^+}(o_E,\mathit{count})=v_y(o_E,\mathit{count})+1,\quad v_{y^+}(o_E,\mathit{last})=t.
 \end{aligned}
 \]
@@ -256,7 +256,22 @@ Per attribute, $\mathit{type}$ and $\mathit{priority}$ are both needed, so all 4
 \end{example}
 
 %------------------------------------------------------------
-\section{The two operations}\label{sec:ops}
+\section{The two operations}\label{sec:ops}\label{sec:kinds}
+
+Definition~\ref{def:readers} says which values of each attribute must be kept apart: its groups $f_a$. It does not say how to build the abstract state from them. For most attributes we replace each value by its group (\emph{coarsen}); an identifier cannot be replaced by a group, so instead we forget identifiers and count objects (\emph{quotient}), and a pointer to a forgotten identifier needs its own treatment. Which operation applies, and under which condition, depends on the attribute type of $a$. The location $\mathit{loc}$ is a single attribute in BPMN+OPT (Def.~1), but its value mixes two things, \emph{where} the object is (waiting or executing, at which process element) and \emph{with whom} (the identifier of another object). So we split it into two attributes, $\mathit{loc}=(\mathit{loc.place},\ \mathit{loc.ptr})$. In Example~\ref{ex:state}, $v_t(o_1,\mathit{loc})=(\text{exec},\text{Examination},c_6)$ splits into $\mathit{loc.place}=(\text{exec},\text{Examination})$ and $\mathit{loc.ptr}=c_6$.
+
+\begin{definition}[Types of attribute]\label{def:kinds}
+Each attribute $a$ is of one of four attribute types, according to $\Dom(a)$:
+\begin{itemize}[nosep]
+\item \textbf{Id}: the identifier $\mathit{id}$, with domain $\mathcal I$;
+\item \textbf{Ptr}: an attribute whose value is the identifier of another object: $\mathit{loc.ptr}$;
+\item \textbf{Time}: an attribute whose value is a time, with domain $\mathbb T$: $\mathit{start}$, $\mathit{complete}$, $\mathit{loc\_since}$ and $\mathit{last}$;
+\item \textbf{Val}: every other attribute (finite sets, numbers, booleans): $\mathit{loc.place}$, $\mathit{type}$ and $\mathit{count}$.
+\end{itemize}
+A domain may also contain $\bot$, meaning \emph{not assigned}; this does not change the attribute type.
+\end{definition}
+
+\noindent For instance, the idle oncologist $o_2$ serves no one, so $v_t(o_2,\mathit{loc.ptr})=\bot$, and $\mathit{loc.ptr}$ is still a Ptr attribute.
 
 \begin{definition}[Coarsen]\label{def:coarsen}
 \emph{Coarsening} an attribute $a$ replaces each value $v_t(o,a)$ by its group $f_a(v_t(o,a))$.
@@ -292,7 +307,7 @@ On the class $\mathfrak M_{F2}$ these hold and the statement is proved; for a ge
 \end{itemize}
 
 \begin{definition}[Quotient]\label{def:quotient}
-\emph{Quotienting} a type $O$ forgets $\mathit{id}$ and replaces the objects of $O$ by the number of objects with each list of groups $\big(f_a(v_t(o,a))\big)_{a\in O}$.
+\emph{Quotienting} an object type $O$ forgets $\mathit{id}$ and replaces the objects of $O$ by the number of objects with each list of groups $\big(f_a(v_t(o,a))\big)_{a\in O}$.
 \end{definition}
 
 \noindent Other objects may point into $O$ (attributes whose attribute type is Ptr). Once identifiers are forgotten, each pointer is handled according to how it is read:
@@ -303,7 +318,7 @@ On the class $\mathfrak M_{F2}$ these hold and the statement is proved; for a ge
 \end{enumerate}
 
 \begin{example}[Quotient on Fig.~2]\label{ex:quotient}
-Patients are quotiented: their identifiers are forgotten, and a waiting patient counts only through its type, giving $n_1$ and $n_2$, the numbers of waiting P1 and P2 patients. An oncologist's pointer $\mathit{loc.ptr}$ names the patient it serves, and $\mathsf{ptime}$ reads it only through that patient's type (case~2). So it is replaced by that type, and each oncologist $o$ keeps $b_o\in\{\idle,\mathrm{P1},\mathrm{P2}\}$: idle, or examining a P1 or a P2 patient. Actions name patients by identifier too (the decision variables $\mathcal X$), so they are relabelled by $g_y$: if $c_7$ is of type P1, the action ``patient $c_7$ to $o_2$'' becomes ``a P1 patient to $o_2$''.
+Patients are quotiented: their identifiers are forgotten, and a waiting patient counts only through its patient type, giving $n_1$ and $n_2$, the numbers of waiting P1 and P2 patients. An oncologist's pointer $\mathit{loc.ptr}$ names the patient it serves, and $\mathsf{ptime}$ reads it only through the patient type of that patient (case~2). So it is replaced by that patient type, and each oncologist $o$ keeps $b_o\in\{\idle,\mathrm{P1},\mathrm{P2}\}$: idle, or examining a P1 or a P2 patient. Actions name patients by identifier too (the decision variables $\mathcal X$), so they are relabelled by $g_y$: if $c_7$ is of patient type P1, the action ``patient $c_7$ to $o_2$'' becomes ``a P1 patient to $o_2$''.
 \end{example}
 
 \begin{remark}[Writers that create objects]
@@ -317,7 +332,7 @@ $\mathsf{gen}_E$ creates a patient with identifier $\mathit{count}+1$ and increm
 
 Definition~\ref{def:readers} says what must be kept, $f_a$, but not how to find it: it quantifies over all states. The procedure reads each $f_{\rho,a}$ off the way $a$ occurs in the observer $\rho$, combines them, splits groups that a writer needs apart, and applies the operation fixed by the attribute type of $a$. In short: keep a distinction if an observer or a writer needs it; drop it otherwise.
 
-\paragraph{Input.} $\mathcal M$, with every observer and writer written as an expression over the attributes $v_t(o,a)$ of the extended types $\mathcal O^{+}$ (Definition~\ref{def:state}). \textbf{Output.} For every attribute, its groups and its operation; together, the abstract state and the relabelled actions.
+\paragraph{Input.} $\mathcal M$, with every observer and writer written as an expression over the attributes $v_t(o,a)$ of the extended object types $\mathcal O^{+}$ (Definition~\ref{def:state}). \textbf{Output.} For every attribute, its groups and its operation; together, the abstract state and the relabelled actions.
 
 \begin{enumerate}
 \item \textbf{Attribute types.} Split $\mathit{loc}$ into $(\mathit{loc.place},\mathit{loc.ptr})$ and classify every attribute by attribute type (Definition~\ref{def:kinds}).
@@ -344,7 +359,7 @@ table index & $\mathsf{ptime}(o,k)$ & values with equal entries\\
 duration law on a Time attribute & elapsed $t-a$ in $\mathsf{ptime}$, $\mathsf{iat}$ & one group if memoryless, else every value\\
 opaque & arithmetic, general function & every value\\
 \midrule
-pointer read through its target & type of the served patient & the target's groups\\
+pointer read through its target & patient type of the served patient & the target's groups\\
 identifier naming an action & $c_7$ in ``$c_7$ to $o_2$'' & none; actions relabelled by $g_y$\\
 \bottomrule
 \end{tabular}
@@ -376,7 +391,7 @@ $\xi$ & Val & none & one group & drop\\
 $\mathit{id}$ & Id & $\mathsf{ptime}$ (table index), $\mathsf{Con}$ (naming) & $\{o_1\}|\{o_2\}$ & keep identity\\
 $\mathit{name}$ & Val & none & one group & drop\\
 $\mathit{loc.place}$ & Val & $\mathsf{beh}$, $\mathsf{Mom}$, $\mathsf{Con}$ (constants) & $\{\idle\}|\{\text{exec}\}$ & keep\\
-$\mathit{loc.ptr}$ & Ptr & $\mathsf{ptime}$ (through the patient's $\mathit{type}$) & $\{\mathrm{P1}\}|\{\mathrm{P2}\}$ & replace by type\\
+$\mathit{loc.ptr}$ & Ptr & $\mathsf{ptime}$ (through the patient's $\mathit{type}$) & $\{\mathrm{P1}\}|\{\mathrm{P2}\}$ & replace by patient type\\
 $\mathit{loc\_since}$ & Time & $\mathsf{ptime}$ (duration law, memoryless) & one group & drop\\
 \multicolumn{5}{@{}l}{\emph{Source $o_E$}}\\
 $\mathit{id}$ & Id & none & one group & quotient\\
@@ -388,7 +403,7 @@ $\mathit{count}$ & Val & $\mathsf{gen}_E$, only to write new patient ids & one g
 
 \noindent In step 4, $\mathsf{beh}$ needs no distinction beyond the observers'; $\mathit{count}$ is used only by the writer $\mathsf{gen}_E$ and is dropped because the only attribute written from it, the patient $\mathit{id}$, is quotiented (Remark in Section~\ref{sec:ops}).
 
-\paragraph{Result.} Patients become the counts $n_k$ of waiting patients of type $k$; the oncologists keep their identities, because $\mathsf{ptime}$ separates them, and each one's $\mathit{loc.place}$ and replaced pointer give $b_o\in\{\idle,\mathrm{P1},\mathrm{P2}\}$. An action becomes a pair (type $k$, oncologist $o$), feasible when $n_k\ge1$ and $b_o=\idle$. The state of Example~\ref{ex:state} ($c_7$ of type P1 waiting, $o_1$ serving the P2 patient $c_6$, $o_2$ idle) maps to $(1,0,\mathrm{P2},\idle)$, and its only action ``$c_7$ to $o_2$'' to ``P1 to $o_2$''. This is $\varphi$.
+\paragraph{Result.} Patients become the counts $n_k$ of waiting patients of patient type $k$; the oncologists keep their identities, because $\mathsf{ptime}$ separates them, and each one's $\mathit{loc.place}$ and replaced pointer give $b_o\in\{\idle,\mathrm{P1},\mathrm{P2}\}$. An action becomes a pair (patient type $k$, oncologist $o$), feasible when $n_k\ge1$ and $b_o=\idle$. The state of Example~\ref{ex:state} ($c_7$ of patient type P1 waiting, $o_1$ serving the P2 patient $c_6$, $o_2$ idle) maps to $(1,0,\mathrm{P2},\idle)$, and its only action ``$c_7$ to $o_2$'' to ``P1 to $o_2$''. This is $\varphi$.
 
 \paragraph{State space after each step.} Discrete part of the state, queues capped at $K=5$, without the source's unbounded $\mathit{count}$; reachable means from the empty system without postponing. The steps are grouped by operation, in the order of the hand derivation.
 
