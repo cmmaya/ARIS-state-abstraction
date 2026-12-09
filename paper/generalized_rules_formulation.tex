@@ -156,7 +156,7 @@ The two states describe the same process:
 \[
 \mu_y:\quad\Pr\big(\delta_i\in I_i\ \text{for every } i\in\mathrm{Run}(y)\ \big|\ y\big)=\prod_{i\in\mathrm{Run}(y)}\Pr\big(D_i-e_i\in I_i\ \big|\ D_i>e_i\big),
 \]
-where $D_i$ is a duration with the law of clock $i$ ($\mathsf{ptime}$ or $\mathsf{iat}_E$) and $I_i$ a set of times. Each factor needs only that law, fixed by the annotations, and $e_i$, read from $y$; so $\mu_y$ depends on $y$ alone. Replacing the real residual times by a fresh draw from $\mu_y$ may change a single run, but no probability or expected value of the future.
+where $D_i$ is a duration with the law of clock $i$ ($\mathsf{ptime}$ or $\mathsf{iat}_E$) and $I_i$ a set of times. Each factor needs only that law, fixed by the annotations and evaluated on attributes that stay in $y$ unchanged while the clock runs, and $e_i$, read from $y$; so $\mu_y$ depends on $y$ alone. Replacing the real residual times by a fresh draw from $\mu_y$ may change a single run, but no probability or expected value of the future.
 
 \smallskip\noindent\emph{Step 3: averaging.} If the residual times were known, the law of the next decision state would be the one $\omega_t$ gives; since they are not, we average over them, drawn from $\mu_y$:
 \[
@@ -179,7 +179,7 @@ and the inequality is usually strict.
 By Proposition~\ref{prop:samemodel}(ii), the law of the next state depends on $y_t$ alone, so $(Y_t)$ is Markov and the rest of the observed history adds nothing to $y_t$. The inequality holds because a policy of $\omega_t$ sees more than one of $y_t$.
 \end{proof}
 
-\paragraph{Status.} Propositions~\ref{prop:samemodel} and~\ref{prop:noloss} are proved on the class $\mathfrak M_{F2}$; for a general model they are open.
+\paragraph{Status.} Propositions~\ref{prop:samemodel} and~\ref{prop:noloss} are proved on the class $\mathfrak M_{F2}$. For a general model, Proposition~\ref{prop:samemodel}(ii) is proved under (A1)--(A3) when every pending event of $\mathcal Q_t$ is a running clock whose law is read from $y$ as in Step~2, and decision moments and cost rates do not change with time alone. Which models meet these conditions, part~(i) and Proposition~\ref{prop:noloss} are open.
 
 %------------------------------------------------------------
 \section{Observers and writers}\label{sec:readers}
