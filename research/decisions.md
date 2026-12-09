@@ -259,7 +259,7 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   2. Exactness is our own definition, the kernel identity; Li 2006, Ravindran & Barto 2003 and Givan et al. are cited only as "the SMDP analogue of", never as lemmas (C-42).
   3. Quotient = SMDP homomorphism through the identifier-swap symmetry (GR-17).
   4. The class is replaced by assumptions on the annotations (GR-15); 𝔐_F2 becomes a corollary.
-  - **Pending:** the user agrees with the kernel-identity part (point 2: what K1–K3 and the identity say) only after the procedure (doc §8) is explained; GR-13 is that gate. Points 1, 3, 4 are agreed.
+  - ~~Pending~~ **Agreed 2026-12-06 (GR-13):** the user accepted the kernel-identity part (point 2) as stated, after the explanation of the identity, K1–K3 and policy preservation as its consequence. All four points are now agreed; GR-15–GR-17 may start.
 - Why: keeps the mechanism self-contained (no adapted theorems); reuses the model-free parts of the G1 proofs; avoids enumerating model classes (gateways and loops become readers and writers, not cases).
 - Alternatives: GR-07 bridge on 𝔐_F2 then GR-08 on a C-44 class (D-019 plan); cite an SMDP adaptation of Li's model irrelevance.
 - Consequences:

@@ -1,0 +1,4 @@
+{"item": "GR-15", "file": "main.tex", "date": "2026-12-06", "status": "checked",
+ "reviewer": {"model": "gpt-6-astra", "effort": "medium", "sandbox": "read-only", "appliedCaps": "features.multi_agent forced false"},
+ "calls": 4, "round1_issues": 9, "fatal": 0, "rounds": ["r1A", "r1B", "r2_nonblind", "diff"],
+ "final_verdict": "ACCEPT", "open_items": ["GR-18"]}

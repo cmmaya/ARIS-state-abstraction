@@ -1,0 +1,180 @@
+% GR-id: GR-15   Status: checked
+% Links: D-020, D-013, D-018, G1-01 (g101:thm:ground, g101:lem:real, g101:def:step), C-03 (c03:lem:race, c03:def:resid), C-31
+% Assumptions: clock representation of a BPMN+OPT model on its observable state y_t (gr15:def:clockmodel); (A1) independent durations drawn at their start; (A2) atomless laws; (A3) finitely many transitions in bounded time; policy measurable w.r.t. the observed history (D-013/D-018)
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\input{../macros.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{A\arabic{assumption}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ys}{\mathcal Y}
+\newcommand{\Cl}{\mathcal C}
+\newcommand{\Mk}{\mathsf{Mk}}
+
+\title{GR-15: the observable state $y_t$ of a BPMN+OPT model gives an SMDP\\ under assumptions (A1)--(A3)}
+\author{ARIS project, research/proofs/GR-15\_ground\_smdp\_general}
+\date{2026-12-06}
+
+\begin{document}
+\maketitle
+
+\section*{Sources}
+research/checklist.md (item GR-15); research/decisions.md D-013 (``operationally known''), D-018 (policy information, amended form), D-020 (model-free route: the class $\MF$ is replaced by assumptions on the annotations);
+paper/generalized\_rules\_formulation.tex \S4 (observable state $y_t$, Definition \texttt{def:state}), \S6 (observers $\mathsf{Obs}$, writers $\mathsf{Wri}$), \S7 (assumptions (A1)--(A3));
+research/proofs/G1-01\_class\_ground\_smdp/main.tex (checked: Definitions \texttt{g101:def:kappa}, \texttt{g101:def:step}, Lemma \texttt{g101:lem:real}, Theorem \texttt{g101:thm:ground}, Proposition \texttt{g101:prop:latent});
+research/proofs/C-03\_r3\_elapsed\_time/main.tex (checked: Definition \texttt{c03:def:resid}, Lemma \texttt{c03:lem:race}; both are statements about laws on $(0,\infty)$ only).
+No theorem number of any other reference is cited. Standard facts are used by name (tower property, $\pi$--$\lambda$, Ionescu--Tulcea, regular conditional laws and disintegration on standard Borel spaces, Tonelli). Conditional-law identities hold almost surely.
+
+\section{Claim and status}
+\textbf{Claim (GR-15).} Take any BPMN+OPT model, written on its observable state $y_t$ in clock form (Definition~\ref{gr15:def:clockmodel}): every pending event of the calendar $\mathcal Q_t$ is the expiry of a \emph{clock} (a running task, an interarrival, any other timed element) whose law ($\mathsf{ptime}$, $\mathsf{iat}$) and elapsed time are read from $y_t$. Under (A1) independent durations drawn at their start, (A2) atomless laws, (A3) finitely many transitions in bounded time, and a policy that sees only the observed history (D-013; D-018 gives a smaller admissible information), the process moves only by time flow, events and decisions; given the observed history up to a decision, the law of the evolution up to the next decision is a measurable kernel of the current observable state and the action only; and residual times are latent. That is, $y_t$ gives a well-defined SMDP.
+
+Precise statements: Theorem~\ref{gr15:thm:ground}, Proposition~\ref{gr15:prop:latent}, Lemma~\ref{gr15:lem:accrual}.
+
+\textbf{Status: PROVABLE AS STATED, for models in clock form.} The proof is G1-01's with the class $\MF$ replaced by the structural hypotheses of Definition~\ref{gr15:def:clockmodel} and the assumptions (A1)--(A3). Two points are \emph{assumptions here, not consequences}: (i) that a given BPMN+OPT model can be put in clock form (the formulation doc asserts it in \S4 but BPMN+OPT Def.~2 does not state it as such; checking it per construct is open item GR-18); (ii) non-explosion (A3), which G1-01 derived on $\MF$ by Borel--Cantelli and which is here a hypothesis (sufficient conditions on the annotations: GR-18).
+
+\section{The model in clock form}\label{gr15:sec:model}
+
+Survival functions and residual laws are C-03's Definition \texttt{c03:def:resid}: for a law $F$ on $(0,\infty)$, $\bar F(a)=F((a,\infty))$ and, if $\bar F(a)>0$, $F^{[a]}(B)=F(\{d>a,\ d-a\in B\})/\bar F(a)$. Then $F^{[0]}=F$; $F^{[a]}$ has no atoms if $F$ has none; $(F^{[a]})^{[s]}=F^{[a+s]}$ when $\bar F(a+s)>0$.
+
+\begin{definition}[BPMN+OPT model in clock form]\label{gr15:def:clockmodel}
+A model in clock form is given by the following data, read off the BPMN+OPT model $\mathcal M$ on its observable state (formulation doc \S4):
+\begin{enumerate}[label=(S\arabic*)]
+\item \emph{States.} A standard Borel space $\Ys$, together with a cemetery point $\dead\notin\Ys$ (used only as the value ``no further decision'' and as the absorbing state of the event chain), of observable states $y=(\mathcal O^+,t)$ (objects with attribute values, including $\mathit{loc\_since}$ and the sources' $\mathit{last}$, $\mathit{count}$; and the current time). A countable set $\mathsf K$ of \emph{clock slots}, and for each $y$ a finite set $\Cl(y)\subseteq\mathsf K$ of \emph{running clocks}, with $\{y:\Cl(y)=K\}$ Borel for each finite $K$.
+\item \emph{Clock laws and elapsed times.} For each slot $i$, a Borel map $a_i:\{y:i\in\Cl(y)\}\to\Rp$ (the elapsed time, $t-\mathit{loc\_since}$ or $t-\mathit{last}$) and a probability kernel $y\mapsto F_i(y,\cdot)$ on $(0,\infty)$: the law $\mathsf{ptime}_T$ or $\mathsf{iat}_E$ \emph{with which clock $i$ was started}, recoverable from the current state. This is a representation requirement, not a consequence of (A1): the attributes that determine a running clock's law must be kept in $y$ and must not change while the clock runs (enforced by (S4)--(S5)); if the annotations read attributes that may change, the state must store the start-time parameters, which enlarges $y_t$ (GR-18).
+\item \emph{Flow} ($\mathsf{clock}$). The Borel map $\theta:\Rp\times\Ys\to\Ys$, $\theta_u(\mathcal O^+,t)=(\mathcal O^+,t+u)$ (between transitions only $t$ changes; Time attributes are absolute times, so elapsed times grow), with $\Cl(\theta_uy)=\Cl(y)$, $a_i(\theta_uy)=a_i(y)+u$, $F_i(\theta_uy,\cdot)=F_i(y,\cdot)$ and $\Mom(\theta_uy)=\Mom(y)$ for $i\in\Cl(y)$. (Between events no attribute other than $t$ changes; observers that read elapsed times, such as $\mathsf{Mom}$, may not change value under the flow; time-triggered decision moments are out of scope, \S\ref{gr15:sec:scope}.)
+\item \emph{Events} ($\mathsf{beh}$, $\mathsf{gen}_E$, $\mathsf{step}$). For each slot $i$ a probability kernel $\Jk_i$ from $\{y: i\in\Cl(y)\}$ to $\Ys$: the law of the state right after clock $i$ expires in $y$ (the writers composed: $\mathsf{beh}$, $\mathsf{gen}_E$ with its marks, $\mathsf{step}$ with routing through gateways by $\mathsf{cond}_F$/$\mathsf{cond}_T$, end events; any kernel is allowed). It satisfies the \emph{clock-persistence condition}: for $\Jk_i(y,\cdot)$-a.e.\ $y'$, $\Cl(y')=(\Cl(y)\setminus(\{i\}\cup K_-))\cup K_+$ with $K_-\subseteq\Cl(y)$ (clocks cancelled by the event) and $K_+\cap\big(\Cl(y)\setminus(\{i\}\cup K_-)\big)=\emptyset$ (new clocks; the fired slot $i$ may be restarted in $K_+$), and for every surviving $j\in\Cl(y)\setminus(\{i\}\cup K_-)$: $a_j(y')=a_j(y)$ and $F_j(y',\cdot)=F_j(y,\cdot)$; for every new $j\in K_+$: $a_j(y')=0$. ($K_\pm$ are Borel functions of $(y,y')$.)
+\item \emph{Decisions} ($\mathsf{Mom}$, $\mathsf{Con}$, post-action map). A Borel set $\{\Mom\}\subseteq\Ys$ of decision states ($\Ys_{\mathrm{dec}}$ of the doc), a standard Borel action space $\mathsf U$ (values of the decision variables $\mathcal X$, plus possibly a postpone action $\noop$), a Borel set $\mathbb A\subseteq\Ys\times\mathsf U$ with non-empty sections $A(x)$ for $\Mom(x)$ (the actions $\mathsf{Con}$ and $\mathsf{auth}$ allow) admitting a Borel selector, and a Borel post-action map $\Delta:\mathbb A\to\Ys$ ($\mathsf{step}$ at a decision), taking no time, satisfying clock persistence as in (S4) with $i$ removed from the description (decisions cancel clocks in $K_-$, start clocks in $K_+$ with elapsed $0$). $\Delta(x,\noop)=x$.
+\emph{Decision protocol} (BPMN+OPT's sequential semantics, D-016): at time $0$ and right after every event, a decision is taken at once if $\Mom$ holds; after a non-$\noop$ action, another decision is taken at once if $\Mom$ holds at $\Delta(x,a)$; after $\noop$ no decision is taken before the next event. No other decisions occur.
+\item \emph{Cost} ($\mathsf{Obj}$). A Borel cost rate $c:\Ys\to\Rp$ with $c(\theta_uy)=c(y)$ (an accrual objective; see \S\ref{gr15:sec:scope} for others), discount $\beta\ge0$.
+\end{enumerate}
+The state $y$ is \emph{admissible} if $\bar F_i(y)(a_i(y))>0$ for all $i\in\Cl(y)$; $\Ys^\circ$ is the set of admissible states (Borel, by the argument of G1-01 after \texttt{g101:def:config}: $(y,\sigma)\mapsto\bar F_i(y)(\sigma)$ is Borel in $y$, right-continuous in $\sigma$). Put $\hat\Ys=\Ys^\circ\cup\{\dead\}$ (standard Borel), $\Mom(\dead)=\mathsf{false}$, $c(\dead)=0$, $\Cl(\dead)=\emptyset$.
+
+\emph{Representation contract.} The model is \emph{in clock form} if, in addition, the process of BPMN+OPT Def.~2 projected on $y_t$ has the law produced by these data: every entry of the calendar $\mathcal Q_t$ is the expiry of exactly one running clock, events are enabled, routed and cancelled as $\Jk_i$ says, and decisions are feasible and act as $A$ and $\Delta$ say. Whether a given model is in clock form is GR-18; the theorem below is conditional on it.
+\end{definition}
+
+\begin{remark}[Reading of the formulation doc]\label{gr15:rem:reading}
+(S2) says that the elapsed time of each running clock is in $y_t$ and that its law depends on $y_t$ only; this is the content of the doc's \S4 paragraph after Definition \texttt{def:state}. (S3)--(S6) are the observers and writers of \S6: $\mathsf{ptime},\mathsf{iat}$ give $F_i$; $\mathsf{beh},\mathsf{gen}_E,\mathsf{step}$ give $\Jk_i$ and $\Delta$; $\mathsf{clock}$ is $\theta$; $\mathsf{Mom},\mathsf{Con},\mathsf{auth}$ give $\Mom$ and $A$; $\mathsf{Obj}$ gives $c$. Clock persistence in (S4) is the state-level part of (A1): an event does not redraw or change the law of a clock that keeps running. On $\MF$ (G1-01) slots are the streams $\mathsf A_j$ and the resources $r$, $K_-=\emptyset$, $K_+=\{\mathsf A_j\}$ at an arrival of stream $j$ and $K_+=\{r\}$ at an assignment to $r$.
+\end{remark}
+
+\begin{assumption}[(A1) Independent durations drawn at their start]\label{gr15:as:dur}
+The model is driven by mutually independent families: for each slot $i$, $(V^i_k)_{k\ge1}$ i.i.d.\ uniform on $(0,1)$, the $k$-th start of clock $i$ (counting the starts after initialization, including decisions and starts at physical time $0$; clocks running in the initial state are governed by Assumption~\ref{gr15:as:init}) having duration $q(F_i(y,\cdot),V^i_k)$ with $y$ the state right after that start and $q(F,v)=\inf\{d\in\mathbb Q_{>0}:F((0,d])\ge v\}$; a sequence $(W_k)_{k\ge1}$ i.i.d.\ uniform on $(0,1)$ realizing the randomness of the event and post-action kernels (the $k$-th random update uses $W_k$ through a Borel map $\gamma$ with $\gamma(y,i,W)\sim\Jk_i(y,\cdot)$, which exists for kernels into a standard Borel space); and $(U_n)_{n\ge1}$ i.i.d.\ uniform on $[0,1]$, the policy's randomization.
+\end{assumption}
+$y\mapsto F_i(y,(0,d])$ is Borel, so $(y,v)\mapsto q(F_i(y,\cdot),v)$ is Borel and $q(F_i(y,\cdot),V)\sim F_i(y,\cdot)$ for uniform $V$ (right-continuity), exactly as after \texttt{g101:as:dur}. At each start a fresh uniform innovation, independent of the past, is used; conditionally on the starting state and the past, the duration has law $F_i(y,\cdot)$, and by (S2), (S4)--(S5) this law stays fixed while the clock runs. This is our formal reading of the doc's (A1); it is stronger than ``durations drawn independently'', because it also makes the update randomness ($W$) and the policy randomness ($U$) fresh and independent.
+
+\begin{assumption}[(A2) Atomless laws]\label{gr15:as:atom}
+For every $y$ and $i\in\Cl(y)$, $F_i(y,\cdot)$ has no atoms.
+\end{assumption}
+
+\begin{assumption}[(A3) Finitely many transitions in bounded time]\label{gr15:as:nonexp}
+(a) For every $y\in\Ys^\circ$ the uncontrolled event chain from $y$ (Definition~\ref{gr15:def:step}) is non-explosive: a.s., either it reaches $\dead$ (finitely many events) or $S_k\to\infty$; (b) under the policy fixed in Theorem~\ref{gr15:thm:ground}, every bounded time interval contains finitely many transition points (events and decisions) a.s.
+\end{assumption}
+
+\begin{assumption}[Observability and admissible policies (D-013, D-018)]\label{gr15:as:obs}
+The observation filtration is defined as follows: the decision maker observes the initial information $\mathcal G_0$, for every event its time, the slot that expired and the post-event state $y$, and its own actions; nothing else, in particular no duration and no residual. That the post-event observable state is seen is the meaning of $y_t$ (object valuation plus $t$, which BPMN+OPT treats as known); the expired slot is part of the assumption (in BPMN+OPT it is the task or start event that completed, read from the change of $\mathit{loc}$). D-013 is used only for the exclusion: no residual is operationally known, since every timed element is a clock with a random atomless duration. An admissible policy chooses $a_n=\pi_n(\mathcal G^-_n,U_n)\in A(x)$, $\pi_n$ Borel, with $\mathcal G^-_n$ the observed history just before the $n$-th decision. D-018's information ($T_n$, object valuation $\mathcal O_{T_n}$, action log) is contained in $\mathcal G^-_n$, so D-018 policies are a subclass of the admissible ones; the theorem holds for the larger class.
+\end{assumption}
+
+\begin{assumption}[Initial condition]\label{gr15:as:init}
+$Y_{\mathrm{init}}\in\Ys^\circ$ a.s.; $\mathcal G_0\supseteq\sigma(Y_{\mathrm{init}})$. Let $\rho^0$ be the residuals at time $0$ of the clocks in $\Cl(Y_{\mathrm{init}})$ and $\mathcal I$ the innovations of Assumption~\ref{gr15:as:dur} (which index only starts, updates and policy draws after initialization, including those at physical time $0$). (a) $\mathcal I$ is independent of $\mathcal G_0\vee\sigma(\rho^0)$; (b) conditionally on $\mathcal G_0$ the components of $\rho^0$ are independent, that of clock $i$ with law $F_i(Y_{\mathrm{init}})^{[a_i(Y_{\mathrm{init}})]}$.
+\end{assumption}
+
+\begin{definition}[Inter-event kernel]\label{gr15:def:kappa}
+For $y\in\Ys^\circ$ put $G_i=F_i(y)^{[a_i(y)]}$, $i\in\Cl(y)$, and
+\[
+\kappa(y,ds\,dy')=\sum_{i\in\Cl(y)}G_i(ds)\prod_{j\in\Cl(y)\setminus\{i\}}\bar G_j(s)\;\Jk_i(\theta_sy,dy').
+\]
+\end{definition}
+\noindent By C-03 Lemma \texttt{c03:lem:race} (independent atomless laws, Assumption~\ref{gr15:as:atom}), $\sum_iG_i(ds)\prod_{j\ne i}\bar G_j(s)$ is the law of (minimum of independent residuals, index of the minimizer), ties having probability $0$; so $\kappa(y,\cdot)$ is a probability measure. It is carried by $\Rp\times\Ys^\circ$: surviving clocks $j$ have $a_j(y')=a_j(y)+s$ and the same law, and $\bar F_j(a_j+s)=\bar F_j(a_j)\bar G_j(s)>0$ where the integrand is non-zero; new clocks have elapsed $0$, $\bar F(0)=1$. If $\Cl(y)=\emptyset$ or $y=\dead$, $\kappa(y,\cdot)=\delta_{(\infty,\dead)}$ (no further event); $\kappa$ is a kernel from $\hat\Ys$ to $[0,\infty]\times\hat\Ys$. Measurability of $y\mapsto\kappa(y,C)$ is G1-01's argument after \texttt{g101:def:kappa}, verbatim, with the clock patterns $\{\Cl(y)=K\}$ of (S1) (countably many, Borel) in place of busy sets: on each pattern $G_i(y,B)=\int\mathbf 1\{d>a_i(y)\}\mathbf 1_B(d-a_i(y))F_i(y,dd)/\bar F_i(y)(a_i(y))$ is a kernel, $\bar G_j(y,s)$ is jointly Borel, $(y,s)\mapsto\Jk_i(\theta_sy,C_s)$ is jointly Borel, and integration gives a Borel function of $y$.
+
+\begin{definition}[Jump--hold evolution and one SMDP step]\label{gr15:def:step}
+For $y\in\Ys^\circ$ the \emph{evolution from $y$} is the Markov chain $(Y_0,E_1,Y_1,\dots)$ on $\hat\Ys\times([0,\infty]\times\hat\Ys)^{\N}$ with $Y_0=y$ and kernel $\kappa$ (Ionescu--Tulcea), $S_k=\sum_{l\le k}E_l\in[0,\infty]$, path $Y(u)=\theta_{u-S_k}Y_k$ on $[S_k,S_{k+1})$ (if $E_{k+1}=\infty$, the last real state $Y_k$ flows for ever; the later $\dead$ entries are bookkeeping and carry no time or cost). For $x\in\Ys^\circ$ with $\Mom(x)$, $a\in A(x)$, $y=\Delta(x,a)$:
+\begin{itemize}
+\item \emph{Immediate case}: $a\ne\noop$ and $\Mom(y)$: $N=0$, $X'=y$, $\tau=0$, $R=0$.
+\item \emph{Otherwise}: $N=\inf\{k\ge1:\Mom(Y_k)\}$, $\tau=S_N$, $X'=Y_N$ ($X'=\dead$, $\tau=\infty$ if $N=\infty$), $R=-\int_0^\tau e^{-\beta u}c(Y(u))\,du\in[-\infty,0]$ (a non-negative extended integral; on explosive paths take the integral over $[0,\lim S_k)$). Equivalently $R=-\sum_{k\ge0}\mathbf 1\{k<N\}c(Y_k)h_\beta(S_k,E_{k+1})$ with $h_\beta$ of \texttt{g101:def:step}, extended by $h_0(s,\infty)=\infty$, $h_\beta(s,\infty)=e^{-\beta s}/\beta$ and $0\cdot\infty=0$, the terms with $Y_k=\dead$ being $0$. $\tau=\infty$ and $R=-\infty$ are allowed.
+\end{itemize}
+$P(\cdot\mid x,a)$ is the law of the stopped sequence $(Y_0,E_1,\dots,E_N,Y_N)$, and $P^{\mathrm{tri}}(\cdot\mid x,a)$ that of $(X',\tau,R)$. The measurability of $N$, the stopping map, $\tau$, $X'$ and $R$ is G1-01's paragraph in \texttt{g101:def:step} with $\nw$ replaced by $c$ ($\Mom$ is Borel by (S5)). The two expressions of $R$ agree on non-explosive sequences (a.s., Assumption~\ref{gr15:as:nonexp}(a)), since $c(Y(u))=c(Y_k)$ on $[S_k,S_{k+1})$ by (S6) and these intervals cover $[0,\tau)$.
+\end{definition}
+
+\section{Proof}\label{gr15:sec:proof}
+
+\textbf{Strategy.} G1-01's, with every use of the class replaced by (S1)--(S6) and (A1)--(A3): an event-step lemma (Lemma~\ref{gr15:lem:real}); propagation of the belief invariant over transition points (Theorem~\ref{gr15:thm:ground}(a)); the controlled kernel by tower property and $\pi$--$\lambda$ (b); latency from atomless conditional laws (Proposition~\ref{gr15:prop:latent}).
+
+\textbf{Dependency map.} Lemma~\ref{gr15:lem:real}: C-03 \texttt{c03:lem:race}, \texttt{c03:def:resid}, (S2), (S4), Assumptions~\ref{gr15:as:dur}, \ref{gr15:as:atom}. Theorem~\ref{gr15:thm:ground}: Lemma~\ref{gr15:lem:real}, (S5), Assumptions~\ref{gr15:as:dur}--\ref{gr15:as:init}, Definitions~\ref{gr15:def:kappa}--\ref{gr15:def:step}. (c) is Assumption~\ref{gr15:as:nonexp}(b). Proposition~\ref{gr15:prop:latent}: Theorem~\ref{gr15:thm:ground}(a), Assumption~\ref{gr15:as:atom}. Lemma~\ref{gr15:lem:accrual}: (S6), Assumption~\ref{gr15:as:nonexp}.
+
+\begin{lemma}[Event step and realization]\label{gr15:lem:real}
+(a) Let $\mathcal H$ be a $\sigma$-field and $Y^\ast$ an $\mathcal H$-measurable $\Ys^\circ$-valued state with $\Cl(Y^\ast)\neq\emptyset$. Suppose that, conditionally on $\mathcal H$, the residuals of the clocks in $\Cl(Y^\ast)$ are independent, that of $i$ with law $F_i(Y^\ast)^{[a_i(Y^\ast)]}$, and the unused innovations (tails of the families of Assumption~\ref{gr15:as:dur} beyond $\mathcal H$-measurable counters, one counter per family) have their original laws and are independent of each other, of the residuals and of $\mathcal H$. Let $E$ be the minimal residual, $I$ its clock, $Y^{\ast\ast}$ the state right after the event, $\mathcal H'=\mathcal H\vee\sigma(E,I,Y^{\ast\ast})$. Then $\Law((E,Y^{\ast\ast})\mid\mathcal H)=\kappa(Y^\ast,\cdot)$, $Y^{\ast\ast}\in\Ys^\circ$ a.s., and the hypothesis holds for $(\mathcal H',Y^{\ast\ast})$.
+(b) For $y\in\Ys^\circ$ the clock construction from $y$ without decisions produces (inter-event time, post-event state) pairs with the law of the evolution from $y$.
+\end{lemma}
+\begin{proof}
+(a) Work under the regular conditional law given $\mathcal H$. By \texttt{c03:lem:race} with $G_i=F_i(Y^\ast)^{[a_i(Y^\ast)]}$ (atomless by Assumption~\ref{gr15:as:atom} and \texttt{c03:def:resid}): ties have probability $0$; $(E,I)$ has law $G_i(dt)\prod_{j\ne i}\bar G_j(t)$; for race-a.e.\ $(t,i)$, the other residuals minus $t$ are conditionally independent with laws $G_j^{[t]}=F_j(Y^\ast)^{[a_j(Y^\ast)+t]}$. The update uses the next unused $W$ (on each event fixing its $\mathcal H$-measurable counter, an unused innovation independent of $\mathcal H\vee\sigma(E,I)$ and of the residuals), so $Y^{\ast\ast}=\gamma(\theta_EY^\ast,I,W)$ has conditional law $\Jk_I(\theta_EY^\ast,\cdot)$ given $\mathcal H\vee\sigma(E,I)$, and is conditionally independent of the surviving residuals. Integrating, $\Law((E,Y^{\ast\ast})\mid\mathcal H)=\kappa(Y^\ast,\cdot)$. By clock persistence (S4): a surviving clock $j$ has $a_j(Y^{\ast\ast})=a_j(Y^\ast)+E$ and $F_j(Y^{\ast\ast})=F_j(Y^\ast)$, so its residual law given $\mathcal H'$ is $F_j(Y^{\ast\ast})^{[a_j(Y^{\ast\ast})]}$ (conditioning additionally on $Y^{\ast\ast}$ does not change it, by the conditional independence just shown); cancelled clocks are dropped (their residuals are never used again); each new clock $j\in K_+$ takes the next unused $V^j$ of its slot, so its duration $q(F_j(Y^{\ast\ast}),V^j_{k+1})$ has conditional law $F_j(Y^{\ast\ast})=F_j(Y^{\ast\ast})^{[0]}$, elapsed $0$, independent of the rest. Counters advance by $\mathcal H'$-measurable amounts; independence and laws of the remaining innovations carry over. $Y^{\ast\ast}\in\Ys^\circ$ since $\kappa$ is carried by $\Rp\times\Ys^\circ$.
+(b) As in \texttt{g101:lem:real}(b): the hypothesis of (a) holds at time $0$ with $\mathcal H$ trivial; iterate (a) with the tower property and extend from cylinders by $\pi$--$\lambda$. If $\Cl(Y^\ast)=\emptyset$ no event ever occurs, matching $\kappa=\delta_{(\infty,\dead)}$.
+\end{proof}
+
+\begin{theorem}[Ground SMDP of a BPMN+OPT model under (A1)--(A3)]\label{gr15:thm:ground}
+Let the model be in clock form (Definition~\ref{gr15:def:clockmodel}, including the representation contract and the decision protocol), assume (A1)--(A3) (Assumptions~\ref{gr15:as:dur}--\ref{gr15:as:nonexp}), the observation Assumption~\ref{gr15:as:obs} and the initial condition~\ref{gr15:as:init} and fix an admissible policy. Index by $\ell=0,1,\dots$ the transition points (time $0$, every event, every decision); let $\mathcal G_\ell$ be the observed history up to transition $\ell$, $\mathcal H_\ell=\mathcal G_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$ with $d(\ell)$ the number of decisions so far, $Y^\ast_\ell$ the state right after transition $\ell$, and $\mathcal G^{\mathrm d}_n=\mathcal G^-_n\vee\sigma(a_n)$. Assertions about transition $\ell$ are made on the event $\{\text{transition }\ell\text{ exists}\}$, which is $\mathcal H_{\ell-1}$-measurable; after the last transition the evolution is the deterministic suffix $(\infty,\dead),(\infty,\dead),\dots$ also used by $P$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Belief invariant.)} For every $\ell$, on the event that transition $\ell$ exists, $Y^\ast_\ell\in\Ys^\circ$ a.s.; conditionally on $\mathcal H_\ell$ the residuals of the clocks in $\Cl(Y^\ast_\ell)$ are independent, that of clock $i$ with law $F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$, and the unused innovations have their original laws and are independent of each other, of the residuals and of $\mathcal H_\ell$.
+\item \emph{(Controlled kernel; transition types.)} Every transition is a time flow followed by an event (a race of clocks with residual laws $F_i^{[a_i]}$, then $\Jk_I$), or a decision ($a\in A(x)$, then $\Delta$). On the event that an $n$-th decision is taken, with state $x$ and action $a=a_n$,
+\[
+\Law(\text{evolution up to the next decision epoch}\mid\mathcal G^{\mathrm d}_n)=P(\cdot\mid x,a)\quad\text{a.s.},
+\]
+and $(x,a)\mapsto P(C\mid x,a)$, $P^{\mathrm{tri}}(C\mid x,a)$ are measurable on $\mathbb A\cap(\Ys^\circ\times\mathsf U)$.
+\item \emph{(Finiteness.)} Every bounded time interval contains finitely many transition points a.s.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Transition types.} By the representation contract and (S3), between transitions the state evolves by $\theta$ only (only $t$ changes); by (S4) a change other than flow happens only when a running clock expires; by the decision protocol of (S5) decisions happen exactly at time $0$ or right after an event when $\Mom$ holds, and right after a non-$\noop$ action when $\Mom$ holds at $\Delta(x,a)$; each uses $a\in A(x)$ and applies $\Delta$. Since $\Mom$ is constant under the flow (S3), $\Mom$ cannot become true between events, so the protocol is consistent with ``a decision whenever one is due''.
+
+\emph{(a), base case.} $\mathcal H_0=\mathcal G_0$; Assumption~\ref{gr15:as:init}(b) gives the residual part, and (a) of it with $\pi$--$\lambda$ gives that the conditional law of $(\rho^0,\mathcal I)$ given $\mathcal G_0$ is $\Law(\rho^0\mid\mathcal G_0)\otimes\Law(\mathcal I)$, as in G1-01.
+
+\emph{(a), decision step.} Transition $\ell+1$ is a decision iff $\Mom(Y^\ast_\ell)$ and transition $\ell$ is not a $\noop$ decision: $\mathcal H_\ell$-measurable. $a=\pi_n(\mathcal G_\ell,U_n)$ with $U_n$ unused, independent of $\mathcal H_\ell$ and of the residuals, so conditioning on it leaves the residuals' conditional law unchanged. $Y^\ast_{\ell+1}=\Delta(Y^\ast_\ell,a)$ is $\mathcal H_\ell\vee\sigma(U_n)$-measurable; by clock persistence in (S5) surviving clocks keep elapsed time and law (a decision takes no time), cancelled clocks are dropped, and each started clock $j\in K_+$ uses its next unused $V^j$ (counter $\mathcal H_\ell$-measurable), so its residual has conditional law $F_j(Y^\ast_{\ell+1})=F_j(Y^\ast_{\ell+1})^{[0]}$, independent of the rest. $Y^\ast_{\ell+1}\in\Ys^\circ$ ($\bar F(0)=1$ for new clocks). $\mathcal H_{\ell+1}=\mathcal H_\ell\vee\sigma(U_n)$ since $a_n$ is a function of $\mathcal G_\ell$ and $U_n$.
+
+\emph{(a), event step.} Lemma~\ref{gr15:lem:real}(a) with $\mathcal H=\mathcal H_\ell$, $Y^\ast=Y^\ast_\ell$: the new observed information is the event time, the clock and the post-event state, so $\mathcal H'=\mathcal H_{\ell+1}$. (If $\Cl(Y^\ast_\ell)=\emptyset$ and no decision is due, there is no further transition; the conditional law of the next pair is then $\delta_{(\infty,\dead)}=\kappa(Y^\ast_\ell,\cdot)$, matching the suffix of the $\kappa$-chain, so the identification in (b) below includes this case.)
+
+\emph{(c)} is Assumption~\ref{gr15:as:nonexp}(b).
+
+\emph{(b).} Let $L_n$ be the index of the $n$-th decision; $\{L_n=\ell+1\}\in\mathcal H_\ell$; on it $x=Y^\ast_\ell$, $Y^\ast_{\ell+1}=\Delta(x,a)$. Immediate case: the next transition is a decision at the same time, $\tau=0$, $R=0$, $X'=\Delta(x,a)$, as in $P$. Otherwise transitions $\ell+2,\dots$ are events until the first after which $\Mom$ holds. By the event step, while no decision has intervened, the conditional law of the next pair given $\mathcal H_{\ell+1+k}$ is $\kappa(Y^\ast_{\ell+1+k},\cdot)$. By the tower property and induction, the conditional law given $\mathcal H_{\ell+1}$ of the first $r$ pairs stopped at the first index where $\Mom$ holds is that of the $\kappa$-chain from $\Delta(x,a)$ stopped at $N$; cylinders and $\pi$--$\lambda$ give $P(\cdot\mid x,a)$. Measurability in $(x,a)$: Ionescu--Tulcea gives measurability of the chain law in its start; composing with the Borel maps $\Delta$, the immediate-case indicator and the stopping and reward maps gives it for $P$ and $P^{\mathrm{tri}}$. Since $(x,a)$ is $\mathcal G_{\ell+1}$-measurable and $\mathcal G_{\ell+1}\subseteq\mathcal H_{\ell+1}$, the tower property gives the same law given $\mathcal G_{\ell+1}$, which on $\{L_n=\ell+1\}$ is $\mathcal G^{\mathrm d}_n$. By (c) every decision has a finite index; take the union over $\ell$.
+\end{proof}
+
+\begin{proposition}[Residuals are latent]\label{gr15:prop:latent}
+Under the hypotheses of Theorem~\ref{gr15:thm:ground}, at every transition point $\ell$ and slot $i$, on the $\mathcal G_\ell$-measurable event $\{i\in\Cl(Y^\ast_\ell)\}$, $\Law(\rho_i\mid\mathcal G_\ell)=F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$, a law without atoms, and $\Pr(i\in\Cl(Y^\ast_\ell),\ \rho_i=Z)=0$ for every $\mathcal H_\ell$-measurable $Z$.
+\end{proposition}
+\begin{proof}
+G1-01's proof of \texttt{g101:prop:latent}: the conditional law given $\mathcal H_\ell$ from Theorem~\ref{gr15:thm:ground}(a) is $\mathcal G_\ell$-measurable, hence also the law given $\mathcal G_\ell$ (tower); it is atomless by Assumption~\ref{gr15:as:atom} and \texttt{c03:def:resid}; disintegration of $\mathbf 1\{\rho_i=Z\}$ gives $0$.
+\end{proof}
+
+\begin{lemma}[Epoch reward = negative accrual cost]\label{gr15:lem:accrual}
+In the non-immediate case, on the non-explosion event of Assumption~\ref{gr15:as:nonexp}(a), $R=-\int_0^\tau e^{-\beta u}c(Y(u))\,du$; with $c=\sum_{o\text{ present}}w(o)$ (a weighted accrual $\mathsf{Obj}$), $R=-\sum_o\int_0^\tau w(o)e^{-\beta u}\mathbf 1\{o\text{ present at }u\}du$ by Tonelli.
+\end{lemma}
+\begin{proof}
+As \texttt{g101:lem:accrual}: $c(Y(u))$ is constant on $[S_k,S_{k+1})$ by (S6), these intervals for $k<N$ cover $[0,\tau)$ on non-explosive paths, and the summands are non-negative.
+\end{proof}
+
+\begin{corollary}[The class $\MF$]\label{gr15:cor:mf2}
+Every $M\in\MF$, with G1-01's initial condition \texttt{g101:as:init} and its admissible policies (\texttt{g101:as:obs}), is in clock form and meets \ref{gr15:as:dur}--\ref{gr15:as:init}; Theorem~\ref{gr15:thm:ground} then restates \texttt{g101:thm:ground} for that initialization and policy class.
+\end{corollary}
+\begin{proof}
+Hypothesis by hypothesis. (S1): G1-01's configuration space $(W,B,e,m)$ is standard Borel (\texttt{g101:def:config}); its clock patterns are busy sets. (S2): a stream's law $F^j_{\mathsf A}$ is fixed; a service's law $F_r(\kappa,\xi;\cdot)$ is read from $B_r=(c,\kappa,\xi,\alpha,\sigma)$, whose $(\kappa,\xi)$ is fixed at arrival and unchanged during service, so the start-time law is recoverable. (S3): $\theta_u$ adds $u$ to ages and elapsed times (equivalently, absolute times stored); $\Mom$, $\nw$ are flow-invariant (after \texttt{g101:def:dyn}). (S4)--(S5): arrivals restart $\mathsf A_j$, departures remove $r$, assignments start $r$; nothing else changes clocks; the decision protocol is D-016's, used in \texttt{g101:def:class}(v). Remark~\ref{gr15:rem:reading} gives slots, laws, $\Jk_i$ ($\Jk_{\mathsf A_j}$, $\Jk_r$ of \texttt{g101:def:dyn}), $\Delta$, $\Mom$ (flow-invariant, as noted after \texttt{g101:def:dyn}), $c=\nw$. (A1): G1-01's innovations are of this form (marks are the $W$'s; services the $V^r$'s; interarrivals the $V^{\mathsf A_j}$'s). (A2): \texttt{g101:def:class}. (A3)(a): \texttt{g101:lem:real}(c), stated for the evolution from \emph{any} $y\in\mathcal Y^\circ$; (A3)(b): \texttt{g101:thm:ground}(c), for the initialization and policies of G1-01. Observability and initial condition: \texttt{g101:as:obs}, \texttt{g101:as:init}.
+\end{proof}
+
+\section{Scope and open items}\label{gr15:sec:scope}
+\begin{itemize}
+\item \textbf{Clock form and (A3) are assumptions (GR-18).} Which BPMN+OPT constructs (gateways, loops, boundary/timer events, multi-resource tasks, batching) admit the clock form (S1)--(S6), and annotation-level sufficient conditions for (A3) (e.g.\ finitely many sources with non-degenerate $\mathsf{iat}$ and finitely many events per case, as in \texttt{g101:lem:real}(c)), are new item GR-18; it also feeds the scope question C-44.
+\item \textbf{Representation requirements (GR-18):} recoverable start-time laws (S2), which may require storing start-time parameters in $y_t$; the expired slot being observed; the sequential decision protocol.
+\item \textbf{Excluded here:} time-triggered decision moments (an $\mathsf{Mom}$ or cost rate that changes under the flow, (S3), (S6)); deterministic or atomic durations (operationally known times, D-013; violate (A2)); terminal or non-accrual objectives. These are part of GR-18.
+\item \textbf{Policy information.} The theorem uses the whole observed history (Assumption~\ref{gr15:as:obs}); restricting to D-018's information is admissible since it is a sub-$\sigma$-field; policy preservation under abstraction is GR-16 (with G1-06).
+\item \textbf{Abstraction.} Nothing about abstraction is proved here; GR-16 and GR-17 use this kernel.
+\end{itemize}
+
+\end{document}
