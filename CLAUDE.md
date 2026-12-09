@@ -12,9 +12,9 @@ current_branch: ""
 baseline: "BPMN+OPT hand-made abstraction (n_P1, n_P2, I); FIFO/SPT policies"
 training_status: idle
 language: en
-active_tasks: ["Generalized rules formulation: definitions GR-01–GR-06 (paper/generalized_rules_formulation.tex)", "Soundness on class MF2 via G1-05 (GR-07)", "Scope of the formulation, with the supervisor (C-44)"]
-next: "GR-13: explain the procedure (doc §8), then the exactness notion (/explain); record the user's agreement (checklist + D-020). GR-15–GR-17 wait for it. C-27 and C-44 wait for the meeting with Arik."
-last_updated: "2026-11-24"
+active_tasks: ["GR-18: doc Prop. Same model (i) + Prop. No loss for a general model (next proof)", "GR-16 exactness theorem, GR-17 quotient lemma (GR-15 checked 2026-12-06)", "Scope of the formulation, with the supervisor (C-44, GR-19)"]
+next: "GR-18: prove doc Prop. Same model (i) and Prop. No loss for a general model (folder research/proofs/GR-18_markov_sufficiency/; corollary of GR-15 plus the Borel-space Markov-policy theorem, verify it before citing). Then GR-16, GR-17. C-27 and C-44 wait for the meeting with Arik."
+last_updated: "2026-12-08"
 ```
 
 ## Rules
