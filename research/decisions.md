@@ -259,7 +259,7 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   2. Exactness is our own definition, the kernel identity; Li 2006, Ravindran & Barto 2003 and Givan et al. are cited only as "the SMDP analogue of", never as lemmas (C-42).
   3. Quotient = SMDP homomorphism through the identifier-swap symmetry (GR-17).
   4. The class is replaced by assumptions on the annotations (GR-15); 𝔐_F2 becomes a corollary.
-  - **Pending:** the user agrees with the kernel-identity part (point 2: what K1–K3 and the identity say) only after the procedure (doc §8) is explained; GR-13 is that gate. Points 1, 3, 4 are agreed.
+  - ~~Pending~~ **Agreed 2026-12-06 (GR-13):** the user accepted the kernel-identity part (point 2) as stated, after the explanation of the identity, K1–K3 and policy preservation as its consequence. All four points are now agreed; GR-15–GR-17 may start.
 - Why: keeps the mechanism self-contained (no adapted theorems); reuses the model-free parts of the G1 proofs; avoids enumerating model classes (gateways and loops become readers and writers, not cases).
 - Alternatives: GR-07 bridge on 𝔐_F2 then GR-08 on a C-44 class (D-019 plan); cite an SMDP adaptation of Li's model irrelevance.
 - Consequences:
@@ -267,7 +267,7 @@ Date · Context · Decision · Alternatives · Consequences · Links -->
   - GR-07 becomes an optional sanity check; GR-08 replaced as a route by GR-15–GR-17.
   - C-44 becomes "which models meet GR-15's assumptions"; still to confirm with Arik.
 - Note 2026-12-03 (formulation doc §4): the observable SMDP is stated in elapsed times; Remark `rem:samemodel` (since 2026-12-04 its own section, §5 "The observable SMDP", `sec:obssmdp`) records (i) same model (only the information changes: A unchanged, P/Rew/Θ averaged over hidden residuals), (ii) Q_t-policies are not admissible (D-013), (iii) J*_Q ≤ J*_y = J*_hist. Point (iii) added as GR-18, a corollary of GR-15 plus the standard Markov-policy result; neither (i) nor (iii) needs a model class, consistent with point 4 above. GR-15 gets a hidden condition in (A1): what fixed a duration's law at its start must stay readable in y_t. Correction recorded: "y_t is not worse than using Q_t" is false; Q_t-policies are clairvoyant and give a lower cost bound.
-- Links: D-019, D-013, D-018, C-42, C-44, GR-03, GR-04, GR-05, GR-07, GR-08, GR-13–GR-18, G1-01, G1-03, G1-05, C-05
+- Links: D-019, D-013, D-018, C-42, C-44, GR-03, GR-04, GR-05, GR-07, GR-08, GR-13–GR-19, G1-01, G1-03, G1-05, C-05
 
 ### D-021 · Def. 3 as minimum information
 - Date: 2026-11-24

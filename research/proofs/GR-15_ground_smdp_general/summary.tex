@@ -1,0 +1,26 @@
+% Summary of research/proofs/GR-15_ground_smdp_general/main.tex @ 231539e (checked 2026-12-06)
+% Results: gr15:thm:ground, gr15:prop:latent, gr15:lem:accrual, gr15:cor:mf2
+\begin{theorem}[Ground SMDP of a BPMN+OPT model under (A1)--(A3)]\label{gr15:thm:ground}
+Let the model be in clock form (Definition~\ref{gr15:def:clockmodel}, including the representation contract and the decision protocol), assume (A1)--(A3) (Assumptions~\ref{gr15:as:dur}--\ref{gr15:as:nonexp}), the observation Assumption~\ref{gr15:as:obs} and the initial condition~\ref{gr15:as:init} and fix an admissible policy. Index by $\ell=0,1,\dots$ the transition points (time $0$, every event, every decision); let $\mathcal G_\ell$ be the observed history up to transition $\ell$, $\mathcal H_\ell=\mathcal G_\ell\vee\sigma(U_1,\dots,U_{d(\ell)})$ with $d(\ell)$ the number of decisions so far, $Y^\ast_\ell$ the state right after transition $\ell$, and $\mathcal G^{\mathrm d}_n=\mathcal G^-_n\vee\sigma(a_n)$. Assertions about transition $\ell$ are made on the event $\{\text{transition }\ell\text{ exists}\}$, which is $\mathcal H_{\ell-1}$-measurable; after the last transition the evolution is the deterministic suffix $(\infty,\dead),(\infty,\dead),\dots$ also used by $P$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Belief invariant.)} For every $\ell$, on the event that transition $\ell$ exists, $Y^\ast_\ell\in\Ys^\circ$ a.s.; conditionally on $\mathcal H_\ell$ the residuals of the clocks in $\Cl(Y^\ast_\ell)$ are independent, that of clock $i$ with law $F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$, and the unused innovations have their original laws and are independent of each other, of the residuals and of $\mathcal H_\ell$.
+\item \emph{(Controlled kernel; transition types.)} Every transition is a time flow followed by an event (a race of clocks with residual laws $F_i^{[a_i]}$, then $\Jk_I$), or a decision ($a\in A(x)$, then $\Delta$). On the event that an $n$-th decision is taken, with state $x$ and action $a=a_n$,
+\[
+\Law(\text{evolution up to the next decision epoch}\mid\mathcal G^{\mathrm d}_n)=P(\cdot\mid x,a)\quad\text{a.s.},
+\]
+and $(x,a)\mapsto P(C\mid x,a)$, $P^{\mathrm{tri}}(C\mid x,a)$ are measurable on $\mathbb A\cap(\Ys^\circ\times\mathsf U)$.
+\item \emph{(Finiteness.)} Every bounded time interval contains finitely many transition points a.s.
+\end{enumerate}
+\end{theorem}
+\begin{proposition}[Residuals are latent]\label{gr15:prop:latent}
+Under the hypotheses of Theorem~\ref{gr15:thm:ground}, at every transition point $\ell$ and slot $i$, on the $\mathcal G_\ell$-measurable event $\{i\in\Cl(Y^\ast_\ell)\}$, $\Law(\rho_i\mid\mathcal G_\ell)=F_i(Y^\ast_\ell)^{[a_i(Y^\ast_\ell)]}$, a law without atoms, and $\Pr(i\in\Cl(Y^\ast_\ell),\ \rho_i=Z)=0$ for every $\mathcal H_\ell$-measurable $Z$.
+\end{proposition}
+\begin{lemma}[Epoch reward = negative accrual cost]\label{gr15:lem:accrual}
+In the non-immediate case, on the non-explosion event of Assumption~\ref{gr15:as:nonexp}(a), $R=-\int_0^\tau e^{-\beta u}c(Y(u))\,du$; with $c=\sum_{o\text{ present}}w(o)$ (a weighted accrual $\mathsf{Obj}$), $R=-\sum_o\int_0^\tau w(o)e^{-\beta u}\mathbf 1\{o\text{ present at }u\}du$ by Tonelli.
+\end{lemma}
+\begin{corollary}[The class $\MF$]\label{gr15:cor:mf2}
+Every $M\in\MF$, with G1-01's initial condition \texttt{g101:as:init} and its admissible policies (\texttt{g101:as:obs}), is in clock form and meets \ref{gr15:as:dur}--\ref{gr15:as:init}; Theorem~\ref{gr15:thm:ground} then restates \texttt{g101:thm:ground} for that initialization and policy class.
+\end{corollary}
+% Assumptions: gr15:def:clockmodel (model in clock form: standard Borel observable states, finitely many running clocks with elapsed times and start-time laws recoverable from y_t, flow changing only t with Mom and cost flow-invariant, event kernels and post-action map with clock persistence, sequential decision protocol, representation contract to BPMN+OPT Def. 2); gr15:as:dur (A1: fresh independent innovations for durations, updates and policy); gr15:as:atom (A2: atomless laws); gr15:as:nonexp (A3: non-explosion, assumed); gr15:as:obs (observed history: event times, expired slot, post-event state, own actions; D-018 policies a subclass); gr15:as:init (independent initial residuals with laws F^{[a]}).
+% Proof sketch: Lemma gr15:lem:real propagates the conditional product law of residuals through an event (C-03 race lemma c03:lem:race, clock persistence, fresh innovations) and realizes the kappa-chain. Theorem gr15:thm:ground: belief invariant by induction over transition points (decision step: new clocks fresh; event step: the lemma); controlled kernel by tower property, induction, pi-lambda and Ionescu-Tulcea, as in G1-01 g101:thm:ground; finiteness is (A3). Latency: atomless conditional law. Accrual: Tonelli. Corollary: M_F2 meets every hypothesis.
+% Scope: conditional on the clock form and on (A3); which BPMN+OPT constructs admit the clock form and annotation-level conditions for (A3) are GR-19. Excludes time-triggered decision moments, atomic/deterministic durations, non-accrual objectives.
