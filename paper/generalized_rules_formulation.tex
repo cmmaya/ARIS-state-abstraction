@@ -9,6 +9,7 @@
 \newcommand{\chg}[1]{{\color{blue}#1}}% highlights a recent change
 
 \newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
 \theoremstyle{definition}
 \newtheorem{example}{Example}
 \theoremstyle{remark}
@@ -57,17 +58,17 @@ $\mathcal M$ induces an SMDP (Def.~3)
 \]
 where
 \begin{itemize}[nosep]
-\item $S$ is the set of decision states;
+\item $S$ is the state space, defined below;
 \item $A(s)$ is the set of actions admissible in state $s\in S$;
 \item $P(s,u,s')$ is the probability that action $u$ in $s$ leads to the next decision state $s'$;
 \item $\mathit{Rew}(s,u,s')$ is the reward collected during that transition;
 \item $\Theta(\cdot\mid s,u,s')$ is the law of the holding time between $s$ and $s'$.
 \end{itemize}
-A decision state is an execution state $\omega_t$ (Section~\ref{sec:exec}) at a moment when a decision is due:
+$S$ is the set of execution states $\omega$ (Section~\ref{sec:exec}) in which a decision is due; we call them \emph{decision states}:
 \[
-S=\big\{\,\omega_t\ \big|\ \exists\, m\in\mathsf{Mom}:\ [\![m]\!]_{\omega_t}=\mathsf{true}\,\big\},
+S=\big\{\,\omega\ \big|\ \exists\, m\in\mathsf{Mom}:\ [\![m]\!]_{\omega}=\mathsf{true}\,\big\},
 \]
-where $m$ is a decision-moment expression of $\mathsf{Mom}$ and $[\![m]\!]_{\omega_t}$ is its value in $\omega_t$. Execution states in which no decision is due are not in $S$; their effect is summarized in $P$, $\mathit{Rew}$ and $\Theta$.
+where $m$ is a decision-moment expression of $\mathsf{Mom}$ and $[\![m]\!]_{\omega}$ is its value in $\omega$. Execution states in which no decision is due are not in $S$; their effect is summarized in $P$, $\mathit{Rew}$ and $\Theta$.
 
 %------------------------------------------------------------
 \section{The execution state}\label{sec:exec}
@@ -91,44 +92,15 @@ Every case and resource has a location attribute $\mathit{loc}$, which says wher
 The times in $\mathcal Q_t$ are remaining times of events that have not happened yet: when the running tasks will finish and when the next arrivals will come. A policy cannot know them (BPMN+OPT, paragraph after Def.~2). What it can know is when these clocks started, so we replace $\mathcal Q_t$ by those times.
 
 \begin{definition}[Observable state]\label{def:state}
-We add to $\mathcal M$:
+The observable state at time $t$ is a random variable $Y_t$; its value is $y_t=(\Oplus,\ t)$, where $\Oplus$ is $\mathcal O_t$ with two additions:
 \begin{itemize}[nosep]
-\item to every case and resource type, the attribute $(\mathit{loc\_since},\mathbb T)$: the time the object entered its current location;
-\item for every start event $E\in\mathcal E_s\subseteq\mathcal E$, one \emph{source} object $o_E$ of object type
-\[
-A_E=\{(\mathit{id},\mathcal I),\ (\mathit{last},\mathbb T),\ (\mathit{count},\mathbb N)\},
-\]
-where $\mathit{id}$ names $E$, $\mathit{last}$ is the time of the last arrival at $E$, and $\mathit{count}$ the number of arrivals so far.
+\item every case and resource gets the attribute $(\mathit{loc\_since},\mathbb T)$: the time it entered its current location;
+\item for every start event $E\in\mathcal E_s\subseteq\mathcal E$, one \emph{source} object $o_E$ of object type $A_E=\{(\mathit{id},\mathcal I),\ (\mathit{last},\mathbb T),\ (\mathit{count},\mathbb N)\}$: $\mathit{id}$ names $E$, $\mathit{last}$ is the time of the last arrival at $E$, and $\mathit{count}$ the number of arrivals so far.
 \end{itemize}
-The observable state at time $t$ is a random variable $Y_t$; its value is
-\[
-y_t=(\Oplus,\ t),\qquad \Oplus=\mathcal O_t\cup\{o_E\mid E\in\mathcal E_s\},
-\]
-the cases and resources existing at $t$ plus the sources. For an object $o$ with object type $O$, $v_t(o,a)\in\Dom(a)$ is the value of its attribute $a\in O$ at time $t$, and $v_t(o)=\{(a,v_t(o,a))\mid a\in O\}$ is its \emph{attribute set}.
+For an object $o$ with object type $O$, $v_t(o,a)\in\Dom(a)$ is the value of its attribute $a\in O$ at time $t$, and $v_t(o)=\{(a,v_t(o,a))\mid a\in O\}$ is its \emph{attribute set}.
 \end{definition}
 
-\begin{definition}[Observable state space]\label{def:statespace}
-\chg{The \emph{observable state space} $\mathcal Y$ is the set of all values that $y_t$ can take, and, as for $S$, the \emph{decision states} are those in which a decision is due:
-\[
-\mathcal Y_{\mathrm{dec}}=\big\{\,y\in\mathcal Y\ \big|\ \exists\, m\in\mathsf{Mom}:\ [\![m]\!]_{y}=\mathsf{true}\,\big\}.
-\]}
-\end{definition}
-
-\begin{remark}[Same model, different information]\label{rem:samemodel}
-Going from $\omega_t$ to $y_t$ changes what the state records, not the process. Write $J^*$ for the least expected cost over a class of policies.
-\begin{enumerate}[label=(\roman*),nosep]
-\item \emph{Same model.} $y_t$ is computed from the run up to $t$: $\mathit{loc\_since}$ is when the object last moved, $\mathit{last}$ the time of the last arrival, $\mathit{count}$ the number of arrivals. No randomness is added, and decisions are due at the same instants, because $\mathsf{Mom}$ reads only object attributes. Given $y_t$, the remaining time of each running clock has the law of its duration given its elapsed time, independently across clocks (assumption (A1), Section~\ref{sec:ops}). Drawing $\mathcal Q_t$ from these laws and continuing gives the future the same law. So the actions $A$ are unchanged, and $P$, $\mathit{Rew}$ and $\Theta$ become averages over the remaining times that $y_t$ does not show.
-\item \emph{Admissible policies.} A policy may use only what has happened: past events and its own decisions (BPMN+OPT, paragraph after Def.~2). A policy of $\omega_t$ reads $\mathcal Q_t$, the future, so it is not admissible; its optimum $J^*_{\mathcal Q}$ is a clairvoyant bound.
-\item \emph{No loss.} Since $(Y_t)$ is Markov, a policy of $y_t$ alone does as well as any admissible policy that uses the whole observed history:
-\[
-J^*_{\mathcal Q}\ \le\ J^*_{y}\ =\ J^*_{\mathrm{hist}},
-\]
-and the inequality is usually strict.
-\end{enumerate}
-(i) and (iii) are proved on the class $\mathfrak M_{F2}$ (G1-01, G1-06); for a general model they are open (GR-15, GR-18).
-\end{remark}
-
-\noindent The state $y_t$ thus tells how long each object has been in its current location, $t-\mathit{loc\_since}$, and how long ago and how many times each start event has fired, $t-\mathit{last}$ and $\mathit{count}$. This is all the annotations need in place of $\mathcal Q_t$: the remaining time of a running task is unknown, but $\mathsf{ptime}$ gives its law given the elapsed time; $\mathsf{iat}_E$ does the same for the time to the next arrival, given $t-\mathit{last}$; and $\mathsf{gen}_E$ uses $\mathit{count}$ to give each new case a fresh identifier. Since the law of the future given the past then depends only on the current state, the process $(Y_t)_{t\ge0}$ is Markov.
+\noindent The state $y_t$ thus tells how long each object has been in its current location, $t-\mathit{loc\_since}$, and how long ago and how many times each start event has fired, $t-\mathit{last}$ and $\mathit{count}$. This is all the annotations need in place of $\mathcal Q_t$: the remaining time of a running task is unknown, but $\mathsf{ptime}$ gives its law given the elapsed time; $\mathsf{iat}_E$ does the same for the time to the next arrival, given $t-\mathit{last}$; and $\mathsf{gen}_E$ uses $\mathit{count}$ to give each new case a fresh identifier.
 \begin{example}[Observable state on Fig.~2]\label{ex:state}
 Oncologist $o_1$ has been examining patient $c_6$ for 1.3 time units. Patient $c_7$, the 9th arrival, arrived 0.4 time units ago and waits. Oncologist $o_2$ is idle. Fig.~2 has one start event, so one source $o_E$. Then $\Oplus=\{c_6,c_7,o_1,o_2,o_E\}$, with attributes
 \begin{center}
@@ -150,6 +122,64 @@ The event calendar
 \]
 is no longer needed: $y_t$ records instead when these two clocks started, $v_t(o_1,\mathit{loc\_since})=t-1.3$ and $v_t(o_E,\mathit{last})=t-0.4$. $\mathcal Q_t$ says what will happen, $y_t$ what has happened.
 \end{example}
+
+%------------------------------------------------------------
+\section{The observable SMDP}\label{sec:obssmdp}
+
+This section shows that $y_t$ describes the same model as $\omega_t$, and what follows from it.
+
+\begin{definition}[Observable state space]\label{def:statespace}
+The \emph{observable state space} $\mathcal Y$ is the set of all values that $y_t$ can take, and, as for $S$, the \emph{decision states} are those in which a decision is due:
+\[
+\mathcal Y_{\mathrm{dec}}=\big\{\,y\in\mathcal Y\ \big|\ \exists\, m\in\mathsf{Mom}:\ [\![m]\!]_{y}=\mathsf{true}\,\big\}.
+\]
+\end{definition}
+
+The SMDP on $y_t$ has other states than the SMDP of Section~2, but it describes the same model: it takes the same decisions and has the same transition probabilities (Proposition~\ref{prop:samemodel}).
+
+\begin{proposition}[Same model]\label{prop:samemodel}
+The two states describe the same process:
+\begin{enumerate}[label=(\roman*),nosep]
+\item \emph{Same decisions.} At every time $t$, a decision is due in $y_t$ exactly when it is due in $\omega_t$, and the same actions are allowed.
+\item \emph{Same transition probabilities.} Given $y_t=y$ and an action $u$, the joint law of the next decision state, the holding time and the reward is the law $\omega_t$ gives, averaged over the residual times that $y$ does not show, and it depends on $(y,u)$ alone.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+\emph{Part (i): the same decisions.} At any time $t$, $y_t$ and $\omega_t$ hold the same living objects with the same attribute values; $y_t$ only adds attributes that the annotations of $\mathcal M$ do not read. So $\mathsf{Mom}$ and $\mathsf{Con}$ give the same answers in both, and $A$ is unchanged.
+
+\smallskip\noindent\emph{Part (ii): the same transition probabilities.} We write the law of the next state from $y_t$, in three steps.
+
+\smallskip\noindent\emph{Step 1: the running clocks.} $\mathrm{Run}(y)$ is the set of running clocks: the tasks in progress and the start events. For $i\in\mathrm{Run}(y)$, $y$ shows the elapsed time $e_i$ instead of the residual time $\delta_i$ in $\mathcal Q_t$: $e_i=t-v_t(r,\mathit{loc\_since})$ for a task performed by resource $r$, and $e_i=t-v_t(o_E,\mathit{last})$ for a start event $E$.
+
+\smallskip\noindent\emph{Step 2: the law of the time left.} A clock that has run for $e_i$ without ringing has a time left with the law of its duration given that it lasted more than $e_i$. Under (A1) (Section~\ref{sec:ops}) the clocks are drawn independently, so, given $y_t$ and given the whole run up to $t$, the residual times have the law
+\[
+\mu_y:\quad\Pr\big(\delta_i\in I_i\ \text{for every } i\in\mathrm{Run}(y)\ \big|\ y\big)=\prod_{i\in\mathrm{Run}(y)}\Pr\big(D_i-e_i\in I_i\ \big|\ D_i>e_i\big),
+\]
+where $D_i$ is a duration with the law of clock $i$ ($\mathsf{ptime}$ or $\mathsf{iat}_E$) and $I_i$ a set of times. Each factor needs only that law, fixed by the annotations, and $e_i$, read from $y$; so $\mu_y$ depends on $y$ alone. Replacing the real residual times by a fresh draw from $\mu_y$ may change a single run, but no probability or expected value of the future.
+
+\smallskip\noindent\emph{Step 3: averaging.} If the residual times were known, the law of the next decision state would be the one $\omega_t$ gives; since they are not, we average over them, drawn from $\mu_y$:
+\[
+P_Y(y,u,B)=\mathbb E_{\delta\sim\mu_y}\Big[\Pr\big(Y'\in B\ \big|\ Y=y,\ \delta,\ u\big)\Big],
+\]
+where $\delta$ stands for all the residual times $\delta_i$, $i\in\mathrm{Run}(y)$, and $B$ is a set of next decision states (a set, because elapsed times are continuous); likewise for $\mathit{Rew}$ and $\Theta$. In words: the probability of reaching $B$ after taking action $u$ in $y$ is the probability of reaching $B$ when the residual times are known, averaged over the residual times that $y$ does not show. Because $\mu_y$ depends on $y$ alone, so does $P_Y$.
+\end{proof}
+
+\paragraph{Admissible policies.} Write $J(\pi)$ for the expected cost of a policy $\pi$, and $J^*_{\Pi}=\inf_{\pi\in\Pi}J(\pi)$ for the least expected cost over a class $\Pi$ of policies. A policy may use only what has happened: past events and its own decisions (BPMN+OPT, paragraph after Def.~2). A policy of $\omega_t$ reads $\mathcal Q_t$, the future, so it is not admissible; its optimum $J^*_{\mathcal Q}$ is a clairvoyant bound.
+
+\begin{proposition}[No loss]\label{prop:noloss}
+A policy of $y_t$ alone does as well as any admissible policy that uses the whole observed history:
+\[
+J^*_{\mathcal Q}\ \le\ J^*_{y}\ =\ J^*_{\mathrm{hist}},
+\]
+and the inequality is usually strict.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+By Proposition~\ref{prop:samemodel}(ii), the law of the next state depends on $y_t$ alone, so $(Y_t)$ is Markov and the rest of the observed history adds nothing to $y_t$. The inequality holds because a policy of $\omega_t$ sees more than one of $y_t$.
+\end{proof}
+
+\paragraph{Status.} Propositions~\ref{prop:samemodel} and~\ref{prop:noloss} are proved on the class $\mathfrak M_{F2}$; for a general model they are open.
 
 %------------------------------------------------------------
 \section{Observers and writers}\label{sec:readers}
@@ -182,7 +212,7 @@ The writers are
 \[
 \mathsf{Wri}=\{\mathsf{beh},\ \mathsf{gen}_E,\ \mathsf{step},\ \mathsf{clock}\}.
 \]
-The first two are annotations: $\mathsf{beh}$ updates attributes when an event happens, and $\mathsf{gen}_E$ creates a new case at an arrival, with its attributes and location, and updates the source $o_E$. The other two are the execution semantics. At a decision or an event, $\mathsf{step}$ moves objects along the flow: it writes their locations $\mathit{loc}$ and sets $\mathit{loc\_since}:=t$, and it removes objects at end events; the values it writes depend only on the step, the flow $\mathcal F$ and observer outputs such as $\mathsf{Con}$ and $\mathsf{cond}_F$. Between steps, $\mathsf{clock}$ advances $t$, so every elapsed time $t-v_t(o,a)$ grows. The output $w(y)$ is $y$ with the attributes the writer writes replaced ($\mathsf{beh}$, $\mathsf{step}$), with a new object added ($\mathsf{gen}_E$), or with $t$ advanced ($\mathsf{clock}$). $\mathsf{gen}_E$ draws the new case's patient type, so $\mathsf{gen}_E(y)$ is random, with a law fixed by $y$.
+The first two are annotations: $\mathsf{beh}$ updates attributes when an event happens, and $\mathsf{gen}_E$, at an arrival, adds the new case (Section~\ref{sec:state}) and updates the source $o_E$. The other two are the execution semantics: at a decision or an event, $\mathsf{step}$ moves objects along the flow, writing $\mathit{loc}$ and $\mathit{loc\_since}:=t$ and removing objects at end events, using only the flow $\mathcal F$ and observer outputs such as $\mathsf{Con}$ and $\mathsf{cond}_F$; between steps, $\mathsf{clock}$ advances $t$.
 
 Observers and writers that take arguments (a task, an event, an action, a time step $\Delta$ for $\mathsf{clock}$) are one such function per choice of arguments. The decision variables $\mathcal X$ are neither observers nor writers, and they are not part of $y$: a value $x$ of $\mathcal X$ is an argument of $\mathsf{Con}$, $\mathsf{Obj}$ and $\mathsf{Mom}$, which are one observer per $x$. Example~\ref{ex:obswri} shows one observer and one writer.
 
@@ -215,16 +245,17 @@ Fix an object $o$ and an attribute $a$. For a value $v\in\Dom(a)$, write $y_t[v]
 \hat f_a(v)=\bigcap_{\rho} f_{\rho,a}(v).
 \]
 \end{enumerate}
-Let $f$ be a partition $f_a$ of $\Dom(a)$ for every attribute $a$; $f(y_t)$ replaces every value $v_t(o,a)$ by its group $f_a(v_t(o,a))$, the part of $f_a$ that contains it.
+Let $f$ be a partition $f_a$ of $\Dom(a)$ for every attribute $a$; $f(y_t)$ replaces every value $v_t(o,a)$ by its group $f_a(v_t(o,a))$.
 \begin{enumerate}[label=(\roman*),nosep,resume]
 \item \emph{Writers.} A writer $w$ needs states that look the same before its update to look the same after it:
 \[
-\chg{f\big(w(y_t[v])\big)=f\big(w(y_t[v'])\big)}\quad\text{whenever } f(y_t[v])=f(y_t[v']),
+\chg{f\big(w(y_t[v])\big)=f\big(w(y_t[v'])\big)}\quad\text{whenever } f(y_t[v])=f(y_t[v']).
 \]
-where a random writer ($\mathsf{gen}_E$) uses the same draw $Z$ on both sides.
 \end{enumerate}
-A partition that is finer than $\hat f$ and meets (ii) for every writer carries all the information the annotations need. We keep the coarsest one, $f$: the \emph{minimum information} the annotations need.
+The \emph{minimum information} the annotations need is the coarsest partition $f$ that merges only values indistinguishable for every observer (i) and meets (ii) for every writer.
 \end{definition}
+
+\noindent A random writer uses the same draw on both sides of (ii): $\mathsf{gen}_E$ draws the attributes of the new case ($Z$ in Example~\ref{ex:obswri}), so $\mathsf{gen}_E(y)$ is random, with a law fixed by $y$.
 
 \begin{example}[Partitions]\label{ex:groupings}
 \leavevmode

@@ -76,11 +76,9 @@ last_updated: "2026-11-24"
 - Not yet stated. Current work is theory plus small programs on small fragments (Fig. 2 exact: 324 states); a laptop is enough.
 <!-- ARIS:BEGIN -->
 ## ARIS Skill Scope
-ARIS skills installed in this project: 71 entries.
-Manifest: `.aris/installed-skills.txt`
-ARIS repo root: `C:\Users\Camilo\Documents\Trabajo\Master projects\Auto-claude-code-research-in-sleep`
-Project skill path: `.claude/skills/<skill-name>`
-For ARIS workflows, prefer the project-local skills under `.claude/skills/`.
-Do not edit or delete junctioned skills in place; update upstream or rerun:
-`powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\Camilo\Documents\Trabajo\Master projects\Auto-claude-code-research-in-sleep\tools\install_aris.ps1" "C:\Users\Camilo\Documents\Trabajo\Master projects\ARIS" -Platform claude -Reconcile`
+ARIS skills installed in this project: 88 entries.
+Manifest: `.aris/installed-skills.txt` (lists every skill ARIS installed and its upstream target).
+For ARIS workflows, prefer the project-local skills under `.claude/skills/` over global skills.
+Do not modify or delete files inside any skill that is a symlink (symlinks point into `/home/moncho/work/ITEC/Auto-claude-code-research-in-sleep`).
+Update with: `bash /home/moncho/work/ITEC/Auto-claude-code-research-in-sleep/tools/install_aris.sh`  (re-runnable; reconciles new/removed skills).
 <!-- ARIS:END -->
